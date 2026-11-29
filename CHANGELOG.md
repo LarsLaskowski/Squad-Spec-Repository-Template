@@ -6,6 +6,45 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
+- [Core] `session-usage.py` prints what built the orchestrator's context: its API turns, its context at the first and
+  the last turn, and its tool results per category (rule-file reads, work-folder reads, gate runs, `gh`, `git`, member
+  hand-backs, other) in calls and characters, counts only (#476)
+- [Core] `figure-check.py` takes the names in `FIGURE_NAMES` (`squad_settings.py`, such as `Anno 117`) out of a
+  documentation line before it searches it; `plan-check.py` adds the `+N words` of an area document to its size on the
+  merge base, so words the Dev has written are not counted twice (#490)
+- [Core] `plan-check.py --matrix` reads a test name as a whole identifier and lists no file for a name that more than
+  three test files hold, leaving the result `to record`, so a criterion lists only the files of its own tests (#486)
+- [Core] `plan-check.py` reads a file's growth from the count next to its own name and, with `squad-next.py`, no
+  longer reads *Challenge notes* or *Security notes* as the Lead's prose about an early draft PR; `config-check.py`
+  skips `#` lines in fenced snippets of *Test doubles*; a refresh replaces the old size-warnings comment in
+  `squad_settings.py` (#474)
+- [Core] `scope-check.py` fails on a raw bidirectional character (U+200E/F, U+202A–U+202E, U+2066–U+2069) in a
+  changed text file, which SonarQube reports as S6389; the Tester writes such test data as escapes (#482)
+- [Core] Intake lists the internal data (host names, device models, paths, kernel builds) supplied material names and
+  asks the Product Manager once how to write it down; a verification issue finished with supplied figures takes tier
+  `docs` or `trivial`; `decision-check.py` accepts a Product-Manager-approved wording-only edit of a released record
+  whose commits carry a `Wording-only edit: <reason>` line (#484)
+- [Core] The Lead names a shared home in *Approach* for a new block the plan puts into three or more files, and the
+  Reviewer blocks the same block of five or more lines added in several files (#488)
+- [Core] A session with the Docker CLI and `dockerd` but no running daemon starts it as root and retries before it
+  reports that no Docker is available or escalates (#489)
+- [Profile] The seeded `dotnet` *Skeleton* adds CA1822 and S3264 to the diagnostics a skeleton raises by construction
+  and leaves code-behind UI event handlers out of the skeleton; `.squad/stack.md` is seeded, so a repository takes the
+  change into its own copy by hand (#491)
+- [Core] `squad-next.py` warns at intake when the orchestrating session runs on Opus, Fable or Mythos: switch to
+  Sonnet before the first launch or state in `log.md` why the run continues on it (#477)
+- [Core] `squad-next.py` expands a brace group in a *Files* cell into one path per choice; a completion notification
+  that answers a member's `SubagentHandback` starts no round; `coverage-check.py` refuses an untracked production file
+  instead of warning, and where `git add` is denied the members list their unstaged files and the orchestrator stages
+  them with `git add -A` before the *Coverage gate* (#485)
+- [Core] A tier-`trivial` plan states no tests-first step (the Tester writes the tests in step 6, mode `coverage`);
+  in a run without tests first the Tester checks a new test against the base in a scratch worktree, and the guard's
+  denial of `git stash` names that way (#487)
+- [Core] A Lead decision on a failed manual test whose result stands carries `NO MANUAL RERUN:` and `squad-next.py`
+  asks for no second run; a commit of `specs/` alone while `gate-stamp.py` runs keeps the stamp; a fresh launch past the
+  continuation cap gets a ready `Hand-over text:`; the Tester fixes analyzer findings in the test files it wrote in
+  mode `coverage`; an issue whose creation with labels fails is labelled in a second call (#483)
+
 ## v2026.11.15 — 2026-11-23
 
 - [Core] A plan that names an early draft PR in prose and keeps the template's bare `Early draft PR: no` gets the Lead's

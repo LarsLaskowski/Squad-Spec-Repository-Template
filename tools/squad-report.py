@@ -16,8 +16,11 @@ For every pull request merged in the window it reports:
 - the **session tokens** per kind (input, output, cache read, cache write), read from the per-model total row under
   that heading (`session-usage.py`), in columns of their own: they count the whole session, the orchestrator and the
   cache reads included, and are never taken for the run metrics;
-- **fix commits** — commits dated after the PR was opened, merges of the base branch counted apart (a force-push
-  re-dates the commits it rewrites, which then all count);
+- the orchestrating session's **turns** and its **end context**, read from the "Orchestrator context" line under that
+  heading (`session-usage.py`), for runs that printed it;
+- **fix commits** — commits dated after the PR was opened, merges of the base branch counted apart and commits whose
+  message carries `[skip ci]` left out (a running squad's work-in-progress and log commits after an early draft PR or
+  rework; CI skipped them); a force-push re-dates the commits it rewrites, which then all count;
 - **CI failures** — failed or timed-out check runs, re-runs included, on the head at opening and those commits;
 - **Sonar** — the SonarQube Cloud issues ever raised on the pull request (fixed ones included), when the
   repository's project key is given;
@@ -85,6 +88,10 @@ WEIGHTED_TOTAL = re.compile(r"^\|[ \t]*+\*\*Total\*\*(?:[^|\n]*+\|){6}[ \t]*+([\
 # figure since the template added it.
 SESSION_TOTAL = re.compile(r"^\|[ \t]*+\*\*Total\*\*[ \t]*+((?:\|[ \t]*+[\d,]++[ \t]*+){4,5})\|[ \t]*+$", re.M)
 SESSION_HEADING = re.compile(r"^[#*_ \t]*+Session usage[*_: \t]*+$", re.M | re.I)
+SKIP_CI = "[skip ci]"
+# The orchestrating session's context line `session-usage.py` prints below its tables.
+CONTEXT_LINE = re.compile(r"^Orchestrator context: ([\d,]++) turns, [\d,]++ tokens at the first, ([\d,]++) at the last",
+                          re.M)
 CLOSES = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)(?:\s*+:)?+\s++#(\d+)", re.I)
 COMMENT = re.compile(r"<!--.*?-->", re.S)
 MARKERS = ("Squad working record", "Squad run metrics")
@@ -185,6 +192,14 @@ def parse_session(comments):
     return tuple(int(cell.strip().replace(",", "")) for cell in found[-1].split("|")[1:5])
 
 
+def parse_context(comments):
+    """(turns, end context) of the orchestrating session from the last "Orchestrator context" line under a "Session
+    usage" heading of the record's comments; None for a run before `session-usage.py` printed it."""
+    parts = record_bodies(comments)
+    found = CONTEXT_LINE.findall("\n".join(session for _, session in parts)) if parts else []
+    return tuple(int(cell.replace(",", "")) for cell in found[-1]) if found else None
+
+
 def parse_template(comments):
     """The release tag of the last "Template: …" line of the run's record (above "Session usage"), or None."""
     parts = record_bodies(comments)
@@ -218,9 +233,11 @@ def classify(pr, record):
 
 def pushes_after_open(commits, opened):
     """(fix commits, merges of the base, the commits CI ran on from the opening on): the commits dated after the
-    pull request was opened, and the head at opening, whose CI run is the PR's first. A force-push re-dates the
+    pull request was opened, and the head at opening, whose CI run is the PR's first. A commit whose message carries
+    `[skip ci]` (a running squad's work-in-progress or log commit) is no fix and ran no CI. A force-push re-dates the
     commits it rewrites, which then all count as fixes."""
-    later = [c for c in commits if c["commit"]["committer"]["date"] > opened]
+    later = [c for c in commits if c["commit"]["committer"]["date"] > opened
+             and SKIP_CI not in (c["commit"].get("message") or "")]
     earlier = [c for c in commits if c["commit"]["committer"]["date"] <= opened]
     merges = [c for c in later if len(c.get("parents", [])) > 1]
     return len(later) - len(merges), len(merges), earlier[-1:] + later
@@ -288,6 +305,7 @@ def pull_request_row(repo, pr, sonar_key):
     comments += gh_list(f"repos/{repo}/issues/{number}/comments")
     record = parse_record(comments)
     session = parse_session(comments)
+    context = parse_context(comments)
     fixes, merges, checked = pushes_after_open(commits, pr["created_at"])
     failures = sum(failed_checks(repo, commit["sha"]) for commit in checked)
     bots, humans = review_comments(repo, number, (pr.get("user") or {}).get("login"))
@@ -295,7 +313,7 @@ def pull_request_row(repo, pr, sonar_key):
         "repo": repo, "pr": number, "title": pr["title"], "kind": classify(pr, record),
         "tier": record[0] if record else None, "launches": record[1] if record else None,
         "tokens": record[2] if record else None, "weighted": record[3] if record else None, "session": session,
-        "template": parse_template(comments),
+        "context": context, "template": parse_template(comments),
         "fix_pushes": fixes, "base_merges": merges,
         "ci_failures": failures, "sonar": sonar_issues(sonar_key, number) if sonar_key else None,
         "bot_comments": bots, "human_comments": humans,
@@ -368,9 +386,11 @@ def without_metrics(rows):
 
 def table(rows):
     lines = ["| Repo | PR | Kind | Tier | Launches | Tokens | Weighted | Session input | Session output | Session cache read | "
-             "Session cache write | Fix commits | Base merges | CI failures | Sonar | Bot / human comments | Hours to merge |",
+             "Session cache write | Orchestrator turns | Orchestrator end context | Fix commits | Base merges | "
+             "CI failures | Sonar | Bot / human comments | Hours to merge |",
              "| ---- | -- | ---- | ---- | -------- | ------ | -------- | ------------- | -------------- | ------------------ | "
-             "------------------- | ----------- | ----------- | ----------- | ----- | -------------------- | -------------- |"]
+             "------------------- | ------------------ | ------------------------ | ----------- | ----------- | "
+             "----------- | ----- | -------------------- | -------------- |"]
 
     def show(value):
         if value is None:
@@ -378,7 +398,8 @@ def table(rows):
         return f"{value:,}" if isinstance(value, int) else str(value)
 
     for r in rows:
-        session = " | ".join(show(value) for value in r.get("session") or (None,) * 4)
+        values = (r.get("session") or (None,) * 4) + (r.get("context") or (None,) * 2)
+        session = " | ".join(show(value) for value in values)
         lines.append(f"| {r['repo']} | #{r['pr']} | {r['kind']} | {show(r['tier'])} | {show(r['launches'])} | "
                      f"{show(r['tokens'])} | {show(r.get('weighted'))} | {session} | {r['fix_pushes']} | "
                      f"{r['base_merges']} | {r['ci_failures']} | "

@@ -320,6 +320,27 @@ class TestGateStamp(RepoTest):
     def stamp(self, *argv, stdin=None):
         return run_main(self.tool, ["issue-5", *argv], stdin)
 
+    def test_a_commit_of_specs_alone_while_the_gates_run_keeps_the_stamp(self):
+        # Vandox#505: a log-only commit during the stamp failed it on "HEAD moved".
+        original = self.tool.run_logged
+
+        def committing(path, text):
+            def run_logged(*args):
+                results = original(*args)
+                self.repo.write(path, text)
+                self.repo.commit("during the stamp")
+                return results
+            return run_logged
+
+        self.tool.run_logged = committing("specs/issue-5/notes.md", "a row\n")
+        code, out, _ = self.stamp()
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("while the gates ran", out)
+        self.tool.run_logged = committing("src/a.py", "x = 3\n")
+        code, out, _ = self.stamp()
+        self.assertEqual(code, 1, out)
+        self.assertIn("while the gates ran", out)
+
     def test_the_stamp_names_the_committed_head_and_verify_checks_it(self):
         self.repo.write("src/b.py", "y = 1\n")
         code, out, _ = self.stamp()

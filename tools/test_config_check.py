@@ -478,6 +478,15 @@ class TestTestDoubles(unittest.TestCase):
         self.assertEqual(len(self.warnings()), 1)
         self.assertIn("`B` - b", self.script.doubles_text(read(self.script.UNIT_TESTS_FILE)))
 
+    def test_a_comment_line_in_a_fenced_snippet_does_not_end_the_section(self):
+        # Template#474: a `# comment` in a fenced snippet of *Test doubles* is no heading.
+        text = "## Test doubles\n\n```sh\n# build the fake\n```\n\n- `After` - a\n\n## Next\n\nrest\n"
+        section = self.script.doubles_text(text)
+        self.assertIn("`After` - a", section, "the section runs past the snippet")
+        self.assertNotIn("rest", section, "and ends at the next real heading")
+        tilde = text.replace("```sh", "~~~").replace("```", "~~~")
+        self.assertIn("`After` - a", self.script.doubles_text(tilde), "a ~~~ fence too")
+
     def test_rule_bullets_of_an_existing_section_are_no_double_rows(self):
         # Template#473 review: Vandox's section keeps two rule bullets of 63 prose words each.
         self.add_rows("- Prefer a real object over a fake; " + "word " * 60 + "\n| `FakeRow` | " + "w " * 55 + "|\n"

@@ -1078,6 +1078,12 @@ class TestSquadLogTranscripts(unittest.TestCase):
                                         answer("h5", "2026-01-02T11:03:30Z", usage(1, 10, 12_000, 0))])
         unanswered = os.path.join(self.session, "subagents", "agent-a5.jsonl")
         self.assertEqual(len(reader.agent_rounds(unanswered)), 2, "a continuation is no reply to the handback")
+        # DockerUpdateGuard#595: the completion notification after a handback, minutes later, delivers the report.
+        self.agent("a7", "squad-lead", [prompt("2026-01-02T13:00:00Z"), handback("h6", "2026-01-02T13:01:00Z"),
+                                        prompt("2026-01-02T13:04:00Z", "<task-notification>done</task-notification>"),
+                                        answer("h7", "2026-01-02T13:04:05Z", usage(1, 10, 12_000, 0))])
+        notified = os.path.join(self.session, "subagents", "agent-a7.jsonl")
+        self.assertEqual(len(reader.agent_rounds(notified)), 1, "the notification after a handback starts no round")
         # A tool call other than the handback that got no result does not swallow a continuation.
         self.agent("a6", "squad-lead", [prompt("2026-01-02T12:00:00Z"),
                                         answer("r1", "2026-01-02T12:01:00Z", usage(1, 10, 9_000, 0), tools=["t1"]),
@@ -1291,6 +1297,14 @@ class TestScopeCheck(unittest.TestCase):
     def test_control_character_in_markdown_is_reported(self):
         write("docs/decisions/0001-x.md", "# 0001\n\ntext \u202e here\n")
         self.assertIn("U+202E", self.errors()[0])
+
+    def test_raw_bidirectional_character_in_a_source_file_is_reported(self):
+        # Vandox#491: a test's hostile name held a raw U+202E, which SonarQube Cloud reported as S6389.
+        write("tests/NameTests.cs", "var names = new[] { \"a\u202eb\", \"c\u2066d\" };\n")
+        write("tests/EscapedTests.cs", "var names = new[] { \"a\\u202Eb\", \"zero\u200dwidth joiner\" };\n")
+        found = self.errors()
+        self.assertEqual([e.split(":")[0] for e in found], ["tests/NameTests.cs"], found)
+        self.assertIn("U+202E, U+2066", found[0])
 
     def test_a_carriage_return_without_a_line_feed_in_markdown_is_reported(self):
         # DockerUpdateGuard#489: a plan.md join of `\\r\\r\\n` and a decision record ending in a lone CR.

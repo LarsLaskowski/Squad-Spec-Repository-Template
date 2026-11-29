@@ -1337,6 +1337,36 @@ that writes the entry fixes it while its author still holds the context. No pipe
 before, so a warning reached nobody until a refresh; the stamp of step 7 now prints it, as no gate, because an older
 entry the change does not touch must not block a product run.
 
+## Raw bidirectional characters in changed files (scope-check.py; squad-tester.md)
+
+Vandox#491: the Tester wrote a hostile-name array with a raw U+202E in two test files; the local Analyzer gate passed,
+SonarQube Cloud failed the pull request on S6389 (Security Rating C), which cost a Code Officer launch, a new stamp and
+a delta review after the PR was open. `scope-check.py` already rejected control characters in Markdown; source files
+now fail on the bidirectional ones S6389 names, and the Tester writes such data as escapes.
+
+## Internal data in supplied material, finished verification issues and wording-only edits (routing.md, Bug or feature; decision-check.py; docs/decisions/README.md)
+
+Vandox#495 (run of Vandox#489): the Product Manager's benchmark output named data-volume paths, the kernel build and the
+device model, and the run copied them into `measurements.md`, `plan.md`, the documents and released decision records,
+with the working record linking the commits. The routing had no case for a verification issue the user asked the squad
+to finish with supplied figures, so the Lead took tier `trivial` by reasoning that `docs` excludes `docs/areas/`. The
+record freeze then refused the rename in the released records. The owner chose a Product-Manager-approved
+`Wording-only edit:` line over a superseding record, which would have left the name in the released text.
+
+## A block a plan repeats across files (squad-lead.md, mode plan; squad-reviewer.md, The conventions)
+
+DockerUpdateGuard#542 (run of DockerUpdateGuard#40): the plan moved the duplicated try/catch into a helper but still told
+the Dev to repeat about 18 lines of state handling in four pages; neither the plan challenge nor the review flagged it,
+and SonarQube Cloud failed the draft PR at 6.6 % duplication on new code (limit 3 %). The fix needed a second stamp and
+a delta review.
+
+## A stopped Docker daemon is not "no Docker" (routing.md, Criteria verified only in CI)
+
+PlexToJellyfinSync#327 (run of PlexToJellyfinSync#278): a plan fact had to be measured in a vendor runtime image; the
+session had the Docker CLI, `docker info` failed for want of a running daemon, and the orchestrator reported Docker as
+unavailable. The Lead escalated to the Product Manager and the PR was held as a draft; when the user asked, `dockerd`
+started as root at once and the measurement ran in minutes.
+
 ## Reasons moved out in the second consolidation (#443)
 
 The consolidation of #443 moved these reasons out of the rule files; the rules they explain stay where they were.
@@ -1383,3 +1413,38 @@ The consolidation of #443 moved these reasons out of the rule files; the rules t
   reading every thread.
 - **A fix's reasoning in the commit message** (review-pr, *Answering findings on your own PR*): it stays with the code
   rather than in a review reply.
+
+## Brace groups, the delivery round and untracked files (squad-next.py, `cell_paths`; session-usage.py, `Rounds`; coverage-check.py; team.md, Git and GitHub)
+
+DockerUpdateGuard#453 (template #485): a *Files* cell `Dashboard{Update,Vulnerability,RuntimeWarning}ItemData.cs` was
+split at the commas inside the braces, so `squad-next.py` sent the Dev back to a skeleton it had written. The member's
+completion notification after its `SubagentHandback` call came minutes later and counted as a second round, so
+`squad-log.py --agent-id` refused the member's first row. The permission check of that session denied `git add` to the
+members; the coverage gate then left an untracked file out of both values with a warning and reported 100 % on code it
+never measured.
+
+## No tests first in tier trivial, red-first in a scratch worktree (squad-lead.md, mode plan; routing.md, Tiers; squad-tester.md, mode coverage; git-guard.py)
+
+DockerUpdateGuard#278 (template #487): the Lead's tier-`trivial` plan said "step 5 does run, because production code
+changes", read from the row's "Tests and coverage are still required"; the pipeline skipped step 5 as the row says, and
+the Tester wrote the tests afterwards. Its check that the tests failed on the old texts used `git stash`, which the
+guard denies; the scratch worktree that the mutation check already uses does the same without touching the tree.
+
+## Lessons of the Vandox#52 run (squad-next.py, `manual_failure`, `short_handover` and `failed_gates`; gate-stamp.py; routing.md, Loop limits and step 7; orchestration.md, Continuing a member and Squad lessons; squad-tester.md; squad-lead.md, mode decide; team.md, Members)
+
+Vandox#505 (template #483), from the run of Vandox#52 (PR Vandox#504): after the Product Manager approved amending AC10
+(the measured figures stood, only documents changed), `squad-next.py` still asked for a second manual run. A log-only
+commit while the stamp ran failed a stamp whose gates were all green on "HEAD moved". `squad-log.py --summary` listed
+several continuations past 250,000 tokens (Dev G1 fix, G2 decide fix, Tester G2 coverage): the orchestrator continued
+small fix rounds to spare a fresh launch re-reading its context, so a ready hand-over now makes the fresh launch the
+cheap one. An IDE0007 finding in a Tester file cost a Code Officer launch of about 78,000 tokens for one word; the owner
+decided the Tester fixes analyzer findings in its own test files. `issue_write` with `labels` returned HTTP 500 four
+times, while creating the issue first and labelling it then worked.
+
+## An orchestrator above Sonnet is named at intake (squad-next.py, `model_warning`; orchestration.md, Launch model)
+
+Template #477: of the squad runs merged between 2026-11-09 and 2026-11-23 that recorded their orchestrator model, 88 ran
+on Sonnet, 7 on Opus and 1 on Fable; the apps keep the model of the last session, so a new session inherits it. The
+orchestrator carries 29 % of all weighted tokens and 72 % in `docs` and `patch` runs, at twice Sonnet's list prices on
+Opus and five times on Fable. `session-usage.py` named the model only in the wrap-up, when the cost was spent. Haiku
+raises no warning, so a cheaper orchestrator can still be tried.

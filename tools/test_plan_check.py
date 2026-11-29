@@ -283,6 +283,27 @@ class TestPlanCheck(unittest.TestCase):
                       "tree`: tests/ExportTests.cs |", output)
         self.assertNotIn("TrayMenuTests", output, "a file that only shares the id of an earlier feature")
 
+    def test_matrix_lists_no_file_for_a_part_of_an_identifier_or_a_name_every_file_holds(self):
+        # DockerUpdateGuard#580: AC1, AC3 and AC4 listed 100+ test files that never ran a criterion test.
+        git("init", "-q", "-b", "main")
+        self.script.settings = types.SimpleNamespace(COVERAGE_TEST_PATHSPECS=["tests/*"])
+        plan = PLAN.replace("| AC1 | ExportWritesOneRowPerItem | tests/ExportTests.cs |",
+                            "| AC1 | `Export` | \u2014 |").replace(
+            "| AC2 | ExportEmptyLibraryWritesHeader, ExportQuotesCommas | tests/ExportTests.cs |",
+            "| AC2 | `ExportQuotes\u2026` | \u2014 |")
+        folder = self.feature(plan=plan)
+        write("tests/ExportTests.cs", "public void ExportQuotesCommas() { Export(); }\n")
+        for name in ("A", "B", "C"):
+            write(f"tests/{name}Tests.cs", "public void Runs() { Export(); ExportAll(); }\n")
+        code, output = self.matrix(folder)
+        self.assertEqual(code, 0, output)
+        self.assertIn("| AC1 | unit | `Export` | to record: Export is in more than 3 test files", output)
+        self.assertIn("| AC2 | unit | `ExportQuotes\u2026` | pass on `", output)
+        self.assertIn("tree`: tests/ExportTests.cs |", output, "the start of the name names its test alone")
+        self.assertNotIn("ATests", output)
+        self.assertEqual(self.script.test_names("`ExportTests.Quotes...`"), ["Quotes\u2026"], "a shortened name keeps "
+                         "the side it is shortened on")
+
     def test_matrix_takes_no_name_from_the_description_of_a_test(self):
         # Vandox#414: the description's `WebPort` matched every file that mentions the port.
         git("init", "-q", "-b", "main")
@@ -554,6 +575,20 @@ class TestPlanCheck(unittest.TestCase):
         within = areas.replace("big.md:", "big.md (+50 words):")
         self.assertEqual(self.script.check(self.feature(plan=within))[1], [], "within the limit with the words added")
 
+    def test_the_stated_words_of_an_area_document_add_to_its_size_on_the_merge_base(self):
+        # Censio#252: +180 were added to a document that already held them, so the Lead wrote `+0 words still to add`.
+        git("init", "-q", "-b", "main")
+        write("docs/areas/big.md", "# Big\n\n" + "word " * 4700)
+        git("add", "-A")
+        git("commit", "-q", "-m", "base")
+        git("checkout", "-q", "-b", "work")
+        write("docs/areas/big.md", "# Big\n\n" + "word " * 4880)
+        areas = PLAN + "\n## Areas\n\n- docs/areas/big.md (+180 words): the new limits\n"
+        with mock.patch.object(self.script, "BASE_REF", "main"):
+            self.assertEqual(self.script.check(self.feature(plan=areas))[1], [], "the written words count once")
+            more = areas.replace("+180", "+400")
+            self.assertIn("4702 words on the merge base and 400 added", self.script.check(self.feature(plan=more))[1][0])
+
     def test_the_stated_growth_of_project_md_past_its_limit_is_a_warning(self):
         # Template#466: a change adds pointers to .squad/project.md, not copies; the total size is no limit.
         docs = PLAN + "\n## Documentation updates\n\n- `.squad/project.md` (+250 words): the new guarantee\n"
@@ -577,6 +612,26 @@ class TestPlanCheck(unittest.TestCase):
         self.assertEqual(self.script.check(self.feature(plan=within))[1], [], "at the limit, not past it")
         other = docs.replace("(Test doubles +120 words): FakeStore", "(+300 words): a new section on fixtures")
         self.assertEqual(self.script.check(self.feature(plan=other))[1], [], "the rest of the test document is free")
+
+    def test_each_growth_is_read_from_the_count_next_to_its_file(self):
+        # Template#474: the first count of the line is not the one of the matched file.
+        two = PLAN + ("\n## Documentation updates\n\n- `docs/areas/storage.md` (+300 words) and the pointer in "
+                      "`.squad/project.md` (+20 words)\n")
+        self.assertEqual(self.script.check(self.feature(plan=two))[1], [], "the 300 words are storage.md's")
+        both = PLAN + ("\n## Documentation updates\n\n- `.squad/project.md` (+20 words): a pointer to "
+                       "`docs/UNIT_TESTS.md` Test doubles (+150 words)\n")
+        warnings = self.script.check(self.feature(plan=both))[1]
+        self.assertEqual(len(warnings), 1, warnings)
+        self.assertIn("Test doubles) (+150 words) passes TEST_DOUBLES_MAX_GROWTH 100", warnings[0])
+        uncounted = PLAN + ("\n## Documentation updates\n\n- `.squad/project.md`: a pointer to "
+                            "`docs/areas/storage.md` (+300 words)\n")
+        self.assertEqual(self.script.check(self.feature(plan=uncounted))[1], [], "a later file's count is not its own")
+
+    def test_an_early_draft_pr_named_only_in_notes_needs_no_line(self):
+        # Template#474: a Security note is no prose of the Lead's.
+        notes = PLAN + "\n## Security notes\n\nAn early draft PR would expose nothing.\n"
+        self.assertFalse(any("early draft PR" in warning for warning in self.script.check(
+            self.feature(plan=notes))[1]), "notes appended verbatim are not the Lead's prose")
 
     def test_an_early_draft_pr_named_in_prose_needs_its_line(self):
         prose = PLAN + "\nThe change opens an early draft PR after step 6.\n"

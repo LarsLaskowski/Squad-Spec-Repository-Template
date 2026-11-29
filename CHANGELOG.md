@@ -12,6 +12,9 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
   that answers a member's `SubagentHandback` starts no round; `coverage-check.py` refuses an untracked production file
   instead of warning, and where `git add` is denied the members list their unstaged files and the orchestrator stages
   them with `git add -A` before the *Coverage gate* (#485)
+- [Core] A tier-`trivial` plan states no tests-first step (the Tester writes the tests in step 6, mode `coverage`);
+  in a run without tests first the Tester checks a new test against the base in a scratch worktree, and the guard's
+  denial of `git stash` names that way (#487)
 
 ## v2026.11.15 — 2026-11-23
 

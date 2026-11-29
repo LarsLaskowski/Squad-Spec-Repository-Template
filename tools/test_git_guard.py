@@ -182,7 +182,10 @@ class TestHookInput(unittest.TestCase):
     def test_a_denied_delete_or_move_names_the_plain_command_that_does_the_same(self):
         for command, instead in (("git rm docs/old.md", "run `rm <path>`, then `git add <path>`"),
                                  ("git -C . rm -r --cached specs/x", "run `rm <path>`, then `git add <path>`"),
-                                 ("git mv a.md b.md", "run `mv <old> <new>`, then `git add <old> <new>`")):
+                                 ("git mv a.md b.md", "run `mv <old> <new>`, then `git add <old> <new>`"),
+                                 # DockerUpdateGuard#553: the Tester's red-first check used git stash.
+                                 ("git stash", "git worktree add --detach <dir> <ref>"),
+                                 ("git stash pop", "git worktree add --detach <dir> <ref>")):
             out = self.run_hook({"tool_name": "Bash", "agent_type": "squad-dev", "tool_input": {"command": command}})
             self.assertIn(instead, json.loads(out)["hookSpecificOutput"]["permissionDecisionReason"], command)
         out = self.run_hook({"tool_name": "Bash", "agent_type": "squad-dev", "tool_input": {"command": "git commit"}})

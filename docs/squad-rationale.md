@@ -1392,3 +1392,10 @@ completion notification after its `SubagentHandback` call came minutes later and
 `squad-log.py --agent-id` refused the member's first row. The permission check of that session denied `git add` to the
 members; the coverage gate then left an untracked file out of both values with a warning and reported 100 % on code it
 never measured.
+
+## No tests first in tier trivial, red-first in a scratch worktree (squad-lead.md, mode plan; routing.md, Tiers; squad-tester.md, mode coverage; git-guard.py)
+
+DockerUpdateGuard#278 (template #487): the Lead's tier-`trivial` plan said "step 5 does run, because production code
+changes", read from the row's "Tests and coverage are still required"; the pipeline skipped step 5 as the row says, and
+the Tester wrote the tests afterwards. Its check that the tests failed on the old texts used `git stash`, which the
+guard denies; the scratch worktree that the mutation check already uses does the same without touching the tree.

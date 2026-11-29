@@ -59,8 +59,10 @@ The targets receive the template by release, so every squad run can be traced to
   section. After its squash merge, the owner creates the release on GitHub (*Releases*, *Draft a new release*): a new tag `vYYYY.MM.N` on
   `main` at that merge commit, the version's `CHANGELOG.md` section as its notes; no local tool is needed, and the
   rollout reads this lightweight tag like an annotated one. With Python, `python3 tools/release.py tag` checks the
-  checkout of `main` and prints the commands for an annotated tag instead. A tag is created only by the owner or with
-  the owner's explicit approval (*Golden rules*).
+  checkout of `main` and prints the commands for an annotated tag instead. A fix that goes into a release whose pull
+  request is merged but not yet tagged adds its line to that version's section (`template-check.py` accepts it there
+  until the tag exists), and the release is created at the fix's merge commit instead. A tag is created only by the
+  owner or with the owner's explicit approval (*Golden rules*).
 - The rollout refreshes every `active` repository of `consumers.json` from a checkout of the release tag, so
   `.squad/template.json` records it (`README.md`, *Rolling out a change*). A new consumer, or one that turns legacy
   or is dropped, is a change of `consumers.json`.

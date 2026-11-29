@@ -688,6 +688,20 @@ class TestCodeSteps(NextTest):
         self.assertEqual(self.tool.cell_paths("`src/UI/Dash{A, B}Data.cs`, docs/x.md"),
                          ["src/UI/DashAData.cs", "src/UI/DashBData.cs", "docs/x.md"])
 
+    def test_every_brace_group_of_a_path_expands(self):
+        # Template#494: a second group on the same path, and a group inside a group.
+        self.assertEqual(self.tool.cell_paths("src/{a,b}/{c,d}.go"),
+                         ["src/a/c.go", "src/a/d.go", "src/b/c.go", "src/b/d.go"])
+        self.assertEqual(self.tool.cell_paths("a/{b,{c,d}}.py"), ["a/b.py", "a/c.py", "a/d.py"])
+        self.assertEqual(self.tool.cell_paths("`src/{a,b}.cs`, tests/{c,d}_test.go"),
+                         ["src/a.cs", "src/b.cs", "tests/c_test.go", "tests/d_test.go"])
+        for cell, paths in (("src/A.cs, src/B.cs", ["src/A.cs", "src/B.cs"]),
+                            ("templates/{{name}}.tmpl", ["templates/{{name}}.tmpl"]),
+                            ("src/{A}.cs", ["src/{A}.cs"]), ("{{TODO: a, b}}", []),
+                            ("src/x.cs (`{a, b}` options)", ["src/x.cs"])):
+            with self.subTest(cell=cell):
+                self.assertEqual(self.tool.cell_paths(cell), paths, cell)
+
     def test_a_glob_a_directory_or_a_bare_file_name_counts_as_changed_when_a_matching_file_changed(self):
         # DockerUpdateGuard#465, #477, Censio#202: the cell named a bare name, a glob or a directory.
         for cell, changed in (("e.py", "src/e.py"), ("src/**", "src/deep/e.py"), ("src/*", "src/e.py"),

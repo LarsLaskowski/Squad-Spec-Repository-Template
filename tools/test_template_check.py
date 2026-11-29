@@ -513,6 +513,25 @@ class TestConsumersAndChangelog(unittest.TestCase):
         self.script.check_changelog(errors, info, root=self.dir.name)
         self.assertEqual(errors, [])
 
+    def test_a_line_may_go_into_the_newest_release_while_it_has_no_tag(self):
+        # v2026.11.16: the release pull request was merged, the release not created yet, and fixes went into it.
+        self.git("init", "-q")
+        release = "# Changelog\n\n## Unreleased\n\n## v2026.11.16 — 2026-11-29\n\n- [Core] Earlier (#1)\n"
+        self.write("CHANGELOG.md", release)
+        self.write("core/a.md", "a\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "base")
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        self.write("core/a.md", "b\n")
+        self.write("CHANGELOG.md", release + "- [Core] This one (#2)\n")
+        errors, info = [], []
+        self.script.check_changelog(errors, info, root=self.dir.name)
+        self.assertEqual(errors, [], "the untagged release still takes lines")
+        self.git("tag", "v2026.11.16")
+        self.script.check_changelog(errors, info, root=self.dir.name)
+        self.assertEqual(len(errors), 1, "a tagged release takes no more lines")
+        self.assertIn("adds no line", errors[0])
+
     def test_without_a_merge_base_the_entry_is_not_checked(self):
         self.write("CHANGELOG.md", "# Changelog\n\n## Unreleased\n")
         errors, info = [], []

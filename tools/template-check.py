@@ -1369,7 +1369,7 @@ def changed_since_base(root):
 
 def check_changelog(errors, info, root=ROOT):
     """CHANGELOG.md has the format tools/release.py expects, and a branch that changes what the targets receive adds
-    a line under its `## Unreleased`."""
+    a line under its `## Unreleased`, or under the newest release section while that version has no tag yet."""
     release = load_release()
     path = os.path.join(root, release.CHANGELOG)
     if not os.path.isfile(path):
@@ -1385,8 +1385,9 @@ def check_changelog(errors, info, root=ROOT):
     reaching = sorted(name for name in paths if name.startswith(CHANGELOG_PATHS))
     shown = subprocess.run(["git", "-C", root, "show", f"{base}:{release.CHANGELOG}"], capture_output=True, text=True,
                            check=False)
-    before = set(release.unreleased_entries(shown.stdout if shown.returncode == 0 else ""))
-    if reaching and not set(release.unreleased_entries(text)) - before:
+    tags = release.local_tags(root)
+    before = set(release.pending_entries(shown.stdout if shown.returncode == 0 else "", tags))
+    if reaching and not set(release.pending_entries(text, tags)) - before:
         errors.append(f"{release.CHANGELOG}: this branch changes what the targets receive ({', '.join(reaching[:3])}"
                       f"{', …' if len(reaching) > 3 else ''}) but adds no line under '{release.UNRELEASED}' (AGENTS.md, "
                       "Releases)")

@@ -80,7 +80,8 @@ ASSIGNMENT_SECTION = re.compile(r"^## Area assignment[ \t]*\n((?:(?!^## ).)*)", 
 AREA_LINK = re.compile(r"^\[([^\]]+)\]\(([^)]+\.md)\)$")
 SUPERSEDED_BY = re.compile(r"^Superseded by (\d{4})$")
 WORDING_TRAILER = "Wording-only edit"
-WORDING_LINE = re.compile(rf"^{WORDING_TRAILER}:[ \t]*(\S.*?)[ \t]*$", re.MULTILINE)
+# The line of a wording-only edit, also as a list item of a pull request description (#496).
+WORDING_LINE = re.compile(rf"^(?:[-*+][ \t]++)?{WORDING_TRAILER}:[ \t]*(\S.*?)[ \t]*$", re.MULTILINE)
 NUMBER = re.compile(r"\b(\d{4})\b")
 INDEX_BLOCK = re.compile(r"<!-- project:begin index -->(.*?)<!-- project:end index -->", re.DOTALL)
 INDEX_NUMBER = re.compile(r"^\d{4}$")

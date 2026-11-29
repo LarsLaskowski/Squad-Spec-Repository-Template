@@ -631,6 +631,14 @@ class TestPlanCheck(unittest.TestCase):
             warnings = self.script.check(self.feature(plan=pointer))[1]
             self.assertEqual(len(warnings), 1, line)
             self.assertIn("passes PROJECT_MAX_GROWTH 200", warnings[0], line)
+        # Template#497: on a line that names only this one file, a count before its name counts too.
+        for line in ("- (+250 words) `.squad/project.md`: a new guarantee", "| +250 words | `.squad/project.md` |"):
+            before = PLAN + "\n## Documentation updates\n\n" + line + "\n"
+            warnings = self.script.check(self.feature(plan=before))[1]
+            self.assertEqual(len(warnings), 1, line)
+            self.assertIn(".squad/project.md (+250 words) passes PROJECT_MAX_GROWTH 200", warnings[0], line)
+        other = PLAN + "\n## Documentation updates\n\n- `docs/areas/storage.md` (+300 words), `.squad/project.md`\n"
+        self.assertEqual(self.script.check(self.feature(plan=other))[1], [], "another file's count before it")
         doubles = PLAN + ("\n## Documentation updates\n\n- `docs/UNIT_TESTS.md` *Test doubles*: FakeClock, see "
                           "`docs/areas/x.md`, +150 words\n")
         self.assertEqual(len(self.script.check(self.feature(plan=doubles))[1]), 1, "the test doubles' count after a link")

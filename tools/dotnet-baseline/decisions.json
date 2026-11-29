@@ -91,6 +91,30 @@
     "dotnet_diagnostic.RH2111.severity": {
       "value": "suggestion",
       "reason": "Reihitsu.Analyzer 1.5.0 adds this length/complexity rule; unset it is an error and breaks the build of every repository on the update, so it is a suggestion (#447)"
+    },
+    "dotnet_diagnostic.IDE0001.severity": {
+      "value": "error",
+      "reason": "the simplified name is the house style in every repository (#481)"
+    },
+    "dotnet_diagnostic.IDE0090.severity": {
+      "value": "error",
+      "reason": "target-typed new is the house style in every repository (#481)"
+    },
+    "dotnet_diagnostic.IDE0300.severity": {
+      "value": "error",
+      "reason": "collection expressions are the house style in every repository (#481)"
+    },
+    "dotnet_diagnostic.IDE0301.severity": {
+      "value": "error",
+      "reason": "collection expressions are the house style in every repository (#481)"
+    },
+    "dotnet_diagnostic.IDE0305.severity": {
+      "value": "error",
+      "reason": "collection expressions are the house style in every repository (#481)"
+    },
+    "dotnet_diagnostic.IDE0350.severity": {
+      "value": "error",
+      "reason": "implicitly typed lambdas are the house style in every repository (#481)"
     }
   },
   "sections": {

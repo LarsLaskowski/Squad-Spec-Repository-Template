@@ -101,6 +101,14 @@ def unreleased_entries(text):
     return [line for line in found[0][1] if ENTRY.match(line)]
 
 
+def pending_entries(text, tags):
+    """The change lines not released yet: those of `## Unreleased`, and those of the newest release section while its
+    version has no tag (a release pull request merged, the release not created yet, a fix still going into it)."""
+    found = releases(text)
+    newest = [] if not found or found[0][0] in tags else found[0][2].splitlines()
+    return unreleased_entries(text) + [line for line in newest if ENTRY.match(line)]
+
+
 def releases(text):
     """[(version, date, body text)] of the release sections, newest first."""
     result = []

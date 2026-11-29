@@ -214,7 +214,7 @@ REVIEW_HANDOVER = ("the base ref, the exact code SHA of the stamp, {record} and 
                    "its `Full gate output:` line names); later commits during the round may only touch specs/")
 
 # A brace group inside a path of a *Files* cell, innermost, its choices without spaces: `UI/Item{A,B}Data.cs`.
-BRACE_GROUP = re.compile(r"\{([^{},\s]*+(?:,[ \t]*+[^{},\s]*+)++)\}")
+BRACE_GROUP = re.compile(r"\{[ \t]*+([^{},\s]*+(?:[ \t]*+,[ \t]*+[^{},\s]*+)++)[ \t]*+\}")
 # What ends the path around a brace group: a space always, a comma or a brace of an enclosing group (#494).
 PATH_SPACE = set(" \t\n")
 # Model families of the orchestrating session that intake warns about: priced above Sonnet (`session-usage.py`).

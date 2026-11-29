@@ -115,6 +115,10 @@
     "dotnet_diagnostic.IDE0350.severity": {
       "value": "error",
       "reason": "implicitly typed lambdas are the house style in every repository (#481)"
+    },
+    "dotnet_diagnostic.RH4128.severity": {
+      "value": "error",
+      "reason": "Reihitsu.Analyzer 1.6.0 adds the casing of local constants; every other casing rule is an error"
     }
   },
   "sections": {

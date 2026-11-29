@@ -8,6 +8,11 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## v2026.11.16 — 2026-11-29
 
+- [Core] `plan-check.py` reads a growth count before `.squad/project.md` or the *Test doubles* when no other path
+  stands before the name, also on a line that links an area document after it; `squad-next.py` expands a brace group
+  with spaces around its commas or inside its braces (`src/{A ,B}.cs`)
+- [Profile] The `dotnet` rule baseline rates RH4128 (the casing of local constants, new in Reihitsu.Analyzer 1.6.0) as
+  an error like every other casing rule, and records the rule ids of Reihitsu.Analyzer 1.6.0
 - [Profile] The seeded `dotnet` *Skeleton* leaves out the markup attribute that names a left-out UI handler too, since
   a XAML `Click="…"` without its handler fails the build with CS1061 (#495)
 - [Profile] The `dotnet` rule baseline rates IDE0001, IDE0090, IDE0300, IDE0301, IDE0305 and IDE0350 as errors, so a

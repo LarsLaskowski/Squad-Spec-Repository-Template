@@ -698,7 +698,9 @@ class TestCodeSteps(NextTest):
         for cell, paths in (("src/A.cs, src/B.cs", ["src/A.cs", "src/B.cs"]),
                             ("templates/{{name}}.tmpl", ["templates/{{name}}.tmpl"]),
                             ("src/{A}.cs", ["src/{A}.cs"]), ("{{TODO: a, b}}", []),
-                            ("src/x.cs (`{a, b}` options)", ["src/x.cs"])):
+                            ("src/x.cs (`{a, b}` options)", ["src/x.cs"]),
+                            ("src/{A ,B}.cs", ["src/A.cs", "src/B.cs"]), ("src/{A,B }.cs", ["src/A.cs", "src/B.cs"]),
+                            ("src/{ A, B }.cs", ["src/A.cs", "src/B.cs"])):
             with self.subTest(cell=cell):
                 self.assertEqual(self.tool.cell_paths(cell), paths, cell)
 

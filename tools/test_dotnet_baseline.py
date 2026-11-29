@@ -321,7 +321,7 @@ class TestAnalyzerIds(unittest.TestCase):
     def test_the_hand_added_reihitsu_ids_are_recorded_with_their_version(self):
         origins = tool.load_origins()
         for rule in ("RH2008", "RH2009", "RH2111"):
-            self.assertEqual(origins.get(rule), {"Reihitsu.Analyzer 1.5.0"}, f"{rule} stays in analyzer-ids.txt (#447)")
+            self.assertIn("Reihitsu.Analyzer 1.5.0", origins.get(rule, set()), f"{rule} stays in analyzer-ids.txt (#447)")
 
     def test_a_folder_that_is_no_repository_is_refused(self):
         with tempfile.TemporaryDirectory() as root, self.assertRaises(tool.NotChecked):

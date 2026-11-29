@@ -309,6 +309,8 @@ dotnet_diagnostic.RH4118.severity = error
 dotnet_diagnostic.RH4120.severity = error
 dotnet_diagnostic.RH4121.severity = error
 dotnet_diagnostic.RH4124.severity = none
+# Reihitsu.Analyzer 1.6.0 adds the casing of local constants; every other casing rule is an error
+dotnet_diagnostic.RH4128.severity = error
 dotnet_diagnostic.RH5001.severity = error
 dotnet_diagnostic.RH5002.severity = error
 dotnet_diagnostic.RH5003.severity = error

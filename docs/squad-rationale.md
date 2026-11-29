@@ -1383,3 +1383,12 @@ The consolidation of #443 moved these reasons out of the rule files; the rules t
   reading every thread.
 - **A fix's reasoning in the commit message** (review-pr, *Answering findings on your own PR*): it stays with the code
   rather than in a review reply.
+
+## Brace groups, the delivery round and untracked files (squad-next.py, `cell_paths`; session-usage.py, `Rounds`; coverage-check.py; team.md, Git and GitHub)
+
+DockerUpdateGuard#453 (template #485): a *Files* cell `Dashboard{Update,Vulnerability,RuntimeWarning}ItemData.cs` was
+split at the commas inside the braces, so `squad-next.py` sent the Dev back to a skeleton it had written. The member's
+completion notification after its `SubagentHandback` call came minutes later and counted as a second round, so
+`squad-log.py --agent-id` refused the member's first row. The permission check of that session denied `git add` to the
+members; the coverage gate then left an untracked file out of both values with a warning and reported 100 % on code it
+never measured.

@@ -1078,6 +1078,12 @@ class TestSquadLogTranscripts(unittest.TestCase):
                                         answer("h5", "2026-01-02T11:03:30Z", usage(1, 10, 12_000, 0))])
         unanswered = os.path.join(self.session, "subagents", "agent-a5.jsonl")
         self.assertEqual(len(reader.agent_rounds(unanswered)), 2, "a continuation is no reply to the handback")
+        # DockerUpdateGuard#595: the completion notification after a handback, minutes later, delivers the report.
+        self.agent("a7", "squad-lead", [prompt("2026-01-02T13:00:00Z"), handback("h6", "2026-01-02T13:01:00Z"),
+                                        prompt("2026-01-02T13:04:00Z", "<task-notification>done</task-notification>"),
+                                        answer("h7", "2026-01-02T13:04:05Z", usage(1, 10, 12_000, 0))])
+        notified = os.path.join(self.session, "subagents", "agent-a7.jsonl")
+        self.assertEqual(len(reader.agent_rounds(notified)), 1, "the notification after a handback starts no round")
         # A tool call other than the handback that got no result does not swallow a continuation.
         self.agent("a6", "squad-lead", [prompt("2026-01-02T12:00:00Z"),
                                         answer("r1", "2026-01-02T12:01:00Z", usage(1, 10, 9_000, 0), tools=["t1"]),

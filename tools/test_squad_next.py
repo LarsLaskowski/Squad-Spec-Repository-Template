@@ -674,6 +674,20 @@ class TestCodeSteps(NextTest):
         self.assertIn("Next: step 5 — Tests first (G1)", out)
         self.assertNotIn("First: the skeleton changed none", out)
 
+    def test_a_brace_group_in_a_files_cell_names_one_path_per_choice(self):
+        # DockerUpdateGuard#595: the commas inside the braces split the path.
+        self.feature(TASKS.replace("| 1 | G1 | Skeleton of export | src/e.py |",
+                                   "| 1 | G1 | Skeleton of export | src/{e,f}.py |"))
+        self.repo.log(row("4 Skeleton (G1)", "Dev", "done", 9000))
+        self.repo.write("src/e.py", "def export():\n    raise NotImplementedError\n")
+        self.repo.commit("skeleton e")
+        self.assertIn("First: the skeleton changed none of src/f.py, which its task rows name", self.next())
+        self.repo.write("src/f.py", "def header():\n    raise NotImplementedError\n")
+        self.repo.commit("skeleton f")
+        self.assertNotIn("First: the skeleton changed none", self.next())
+        self.assertEqual(self.tool.cell_paths("`src/UI/Dash{A, B}Data.cs`, docs/x.md"),
+                         ["src/UI/DashAData.cs", "src/UI/DashBData.cs", "docs/x.md"])
+
     def test_a_glob_a_directory_or_a_bare_file_name_counts_as_changed_when_a_matching_file_changed(self):
         # DockerUpdateGuard#465, #477, Censio#202: the cell named a bare name, a glob or a directory.
         for cell, changed in (("e.py", "src/e.py"), ("src/**", "src/deep/e.py"), ("src/*", "src/e.py"),

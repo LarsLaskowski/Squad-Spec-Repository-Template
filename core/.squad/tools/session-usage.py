@@ -256,8 +256,9 @@ def content_blocks(record):
 class Rounds:
     """Where the rounds of a subagent's transcript start: at a message to the agent once it has answered, unless that
     message answers the `SubagentHandback` call of the agent's latest tool use (the harness replies to it with a plain
-    message within seconds; PiMonitor#211). Such a message ends the wait and starts no round; a later message, or
-    one that comes after the orchestrator's turn, starts the next one."""
+    message within seconds; PiMonitor#211) or is the completion notification of the launch, at any time
+    (DockerUpdateGuard#595). Such a message ends the wait and starts no round; a later message, or one that comes after
+    the orchestrator's turn, starts the next one."""
 
     def __init__(self):
         self.pending = set()
@@ -272,7 +273,8 @@ class Rounds:
         self.pending -= {block.get("tool_use_id") for block in blocks if block.get("type") == "tool_result"}
         if not is_message_to_agent(record):
             return False
-        waiting, self.pending = bool(self.pending) and self.replied_at_once(record), set()
+        answers = self.replied_at_once(record) or opened_by_notification(record)
+        waiting, self.pending = bool(self.pending) and answers, set()
         return answered and not waiting
 
     def called_tools(self, record, blocks):

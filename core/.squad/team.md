@@ -55,8 +55,10 @@ either); the hook `.claude/hooks/git-guard.py` denies such Bash commands. Read-o
 worktree` stay allowed; a member that needs anything else, or staged a file by mistake, reports it (`git reset` and
 `git restore` are denied to it), and the orchestrator unstages the file. A file the change deletes is removed with
 plain `rm` and the removal staged with `git add <path>` (a moved file: `mv`, then `git add` both paths; `git rm` and
-`git mv` are denied), and named in the report. The orchestrator checks `git status` after each report and restores
-any index or tree change the report does not name. Another revision is read with `git show <sha>:<path>` or in a
+`git mv` are denied), and named in the report. Where the session's permission check denies `git add` or `rm`, the
+report lists every new and deleted file as not staged, and the orchestrator stages them with `git add -A` before it
+runs the *Coverage gate* (which refuses an untracked production file) or commits. The orchestrator checks
+`git status` after each report and restores any index or tree change the report does not name. Another revision is read with `git show <sha>:<path>` or in a
 scratch worktree (`git worktree add --detach`), never checked out in the repository working tree. Experiments
 (mutation tests, trial edits, baselines) run in a scratch `git worktree` (`git stash` is a Git write, too). A member
 never calls a session-management tool (`create_session`, `send_message`, `archive_session`, the scheduled-task and

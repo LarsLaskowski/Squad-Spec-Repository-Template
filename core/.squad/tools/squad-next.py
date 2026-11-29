@@ -211,6 +211,8 @@ BASE_HANDOVER = "the base ref, the head SHA"
 REVIEW_HANDOVER = ("the base ref, the exact code SHA of the stamp, {record} and the stamp's gate output (the file "
                    "its `Full gate output:` line names); later commits during the round may only touch specs/")
 
+# A brace group inside a path of a *Files* cell, with the path's text around it: `UI/Item{A,B}Data.cs`.
+BRACE_GROUP = re.compile(r"([^\s{},]*)\{([^{}]*,[^{}]*)\}([^\s{},]*)")
 # Model families of the orchestrating session that intake warns about: priced above Sonnet (`session-usage.py`).
 EXPENSIVE_ORCHESTRATOR = {"opus", "fable", "mythos"}
 
@@ -914,9 +916,21 @@ def groups(run):
     return [(name, *state) for name, state in found.items()] or [("", False, False)]
 
 
+def expand_braces(text):
+    """The text with every brace group of a path expanded (`a/{B,C}.cs` to `a/B.cs a/C.cs`), innermost first, so the
+    commas inside a group do not split the path (DockerUpdateGuard#595)."""
+    group = BRACE_GROUP.search(text)
+    while group:
+        before, choices, after = group.group(1), group.group(2).split(","), group.group(3)
+        text = text[:group.start()] + " ".join(before + choice.strip() + after for choice in choices) + text[group.end():]
+        group = BRACE_GROUP.search(text)
+    return text
+
+
 def cell_paths(text):
-    """The paths a *Files* cell names, in parentheses too."""
-    paths = [word.strip(".,;:()`'\"") for word in re.split(r"[\s,]+", (text or "").replace("`", " "))]
+    """The paths a *Files* cell names, in parentheses too; a brace group names one path per choice."""
+    words = re.split(r"[\s,]+", expand_braces((text or "").replace("`", " ")))
+    paths = [word.strip(".,;:()`'\"") for word in words]
     return [path for path in paths if "/" in path or "." in path.strip(".")]
 
 

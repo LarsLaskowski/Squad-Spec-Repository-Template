@@ -8,6 +8,10 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 - [Core] `squad-next.py` warns at intake when the orchestrating session runs on Opus, Fable or Mythos: switch to
   Sonnet before the first launch or state in `log.md` why the run continues on it (#477)
+- [Core] `squad-next.py` expands a brace group in a *Files* cell into one path per choice; a completion notification
+  that answers a member's `SubagentHandback` starts no round; `coverage-check.py` refuses an untracked production file
+  instead of warning, and where `git add` is denied the members list their unstaged files and the orchestrator stages
+  them with `git add -A` before the *Coverage gate* (#485)
 
 ## v2026.11.15 — 2026-11-23
 

@@ -1360,6 +1360,13 @@ the Dev to repeat about 18 lines of state handling in four pages; neither the pl
 and SonarQube Cloud failed the draft PR at 6.6 % duplication on new code (limit 3 %). The fix needed a second stamp and
 a delta review.
 
+## A stopped Docker daemon is not "no Docker" (routing.md, Criteria verified only in CI)
+
+PlexToJellyfinSync#327 (run of PlexToJellyfinSync#278): a plan fact had to be measured in a vendor runtime image; the
+session had the Docker CLI, `docker info` failed for want of a running daemon, and the orchestrator reported Docker as
+unavailable. The Lead escalated to the Product Manager and the PR was held as a draft; when the user asked, `dockerd`
+started as root at once and the measurement ran in minutes.
+
 ## Reasons moved out in the second consolidation (#443)
 
 The consolidation of #443 moved these reasons out of the rule files; the rules they explain stay where they were.

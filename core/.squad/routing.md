@@ -155,7 +155,9 @@ platform) is still checked as far as the sandbox allows before the review. A cha
 sensitive to (*Image build check* in `.squad/stack.md` names them: manifests, content items, static web assets, the
 Dockerfile) runs the *Image build check*; the plan names it as the criterion's verification, owned by the Dev. A build
 or publish from the full working tree does not count: it restores with every source present. A red CI on such a
-criterion after that check is worked in step 11.
+criterion after that check is worked in step 11. "Where Docker runs" includes a session with the `docker` CLI and
+`dockerd` but no running daemon: as root, start it (*An artifact the Product Manager cannot build* names the command)
+and retry; only a failed start counts as no Docker, a blocker or an escalation to the Product Manager.
 
 A criterion tested by hand before step 9 (a Product Manager's manual test, say) names in the plan its build: a local
 build or publish of the branch head with the command the project's documentation gives, or the CI-built artifact,

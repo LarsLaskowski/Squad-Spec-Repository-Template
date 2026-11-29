@@ -623,9 +623,17 @@ class TestPlanCheck(unittest.TestCase):
         warnings = self.script.check(self.feature(plan=both))[1]
         self.assertEqual(len(warnings), 1, warnings)
         self.assertIn("Test doubles) (+150 words) passes TEST_DOUBLES_MAX_GROWTH 100", warnings[0])
-        uncounted = PLAN + ("\n## Documentation updates\n\n- `.squad/project.md`: a pointer to "
-                            "`docs/areas/storage.md` (+300 words)\n")
-        self.assertEqual(self.script.check(self.feature(plan=uncounted))[1], [], "a later file's count is not its own")
+        # Release review of v2026.11.16: without a count before the next path, the count after it is read as in
+        # v2026.11.15, since a pointer that links an area document is the shape the warning asks for.
+        for line in ("- `.squad/project.md`: a pointer to `docs/areas/storage.md` (+300 words)",
+                     "- `.squad/project.md`, new guarantee pointing at docs/areas/storage.md (+250 words)"):
+            pointer = PLAN + "\n## Documentation updates\n\n" + line + "\n"
+            warnings = self.script.check(self.feature(plan=pointer))[1]
+            self.assertEqual(len(warnings), 1, line)
+            self.assertIn("passes PROJECT_MAX_GROWTH 200", warnings[0], line)
+        doubles = PLAN + ("\n## Documentation updates\n\n- `docs/UNIT_TESTS.md` *Test doubles*: FakeClock, see "
+                          "`docs/areas/x.md`, +150 words\n")
+        self.assertEqual(len(self.script.check(self.feature(plan=doubles))[1]), 1, "the test doubles' count after a link")
 
     def test_an_early_draft_pr_named_only_in_notes_needs_no_line(self):
         # Template#474: a Security note is no prose of the Lead's.

@@ -130,6 +130,59 @@ class TestReleaseTagsOfTheRemote(unittest.TestCase):
         self.assertIn("released without a '- **Area:**' line", output)
 
 
+class TestWordingOnlyEdit(unittest.TestCase):
+    """Vandox#495: a released record names an internal device; the Product Manager approves taking the name out."""
+
+    git = TestReleaseTagsOfTheRemote.git
+    run_check = TestReleaseTagsOfTheRemote.run_check
+    tearDown = TestReleaseTagsOfTheRemote.tearDown
+
+    def setUp(self):
+        TestReleaseTagsOfTheRemote.setUp(self)
+        write(os.path.join(self.repo, "docs", "decisions", "0001-topic.md"),
+              RECORD.replace("- **Supersedes:** —", "- **Supersedes:** —\n- **Area:** Storage")
+              .replace("Do it.", "Do it on the DS920+ at /volume1/data."))
+        self.git("add", "-A")
+        self.git("commit", "-qm", "area")
+        self.git("tag", "v1.0.0")
+
+    def edit(self, text, message):
+        path = os.path.join(self.repo, "docs", "decisions", "0001-topic.md")
+        with open(path, encoding="utf-8") as handle:
+            old = handle.read()
+        write(path, old.replace("Do it on the DS920+ at /volume1/data.", text))
+        self.git("commit", "-qam", message)
+
+    def test_a_wording_only_edit_with_the_trailer_is_a_warning(self):
+        self.edit("Do it on the reference host.", "Take the device name out\n\nWording-only edit: internal host data")
+        code, output = self.run_check()
+        self.assertEqual(code, 0, output)
+        self.assertIn("edited as wording only (Wording-only edit: internal host data)", output)
+
+    def test_an_edit_without_the_trailer_fails(self):
+        self.edit("Do it on the reference host.", "Take the device name out")
+        code, output = self.run_check()
+        self.assertEqual(code, 1, output)
+        self.assertIn("released in v1.0.0 and changed since", output)
+        self.assertIn("Wording-only edit: <reason>", output)
+
+    def test_a_trailer_does_not_cover_an_added_line(self):
+        self.edit("Do it on the reference host.\n\nAnd something new.", "Edit\n\nWording-only edit: rename")
+        code, output = self.run_check()
+        self.assertEqual(code, 1, "a wording-only edit adds no line")
+        self.assertIn("changed since", output)
+
+    def test_every_commit_since_the_release_needs_the_trailer(self):
+        self.edit("Do it on the reference host.", "Edit\n\nWording-only edit: rename")
+        path = os.path.join(self.repo, "docs", "decisions", "0001-topic.md")
+        with open(path, encoding="utf-8") as handle:
+            text = handle.read()
+        write(path, text.replace("reference host", "reference machine"))
+        self.git("commit", "-qam", "Another edit")
+        code, output = self.run_check()
+        self.assertEqual(code, 1, output)
+
+
 class TestProcessFile(unittest.TestCase):
     """docs/decisions/process.md, the squad's process decisions, is no record: never indexed, never checked."""
 

@@ -8,6 +8,10 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 - [Core] `scope-check.py` fails on a raw bidirectional character (U+200E/F, U+202A–U+202E, U+2066–U+2069) in a
   changed text file, which SonarQube reports as S6389; the Tester writes such test data as escapes (#482)
+- [Core] Intake lists the internal data (host names, device models, paths, kernel builds) supplied material names and
+  asks the Product Manager once how to write it down; a verification issue finished with supplied figures takes tier
+  `docs` or `trivial`; `decision-check.py` accepts a Product-Manager-approved wording-only edit of a released record
+  whose commits carry a `Wording-only edit: <reason>` line (#484)
 
 ## v2026.11.15 — 2026-11-23
 

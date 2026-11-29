@@ -1337,6 +1337,22 @@ that writes the entry fixes it while its author still holds the context. No pipe
 before, so a warning reached nobody until a refresh; the stamp of step 7 now prints it, as no gate, because an older
 entry the change does not touch must not block a product run.
 
+## Raw bidirectional characters in changed files (scope-check.py; squad-tester.md)
+
+Vandox#491: the Tester wrote a hostile-name array with a raw U+202E in two test files; the local Analyzer gate passed,
+SonarQube Cloud failed the pull request on S6389 (Security Rating C), which cost a Code Officer launch, a new stamp and
+a delta review after the PR was open. `scope-check.py` already rejected control characters in Markdown; source files
+now fail on the bidirectional ones S6389 names, and the Tester writes such data as escapes.
+
+## Internal data in supplied material, finished verification issues and wording-only edits (routing.md, Bug or feature; decision-check.py; docs/decisions/README.md)
+
+Vandox#495 (run of Vandox#489): the Product Manager's benchmark output named data-volume paths, the kernel build and the
+device model, and the run copied them into `measurements.md`, `plan.md`, the documents and released decision records,
+with the working record linking the commits. The routing had no case for a verification issue the user asked the squad
+to finish with supplied figures, so the Lead took tier `trivial` by reasoning that `docs` excludes `docs/areas/`. The
+record freeze then refused the rename in the released records. The owner chose a Product-Manager-approved
+`Wording-only edit:` line over a superseding record, which would have left the name in the released text.
+
 ## Reasons moved out in the second consolidation (#443)
 
 The consolidation of #443 moved these reasons out of the rule files; the rules they explain stay where they were.

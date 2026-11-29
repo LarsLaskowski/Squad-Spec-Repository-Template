@@ -12,9 +12,9 @@ for it, and prints the next step of `.squad/routing.md` (*Pipeline*) for the run
   agent, the Lead's mode `plan` after mode `spec` continues its spec agent, the next task group continues the member's
   last agent of the same mode, named by the step cell of its fresh launch — and the first launch of another mode, an
   agent continued five times or from 250,000 tokens on, or one that ran on another model than *Launch model* names is a
-  fresh launch (the cap and the model: with a short hand-over, printed ready to pass on); what to hand over, with the exact verdict line of the
-  Reviewer, the Devil's Advocate, Security and the Lead in mode `decide` to quote in the prompt, so the member does
-  not depend on its agent file being current; and the `squad-log.py` command that logs it;
+  fresh launch (the cap and the model: with a short hand-over, printed ready to pass on); what to hand over, with the
+  exact verdict line of the Reviewer, the Devil's Advocate, Security and the Lead in mode `decide` to quote in the
+  prompt, so the member does not depend on its agent file being current; and the `squad-log.py` command that logs it;
 - **the orchestrator's own step**: at intake a warning when the orchestrating session runs on a model family priced
   above Sonnet (Opus, Fable, Mythos; read from its transcript as `session-usage.py` reads it, nothing without one);
   the row to log (a skipped challenge with the reason `plan-check.py` prints, the

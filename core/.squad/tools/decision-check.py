@@ -330,7 +330,7 @@ def same_lines(old, new):
     """The two texts differ only inside lines: as many lines, and every empty line still empty."""
     old_lines, new_lines = old.split("\n"), new.split("\n")
     return len(old_lines) == len(new_lines) and all(
-        (a.strip() == "") == (b.strip() == "") for a, b in zip(old_lines, new_lines))
+        (a.strip() == "") == (b.strip() == "") for a, b in zip(old_lines, new_lines, strict=True))
 
 
 def wording_reasons(root, record, tag):

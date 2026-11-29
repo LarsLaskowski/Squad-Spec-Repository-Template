@@ -6,6 +6,8 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
+- [Profile] The seeded tool manifest pins `reihitsu.cli` 1.6.0 and the seeded `Directory.Packages.props`
+  `Reihitsu.Analyzer` 1.6.0, one version as the formatter needs; seeded, so a repository raises its own copies (#480)
 ## v2026.11.16 — 2026-11-29
 
 - [Core] `plan-check.py` reads the growth of `.squad/project.md` or the *Test doubles* from the first count after the

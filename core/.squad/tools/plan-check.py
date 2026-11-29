@@ -909,13 +909,14 @@ def growth_warnings(line):
     count before the next path (a pointer that links an area document, then its count), the first count after it;
     and without one after it, a count before its name when no other path stands before it (`| +250 words |
     .squad/project.md | pointer to docs/areas/x.md |`; the count after `docs/areas/storage.md (+300 words), ` is that
-    file's)."""
+    file's). The file's own name ends at its `.md`, so a count between `docs/UNIT_TESTS.md` and *Test doubles* is its
+    own."""
     found = []
     for pattern, label, name, limit in GROWTH_LIMITS:
         match = pattern.search(line)
         if match is None:
             continue
-        rest = line[match.end():]
+        rest = line[LINE_PATH.search(line, match.start()).end():]
         following = LINE_PATH.search(rest)
         own = AREA_ADDS.search(rest[:following.start()]) if following else None
         added = signed_words(own or AREA_ADDS.search(rest))

@@ -16,6 +16,9 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
   Reviewer blocks the same block of five or more lines added in several files (#488)
 - [Core] A session with the Docker CLI and `dockerd` but no running daemon starts it as root and retries before it
   reports that no Docker is available or escalates (#489)
+- [Profile] The seeded `dotnet` *Skeleton* adds CA1822 and S3264 to the diagnostics a skeleton raises by construction
+  and leaves code-behind UI event handlers out of the skeleton; `.squad/stack.md` is seeded, so a repository takes the
+  change into its own copy by hand (#491)
 
 ## v2026.11.15 — 2026-11-23
 

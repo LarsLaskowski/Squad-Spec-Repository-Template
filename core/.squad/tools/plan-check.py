@@ -898,8 +898,9 @@ def check_area_sizes(plan, warnings):
         warnings.extend(warning for warning in found if warning)
 
 
-# The end of a path in a line of the plan: a count before the next path states that file's growth (#474).
-LINE_PATH = re.compile(r"\.md\b")
+# The end of a path in a line of the plan: a count before the next path states that file's growth (#474); in any case
+# and before any character (`UNIT_TESTS.MD`, `_.squad/project.md_`), so the matched file's own name always ends at one.
+LINE_PATH = re.compile(r"\.md", re.I)
 
 
 def growth_warnings(line):
@@ -916,7 +917,8 @@ def growth_warnings(line):
         match = pattern.search(line)
         if match is None:
             continue
-        rest = line[LINE_PATH.search(line, match.start()).end():]
+        name_end = LINE_PATH.search(line, match.start())
+        rest = line[name_end.end() if name_end else match.end():]
         following = LINE_PATH.search(rest)
         own = AREA_ADDS.search(rest[:following.start()]) if following else None
         added = signed_words(own or AREA_ADDS.search(rest))

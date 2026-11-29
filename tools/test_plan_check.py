@@ -646,6 +646,11 @@ class TestPlanCheck(unittest.TestCase):
             warnings = self.script.check(self.feature(plan=between))[1]
             self.assertEqual(len(warnings), 1, line)
             self.assertIn("Test doubles) (+150 words) passes TEST_DOUBLES_MAX_GROWTH 100", warnings[0], line)
+        # Release review of #501: a name whose `.md` is no LINE_PATH (upper case, emphasis, `.mdx`) is no crash.
+        for line in ("- docs/UNIT_TESTS.MD (+150 words): Test doubles", "- `_.squad/project.md_` (+250 words)",
+                     "- .squad/project.mdx (+250 words)"):
+            odd = PLAN + "\n## Documentation updates\n\n" + line + "\n"
+            self.assertEqual(len(self.script.check(self.feature(plan=odd))[1]), 1, line)
         other = PLAN + "\n## Documentation updates\n\n- `docs/areas/storage.md` (+300 words), `.squad/project.md`\n"
         self.assertEqual(self.script.check(self.feature(plan=other))[1], [], "another file's count before it")
         doubles = PLAN + ("\n## Documentation updates\n\n- `docs/UNIT_TESTS.md` *Test doubles*: FakeClock, see "

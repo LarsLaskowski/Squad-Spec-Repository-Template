@@ -8,6 +8,8 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## v2026.11.16 — 2026-11-29
 
+- [Core] `plan-check.py` no longer stops on a growth line whose file name ends in no `.md` it reads as a path
+  (`docs/UNIT_TESTS.MD`, `_.squad/project.md_`)
 - [Core] `plan-check.py` reads a count between `docs/UNIT_TESTS.md` and *Test doubles* as the test doubles' own, as
   v2026.11.15 did
 - [Core] `plan-check.py` reads a growth count before `.squad/project.md` or the *Test doubles* when no other path

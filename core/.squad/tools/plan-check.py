@@ -56,8 +56,9 @@ Checks, in the work folder `specs/<folder>/`:
   says so when the log has a row of step 4 or later) its size is a warning only: an approved plan is not reopened for
   its size, also not when a merge of `main` brought a lower limit (`.squad/orchestration.md`, *Merge conflicts*).
 
-An area document that the plan's *Areas* names (`docs/areas/<name>.md`) and whose size plus the words the plan says
-the change adds or removes (`+N words` or `-N words` on the line) passes `AREA_MAX_WORDS` (`squad_settings.py`,
+An area document that the plan's *Areas* names (`docs/areas/<name>.md`) and whose size on the merge base with BASE_REF
+(the current size without one) plus the words the plan says the change adds or removes (`+N words` or `-N words` on
+the line, in total, also once the Dev has written them) passes `AREA_MAX_WORDS` (`squad_settings.py`,
 default 5000), or that is within 500 words of it with no such statement, is a warning: the split is planned now
 (Censio#38). A line of the plan that names `.squad/project.md` and says it gains more than `PROJECT_MAX_GROWTH` words
 (`+N words`; `squad_settings.py`, default 200), or names *Test doubles* of `docs/UNIT_TESTS.md` and says it gains more
@@ -830,16 +831,32 @@ def signed_words(adds):
     return int(adds.group("n").replace(",", "")) * (1 if adds.group("plus") else -1)
 
 
+def base_words(path):
+    """The words of the file on the merge base with BASE_REF (0 when the merge base lacks it), or None without a merge
+    base."""
+    base = git_output("merge-base", BASE_REF, "HEAD").strip()
+    if not base:
+        return None
+    if not git_output("cat-file", "-t", f"{base}:{path}").strip():
+        return 0
+    return len(git_output("show", f"{base}:{path}").split())
+
+
 def area_size_warning(path, adds):
-    """The warning for one area document a line of *Areas* names, or None: its current size plus the words the plan
-    says the change adds passes AREA_MAX_WORDS, or it is within AREA_HEADROOM of it with no such statement."""
+    """The warning for one area document a line of *Areas* names, or None: its size plus the words the plan says the
+    change adds passes AREA_MAX_WORDS, or its current size is within AREA_HEADROOM of it with no such statement. The
+    stated words are added to the size on the merge base, so a document the Dev has written already is not counted
+    with its new words twice (Censio#252); without a merge base, to the current size."""
     if not os.path.isfile(path):
         return None
     current = len(read(path, []).split())
     added = signed_words(adds)
-    if current + (added or 0) <= (AREA_MAX_WORDS if adds else AREA_MAX_WORDS - AREA_HEADROOM):
+    before = base_words(path) if adds else None
+    size = current if before is None else before
+    if size + (added or 0) <= (AREA_MAX_WORDS if adds else AREA_MAX_WORDS - AREA_HEADROOM):
         return None
-    states = f"{current} words now" + (f" and {added} added" if adds else "")
+    states = f"{current} words now" if before is None else f"{before} words on the merge base"
+    states += f" and {added} added" if adds else ""
     return (f"plan.md: {path} has {states} (AREA_MAX_WORDS {AREA_MAX_WORDS}): plan the split into a new area document "
             "now (name and scope for the index, in the spec's Area documents), or state the words the change adds on "
             "the line (`+N words`, or `-N words` when it shrinks)")

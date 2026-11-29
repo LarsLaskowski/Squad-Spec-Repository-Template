@@ -6,6 +6,9 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
+- [Core] `figure-check.py` takes the names in `FIGURE_NAMES` (`squad_settings.py`, such as `Anno 117`) out of a
+  documentation line before it searches it; `plan-check.py` adds the `+N words` of an area document to its size on the
+  merge base, so words the Dev has written are not counted twice (#490)
 - [Core] `plan-check.py --matrix` reads a test name as a whole identifier and lists no file for a name that more than
   three test files hold, leaving the result `to record`, so a criterion lists only the files of its own tests (#486)
 - [Core] `plan-check.py` reads a file's growth from the count next to its own name and, with `squad-next.py`, no

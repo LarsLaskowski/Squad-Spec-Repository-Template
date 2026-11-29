@@ -310,9 +310,12 @@ def figure_settings(modules):
     excluded files."""
     trivial = getattr(modules[0], "FIGURE_TRIVIAL", [str(value) for value in (*range(10), 10, 100)])
     excludes = union_values([getattr(module, "FIGURE_EXCLUDES", ()) for module in modules])
+    names = union_values([getattr(module, "FIGURE_NAMES", ()) for module in modules])
     return ["# Stale-figure check (.squad/tools/figure-check.py): values it does not search in the documentation (prose "
             "uses them", "# for list items, steps and counts), and source files whose values it does not read (lock "
-            "files, generated files).", f"FIGURE_TRIVIAL = {list(trivial)!r}", f"FIGURE_EXCLUDES = {excludes!r}", ""]
+            "files, generated files).", f"FIGURE_TRIVIAL = {list(trivial)!r}", f"FIGURE_EXCLUDES = {excludes!r}",
+            "# Names with a number whose number is no figure (a product or game name such as \"Anno 117\").",
+            f"FIGURE_NAMES = {names!r}", ""]
 
 
 def warning_settings(module):

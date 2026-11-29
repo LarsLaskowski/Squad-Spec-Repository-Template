@@ -575,6 +575,20 @@ class TestPlanCheck(unittest.TestCase):
         within = areas.replace("big.md:", "big.md (+50 words):")
         self.assertEqual(self.script.check(self.feature(plan=within))[1], [], "within the limit with the words added")
 
+    def test_the_stated_words_of_an_area_document_add_to_its_size_on_the_merge_base(self):
+        # Censio#252: +180 were added to a document that already held them, so the Lead wrote `+0 words still to add`.
+        git("init", "-q", "-b", "main")
+        write("docs/areas/big.md", "# Big\n\n" + "word " * 4700)
+        git("add", "-A")
+        git("commit", "-q", "-m", "base")
+        git("checkout", "-q", "-b", "work")
+        write("docs/areas/big.md", "# Big\n\n" + "word " * 4880)
+        areas = PLAN + "\n## Areas\n\n- docs/areas/big.md (+180 words): the new limits\n"
+        with mock.patch.object(self.script, "BASE_REF", "main"):
+            self.assertEqual(self.script.check(self.feature(plan=areas))[1], [], "the written words count once")
+            more = areas.replace("+180", "+400")
+            self.assertIn("4702 words on the merge base and 400 added", self.script.check(self.feature(plan=more))[1][0])
+
     def test_the_stated_growth_of_project_md_past_its_limit_is_a_warning(self):
         # Template#466: a change adds pointers to .squad/project.md, not copies; the total size is no limit.
         docs = PLAN + "\n## Documentation updates\n\n- `.squad/project.md` (+250 words): the new guarantee\n"

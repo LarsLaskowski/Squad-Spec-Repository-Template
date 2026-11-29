@@ -6,6 +6,9 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
+- [Core] `scope-check.py` fails on a raw bidirectional character (U+200E/F, U+202A–U+202E, U+2066–U+2069) in a
+  changed text file, which SonarQube reports as S6389; the Tester writes such test data as escapes (#482)
+
 ## v2026.11.15 — 2026-11-23
 
 - [Core] A plan that names an early draft PR in prose and keeps the template's bare `Early draft PR: no` gets the Lead's

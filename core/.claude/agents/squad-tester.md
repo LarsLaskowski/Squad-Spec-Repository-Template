@@ -86,6 +86,8 @@ Rules:
 - A test asserts what the plan requires: where the plan fixes a format or an error text, compare the exact
   text instead of forbidding substrings, and make sure the test's own names and paths can neither satisfy
   nor defeat the check (the stack's *Writing tests* section names the pitfalls).
+- Write control and bidirectional characters in test data as escapes (`\u202E`), never as the raw character:
+  `scope-check.py` fails on a raw one.
 - **Runtime budget:** no single test takes more than 10 s under the *Test* command of `stack.md`, and a
   package stays well under half of the CI timeout; size stress tests with the smallest input that still
   detects the failure, and measure before handing over.

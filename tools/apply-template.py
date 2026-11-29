@@ -347,6 +347,19 @@ def without_retired_settings(lines):
     return kept, at, notes
 
 
+def with_warning_comment(lines, at):
+    """(the lines with the comment block that stands directly above index `at`, the replaced setting's place, replaced
+    by WARNING_COMMENT when it is an older size-warnings comment (#474); the index `at` in the returned lines)."""
+    start = at
+    while start > 0 and lines[start - 1].startswith("#"):
+        start -= 1
+    block = lines[start:at]
+    if block and block[0].startswith("# Size warnings") and block != list(WARNING_COMMENT):
+        lines = lines[:start] + list(WARNING_COMMENT) + lines[at:]
+        at = start + len(WARNING_COMMENT)
+    return lines, at
+
+
 def migrated_settings(text):
     """(the target's squad_settings.py text without RETIRED_SETTINGS and with every WARNING_SETTINGS entry it lacks, or
     None when nothing changes; the notes of `without_retired_settings`)."""
@@ -356,7 +369,9 @@ def migrated_settings(text):
                if name not in names]
     if at is None and not missing:
         return None, notes
-    if at is None:
+    if at is not None:
+        lines, at = with_warning_comment(lines, at)
+    else:
         known = [index for index, name in enumerate(names) if name in WARNING_SETTINGS]
         at = known[-1] + 1 if known else len(lines)
         if not known:

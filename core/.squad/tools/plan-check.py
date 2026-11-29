@@ -124,7 +124,7 @@ AREA_HEADROOM = 500
 # file's line of *Documentation updates* (`.squad/project.md (+N words)`).
 PROJECT_MAX_GROWTH = getattr(settings, "PROJECT_MAX_GROWTH", 200)
 TEST_DOUBLES_MAX_GROWTH = getattr(settings, "TEST_DOUBLES_MAX_GROWTH", 100)
-# (what a line names, how the warning names it, the limit's setting and value), first match per line.
+# (what a line names, how the warning names it, the limit's setting and value).
 GROWTH_LIMITS = (
     (re.compile(r"docs/UNIT_TESTS\.md\b.*?\bTest doubles\b", re.I), "docs/UNIT_TESTS.md (Test doubles)",
      "TEST_DOUBLES_MAX_GROWTH", TEST_DOUBLES_MAX_GROWTH),
@@ -850,9 +850,10 @@ EARLY_PR_LINE = re.compile(r"^\s*(?:[-*]\s*)?Early draft PR:\s*(?:yes|no)\b", re
 def early_pr_unstated(plan):
     """True when the Lead's own text names an early draft PR in prose but no line of its own states `Early draft PR:
     yes` or `: no`: the template's line `Early draft PR: no`, kept unchanged, counts as unset then (#464), since the
-    prose may ask for one. `squad-next.py` asks the Lead for the line; a plan that declines writes `Early draft PR:
-    no — <why>`, which is its own line."""
-    lines = [line for line in strip_comments(plan).splitlines() if line.strip() and line.strip() not in template_lines()]
+    prose may ask for one. The sections of NOTES_HEADING are no prose of the Lead's (#474). `squad-next.py` asks the
+    Lead for the line; a plan that declines writes `Early draft PR: no — <why>`, which is its own line."""
+    lines = [line for line in outside_notes(strip_comments(plan).splitlines())
+             if line.strip() and line.strip() not in template_lines()]
     if any(EARLY_PR_LINE.match(line) for line in lines):
         return False
     return any(EARLY_PR_NAMED.search(line) for line in lines)
@@ -878,24 +879,33 @@ def check_area_sizes(plan, warnings):
         warnings.extend(warning for warning in found if warning)
 
 
-def growth_warning(line):
-    """The warning for a line of the plan that states `.squad/project.md` or the *Test doubles* of
-    `docs/UNIT_TESTS.md` gain more words than their limit (GROWTH_LIMITS), or None."""
+# A path in a line of the plan: the count that states one file's growth stands before the next path (#474).
+LINE_PATH = re.compile(r"[\w./-]+\.md\b")
+
+
+def growth_warnings(line):
+    """The warnings for a line of the plan that states `.squad/project.md` or the *Test doubles* of
+    `docs/UNIT_TESTS.md` gain more words than their limit (GROWTH_LIMITS): each file is checked with the count that
+    follows its own name, before the next path on the line, not with the first count of the line (#474)."""
+    found = []
     for pattern, label, name, limit in GROWTH_LIMITS:
-        if pattern.search(line):
-            added = signed_words(AREA_ADDS.search(line))
-            if added is None or added <= limit:
-                return None
-            return (f"plan.md: {label} (+{added} words) passes {name} {limit}: plan the new entries as pointers that "
-                    "name the files and link the area document or decision record, within the limit "
-                    "(.squad/routing.md, *Scope of a product PR*)")
-    return None
+        match = pattern.search(line)
+        if match is None:
+            continue
+        rest = line[match.end():]
+        following = LINE_PATH.search(rest)
+        added = signed_words(AREA_ADDS.search(rest[:following.start()] if following else rest))
+        if added is not None and added > limit:
+            found.append(f"plan.md: {label} (+{added} words) passes {name} {limit}: plan the new entries as pointers "
+                         "that name the files and link the area document or decision record, within the limit "
+                         "(.squad/routing.md, *Scope of a product PR*)")
+    return found
 
 
 def check_project_growth(plan, warnings):
-    """A warning for every line of the plan that `growth_warning` reports."""
-    found = (growth_warning(line) for line in strip_comments(plan).splitlines())
-    warnings.extend(warning for warning in found if warning)
+    """A warning for every line of the plan that `growth_warnings` reports."""
+    for line in strip_comments(plan).splitlines():
+        warnings.extend(growth_warnings(line))
 
 
 def template_lines():

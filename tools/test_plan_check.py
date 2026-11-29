@@ -578,6 +578,26 @@ class TestPlanCheck(unittest.TestCase):
         other = docs.replace("(Test doubles +120 words): FakeStore", "(+300 words): a new section on fixtures")
         self.assertEqual(self.script.check(self.feature(plan=other))[1], [], "the rest of the test document is free")
 
+    def test_each_growth_is_read_from_the_count_next_to_its_file(self):
+        # Template#474: the first count of the line is not the one of the matched file.
+        two = PLAN + ("\n## Documentation updates\n\n- `docs/areas/storage.md` (+300 words) and the pointer in "
+                      "`.squad/project.md` (+20 words)\n")
+        self.assertEqual(self.script.check(self.feature(plan=two))[1], [], "the 300 words are storage.md's")
+        both = PLAN + ("\n## Documentation updates\n\n- `.squad/project.md` (+20 words): a pointer to "
+                       "`docs/UNIT_TESTS.md` Test doubles (+150 words)\n")
+        warnings = self.script.check(self.feature(plan=both))[1]
+        self.assertEqual(len(warnings), 1, warnings)
+        self.assertIn("Test doubles) (+150 words) passes TEST_DOUBLES_MAX_GROWTH 100", warnings[0])
+        uncounted = PLAN + ("\n## Documentation updates\n\n- `.squad/project.md`: a pointer to "
+                            "`docs/areas/storage.md` (+300 words)\n")
+        self.assertEqual(self.script.check(self.feature(plan=uncounted))[1], [], "a later file's count is not its own")
+
+    def test_an_early_draft_pr_named_only_in_notes_needs_no_line(self):
+        # Template#474: a Security note is no prose of the Lead's.
+        notes = PLAN + "\n## Security notes\n\nAn early draft PR would expose nothing.\n"
+        self.assertFalse(any("early draft PR" in warning for warning in self.script.check(
+            self.feature(plan=notes))[1]), "notes appended verbatim are not the Lead's prose")
+
     def test_an_early_draft_pr_named_in_prose_needs_its_line(self):
         prose = PLAN + "\nThe change opens an early draft PR after step 6.\n"
         warnings = self.script.check(self.feature(plan=prose))[1]

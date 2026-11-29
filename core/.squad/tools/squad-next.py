@@ -212,7 +212,9 @@ REVIEW_HANDOVER = ("the base ref, the exact code SHA of the stamp, {record} and 
                    "its `Full gate output:` line names); later commits during the round may only touch specs/")
 
 # A brace group inside a path of a *Files* cell, with the path's text around it: `UI/Item{A,B}Data.cs`.
-BRACE_GROUP = re.compile(r"([^\s{},]*)\{([^{}]*,[^{}]*)\}([^\s{},]*)")
+BRACE_GROUP = re.compile(r"\{([^{}]*,[^{}]*)\}")
+# What ends the path around a brace group.
+PATH_EDGE = set(" \t\n,{}")
 # Model families of the orchestrating session that intake warns about: priced above Sonnet (`session-usage.py`).
 EXPENSIVE_ORCHESTRATOR = {"opus", "fable", "mythos"}
 
@@ -921,8 +923,14 @@ def expand_braces(text):
     commas inside a group do not split the path (DockerUpdateGuard#595)."""
     group = BRACE_GROUP.search(text)
     while group:
-        before, choices, after = group.group(1), group.group(2).split(","), group.group(3)
-        text = text[:group.start()] + " ".join(before + choice.strip() + after for choice in choices) + text[group.end():]
+        start, end = group.start(), group.end()
+        while start > 0 and text[start - 1] not in PATH_EDGE:
+            start -= 1
+        while end < len(text) and text[end] not in PATH_EDGE:
+            end += 1
+        before, after = text[start:group.start()], text[group.end():end]
+        choices = " ".join(before + choice.strip() + after for choice in group.group(1).split(","))
+        text = text[:start] + choices + text[end:]
         group = BRACE_GROUP.search(text)
     return text
 

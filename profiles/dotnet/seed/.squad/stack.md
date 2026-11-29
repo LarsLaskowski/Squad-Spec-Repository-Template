@@ -216,8 +216,7 @@ build reports>` / `#pragma warning restore <the same ids>` with the comment `// 
 implementation` — no other id; the Dev lists each pragma in its report and removes it in mode `implement`, and the
 Reviewer blocks one that is still there. A member that must not throw (`Dispose`, a finalizer: CA1065 rejects the
 throw) has an empty body as its skeleton; the Dev reports it as a deviation and the new tests for it must still
-fail on the empty body. A UI event handler of code-behind (WPF, Windows Forms) is left out of the skeleton, and so is
-the markup attribute that names it (a XAML `Click="…"` without its handler fails the build with CS1061); both are
+fail on the empty body. A UI event handler of code-behind (WPF, Windows Forms) is left out of the skeleton and
 added in mode `implement`: an empty handler raises a diagnostic of its own and a throwing one crashes the application
 on the first click.
 

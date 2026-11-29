@@ -906,7 +906,8 @@ def growth_warnings(line):
     """The warnings for a line of the plan that states `.squad/project.md` or the *Test doubles* of
     `docs/UNIT_TESTS.md` gain more words than their limit (GROWTH_LIMITS): each file is checked with the count that
     follows its own name, before the next path on the line, not with the first count of the line (#474); without a
-    count before the next path (a pointer that links an area document, then its count), the first count after it."""
+    count before the next path (a pointer that links an area document, then its count), the first count after it;
+    on a line that names only this one file, also a count before its name (`| +250 words | .squad/project.md |`)."""
     found = []
     for pattern, label, name, limit in GROWTH_LIMITS:
         match = pattern.search(line)
@@ -916,6 +917,8 @@ def growth_warnings(line):
         following = LINE_PATH.search(rest)
         own = AREA_ADDS.search(rest[:following.start()]) if following else None
         added = signed_words(own or AREA_ADDS.search(rest))
+        if added is None and len(LINE_PATH.findall(line)) == 1:
+            added = signed_words(AREA_ADDS.search(line))
         if added is not None and added > limit:
             found.append(f"plan.md: {label} (+{added} words) passes {name} {limit}: plan the new entries as pointers "
                          "that name the files and link the area document or decision record, within the limit "

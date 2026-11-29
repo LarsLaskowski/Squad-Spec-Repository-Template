@@ -159,6 +159,24 @@ class TestWordingOnlyEdit(unittest.TestCase):
         self.assertEqual(code, 0, output)
         self.assertIn("edited as wording only (Wording-only edit: internal host data)", output)
 
+    def test_the_squash_commit_on_main_holds_the_line_of_the_pull_request_description(self):
+        # Release review of v2026.11.16: the branch commits are gone after a squash merge, so only the pull request's
+        # description, which becomes the squash commit's message, keeps the edit allowed on `main` and every later branch.
+        self.edit("Do it on the reference host.", "[Docs] Take the device name out (#7)\n\nThe record names the reference "
+                  "host now.\n\nWording-only edit: internal host data")
+        write(os.path.join(self.repo, "other.txt"), "later work\n")
+        self.git("add", "-A")
+        self.git("commit", "-qm", "Later change")
+        code, output = self.run_check()
+        self.assertEqual(code, 0, output)
+
+    def test_a_squash_commit_without_the_line_fails_on_main(self):
+        self.edit("Do it on the reference host.", "[Docs] Take the device name out (#7)\n\nThe record names the "
+                  "reference host now.")
+        code, output = self.run_check()
+        self.assertEqual(code, 1, output)
+        self.assertIn("the pull request's description", output)
+
     def test_an_edit_without_the_trailer_fails(self):
         self.edit("Do it on the reference host.", "Take the device name out")
         code, output = self.run_check()

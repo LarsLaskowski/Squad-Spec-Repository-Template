@@ -1410,3 +1410,11 @@ small fix rounds to spare a fresh launch re-reading its context, so a ready hand
 cheap one. An IDE0007 finding in a Tester file cost a Code Officer launch of about 78,000 tokens for one word; the owner
 decided the Tester fixes analyzer findings in its own test files. `issue_write` with `labels` returned HTTP 500 four
 times, while creating the issue first and labelling it then worked.
+
+## An orchestrator above Sonnet is named at intake (squad-next.py, `model_warning`; orchestration.md, Launch model)
+
+Template #477: of the squad runs merged between 2026-11-09 and 2026-11-23 that recorded their orchestrator model, 88 ran
+on Sonnet, 7 on Opus and 1 on Fable; the apps keep the model of the last session, so a new session inherits it. The
+orchestrator carries 29 % of all weighted tokens and 72 % in `docs` and `patch` runs, at twice Sonnet's list prices on
+Opus and five times on Fable. `session-usage.py` named the model only in the wrap-up, when the cost was spent. Haiku
+raises no warning, so a cheaper orchestrator can still be tried.

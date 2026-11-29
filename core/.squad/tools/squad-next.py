@@ -214,7 +214,7 @@ REVIEW_HANDOVER = ("the base ref, the exact code SHA of the stamp, {record} and 
                    "its `Full gate output:` line names); later commits during the round may only touch specs/")
 
 # A brace group inside a path of a *Files* cell, with the path's text around it: `UI/Item{A,B}Data.cs`.
-BRACE_GROUP = re.compile(r"\{([^{}]*,[^{}]*)\}")
+BRACE_GROUP = re.compile(r"\{([^{},]*+(?:,[^{},]*+)++)\}")
 # What ends the path around a brace group.
 PATH_EDGE = set(" \t\n,{}")
 # Model families of the orchestrating session that intake warns about: priced above Sonnet (`session-usage.py`).

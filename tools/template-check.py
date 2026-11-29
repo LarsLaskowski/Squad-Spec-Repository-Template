@@ -1846,14 +1846,19 @@ def overlapping_repetitions(state, items, ignore_case):
 
 
 def repetition_after(state, sequence, start, first, ignore_case):
-    """Whether, from `start` on and past items that can match nothing (`\\?\\|?` in `[ \\t]*\\?\\|?[ \\t]*N`), an
-    unbounded repetition shares a character with `first` and is followed by something that can fail."""
+    """Whether, from `start` on and past items that can match nothing (`\\?\\|?` in `[ \\t]*\\?\\|?[ \\t]*N`) or only a
+    character both repetitions match (the `,` of `x[^{}]*,[^{}]*\\}`, measured with `sonar-local.py`; not the `:` of
+    `x.+:\\d+y`), an unbounded repetition shares a character with `first` and is followed by something that can fail."""
+    between = frozenset()
     for j in range(start, len(sequence)):
         second = repeated_chars(sequence[j], ignore_case)
         if second:
-            return bool(first & second) and can_fail(state, sequence[j + 1:])
+            return bool(first & second) and between <= second and can_fail(state, sequence[j + 1:])
         if sre_parser.SubPattern(state, [sequence[j]]).getwidth()[0] > 0:
-            return False
+            chars = item_chars(*sequence[j], ignore_case)
+            if chars is None or chars - first:
+                return False
+            between |= chars
     return False
 
 

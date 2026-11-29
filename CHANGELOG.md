@@ -6,6 +6,8 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
+## v2026.11.16 — 2026-11-29
+
 - [Core] `plan-check.py` reads the growth of `.squad/project.md` or the *Test doubles* from the first count after the
   name when no count stands before the next path on the line (a pointer that links an area document), as v2026.11.15
   did (#474)
@@ -48,6 +50,7 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
   asks for no second run; a commit of `specs/` alone while `gate-stamp.py` runs keeps the stamp; a fresh launch past the
   continuation cap gets a ready `Hand-over text:`; the Tester fixes analyzer findings in the test files it wrote in
   mode `coverage`; an issue whose creation with labels fails is labelled in a second call (#483)
+- [Seed] Seeded files changed; existing targets keep their own copy, so the refresh carries these changes over by hand: `profiles/dotnet/seed/.squad/stack.md`, `profiles/dotnet/seed/.squad/tools/squad_settings.py`, `profiles/go/seed/.squad/tools/squad_settings.py`, `profiles/node/seed/.squad/tools/squad_settings.py`, `profiles/typescript/seed/.squad/tools/squad_settings.py`
 
 ## v2026.11.15 — 2026-11-23
 

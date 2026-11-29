@@ -15,6 +15,10 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 - [Core] A tier-`trivial` plan states no tests-first step (the Tester writes the tests in step 6, mode `coverage`);
   in a run without tests first the Tester checks a new test against the base in a scratch worktree, and the guard's
   denial of `git stash` names that way (#487)
+- [Core] A Lead decision on a failed manual test whose result stands carries `NO MANUAL RERUN:` and `squad-next.py`
+  asks for no second run; a commit of `specs/` alone while `gate-stamp.py` runs keeps the stamp; a fresh launch past the
+  continuation cap gets a ready `Hand-over text:`; the Tester fixes analyzer findings in the test files it wrote in
+  mode `coverage`; an issue whose creation with labels fails is labelled in a second call (#483)
 
 ## v2026.11.15 — 2026-11-23
 

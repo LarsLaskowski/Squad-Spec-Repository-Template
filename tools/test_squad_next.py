@@ -707,7 +707,7 @@ class TestCodeSteps(NextTest):
         log = self.tool.squad_log()
         run = types.SimpleNamespace(rows=self.tool.parse_rows(log.parse_rows("".join(rows))))
         run.of = lambda who, *_, **__: [r for r in run.rows if r.who == who]
-        chain, why, _ = self.tool.pick_chain(run, "squad-tester", "tests-first", self.tool.SAME)
+        chain, why, _, _ = self.tool.pick_chain(run, "squad-tester", "tests-first", self.tool.SAME)
         self.assertIsNone(chain, "a chain past the cap is never continued")
         self.assertIn("397,492 tokens", why)
 
@@ -1120,6 +1120,22 @@ class TestReviewAndAfter(NextTest):
         self.stamp()
         self.assertIn("the manual test again", self.next())
 
+    def test_a_decision_that_keeps_the_measured_result_runs_no_manual_test_again(self):
+        # Vandox#505: the Product Manager approved amending the criterion; only documentation changed.
+        self.implemented(test="manual: the Product Manager times the query on the reference host")
+        self.stamp()
+        self.repo.log(row("7 Manual test", "Product Manager", "AC1 FAIL: 1,200 ms"),
+                      row("7 Decide (manual test)", "Lead", "RESULT: DECIDED — AC1 amended; FIX: Dev — the guide's "
+                          "figure; NO MANUAL RERUN: the measured figures stand", 9000),
+                      row("6 Implement (manual test)", "Dev", "guide updated", 9000, "sonnet/medium"),
+                      row("6 Coverage (manual test)", "Tester", "nothing to add", 9000, "sonnet/medium"))
+        self.repo.write("README.md", "Readme, 1,200 ms\n")
+        self.repo.commit("guide")
+        self.stamp()
+        out = self.next()
+        self.assertNotIn("the manual test again", out)
+        self.assertIn("Next: step 8", out)
+
     def test_a_manual_check_by_the_reviewer_is_part_of_its_round(self):
         # Vandox#451, Censio#188: step 7 held the run for a check the plan gave to the Reviewer.
         self.implemented(test="manual: the Reviewer reads the guide against AC1 in step 8")
@@ -1182,6 +1198,8 @@ class TestReviewAndAfter(NextTest):
         out = self.next()
         self.assertIn("run *Format*, git restore -- every file it changed outside the change", out)
         self.assertIn("Launch: squad-code-officer, mode code-check", out)
+        # Vandox#505: a finding only in the Tester's own test files goes to the Tester.
+        self.assertIn("names only test files the Tester wrote, launch squad-tester in mode coverage", out)
         self.assertIn("Launch: squad-dev, mode fix", out)
         self.assertNotIn("Launch: squad-tester", out)
         self.repo.log(row("7 Gate stamp", "Orchestrator", f"FAIL on {head} (tier standard): Format check pass; "
@@ -1575,6 +1593,11 @@ class TestLaunches(NextTest):
         out = self.next("--launch", "squad-dev", "fix")
         self.assertIn("260,000 tokens: from 5 continuations or 250,000 tokens on, a fresh launch", out)
         self.assertIn("Agent: fresh launch", out)
+        # Vandox#505: a ready hand-over makes the fresh launch cheaper than a continuation past the cap.
+        self.assertIn('Hand-over text: You take over this run\'s squad-dev work from an earlier agent. Read '
+                      'specs/issue-5/plan.md, and in specs/issue-5/log.md the results of "6 Implement", '
+                      '"6 Documentation": what they settled stands.', out)
+        self.assertNotIn("Hand-over text", self.next("--launch", "squad-tester", "coverage"), "only a spent agent")
 
     def test_a_continuation_past_the_cap_is_named_until_the_next_fresh_launch(self):
         # Censio#146: squad-next.py named fresh launches, the orchestrator continued the Dev at 365,086 tokens.

@@ -84,7 +84,9 @@ Rules:
 - Follow `docs/UNIT_TESTS.md` and *Writing tests* in `stack.md` (framework, test doubles, naming, one
   assertion message per assertion where the framework supports it). Write tests the analyzers accept from
   the start (the Code Officer hands test-design findings back to you) and run the *Analyzer gate* and *Format*
-  (`.squad/team.md`) before handing over.
+  (`.squad/team.md`) before handing over. A finding the *Analyzer gate* reports in a test file you wrote is yours to
+  fix in mode `coverage`, without a structural change, and you run the gate on it again; findings in any other file
+  stay the Code Officer's.
 - A test asserts what the plan requires: where the plan fixes a format or an error text, compare the exact
   text instead of forbidding substrings, and make sure the test's own names and paths can neither satisfy
   nor defeat the check (the stack's *Writing tests* section names the pitfalls).

@@ -1399,3 +1399,14 @@ DockerUpdateGuard#278 (template #487): the Lead's tier-`trivial` plan said "step
 changes", read from the row's "Tests and coverage are still required"; the pipeline skipped step 5 as the row says, and
 the Tester wrote the tests afterwards. Its check that the tests failed on the old texts used `git stash`, which the
 guard denies; the scratch worktree that the mutation check already uses does the same without touching the tree.
+
+## Lessons of the Vandox#52 run (squad-next.py, `manual_failure`, `short_handover` and `failed_gates`; gate-stamp.py; routing.md, Loop limits and step 7; orchestration.md, Continuing a member and Squad lessons; squad-tester.md; squad-lead.md, mode decide; team.md, Members)
+
+Vandox#505 (template #483), from the run of Vandox#52 (PR Vandox#504): after the Product Manager approved amending AC10
+(the measured figures stood, only documents changed), `squad-next.py` still asked for a second manual run. A log-only
+commit while the stamp ran failed a stamp whose gates were all green on "HEAD moved". `squad-log.py --summary` listed
+several continuations past 250,000 tokens (Dev G1 fix, G2 decide fix, Tester G2 coverage): the orchestrator continued
+small fix rounds to spare a fresh launch re-reading its context, so a ready hand-over now makes the fresh launch the
+cheap one. An IDE0007 finding in a Tester file cost a Code Officer launch of about 78,000 tokens for one word; the owner
+decided the Tester fixes analyzer findings in its own test files. `issue_write` with `labels` returned HTTP 500 four
+times, while creating the issue first and labelling it then worked.

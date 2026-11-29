@@ -12,7 +12,7 @@ for it, and prints the next step of `.squad/routing.md` (*Pipeline*) for the run
   agent, the Lead's mode `plan` after mode `spec` continues its spec agent, the next task group continues the member's
   last agent of the same mode, named by the step cell of its fresh launch — and the first launch of another mode, an
   agent continued five times or from 250,000 tokens on, or one that ran on another model than *Launch model* names is a
-  fresh launch (the cap and the model: with a short hand-over); what to hand over, with the exact verdict line of the
+  fresh launch (the cap and the model: with a short hand-over, printed ready to pass on); what to hand over, with the exact verdict line of the
   Reviewer, the Devil's Advocate, Security and the Lead in mode `decide` to quote in the prompt, so the member does
   not depend on its agent file being current; and the `squad-log.py` command that logs it;
 - **the orchestrator's own step**: at intake a warning when the orchestrating session runs on a model family priced
@@ -159,6 +159,8 @@ NOTES_ROW = re.compile(r"\bnotes\b", re.I)
 # A `7 Manual test` row that reports a failure (`FAIL` in capitals), and the task groups a failed manual test may
 # add before the Lead escalates (*Loop limits*, *Manual criterion fails*).
 MANUAL_FAILED = re.compile(r"\bFAIL(?:ED|S)?\b")
+# A Lead decision on a failed manual test whose measured result stands (an amended criterion): no rerun (Vandox#505).
+NO_MANUAL_RERUN = re.compile(r"\bNO MANUAL RERUN:")
 # The Tester's `6 Private check` row says the same in any case ("AC1 failed: ...").
 # The Tester's `6 Private check` row states `PASS` or `FAIL` in capitals per criterion; one `FAIL` fails the row.
 VERDICT_PASS = re.compile(r"\bPASS(?:ED|ES)?\b")
@@ -321,13 +323,14 @@ def agent_chains(run, agent):
         if not continued:
             fresh = last = by_step[row.step] = len(chains)
             chains.append({"step": row.step, "mode": mode_of(agent, row.number, row.step), "tokens": tokens,
-                           "launch": model, "continuations": 0, "mixed": None})
+                           "launch": model, "continuations": 0, "mixed": None, "steps": [row.step]})
             continue
         index = by_step.get(origin) if origin else fresh
         if index is not None:
             chain = chains[index]
             chain["tokens"] += tokens
             chain["continuations"] += 1
+            chain["steps"].append(row.step)
             if chain["mixed"] is None and other_mode(agent, chain["mode"], row):
                 chain["mixed"] = row.step
             by_step.setdefault(row.step, index)
@@ -372,9 +375,10 @@ def default_rule(agent, mode):
 
 
 def pick_chain(run, agent, mode, rule):
-    """(the chain to continue or None, why a fresh launch, whether it is the member's last fresh launch)."""
+    """(the chain to continue or None, why a fresh launch, whether it is the member's last fresh launch, the spent
+    chain a fresh launch replaces or None)."""
     if rule == FRESH:
-        return None, f"the first launch of mode {mode}", False
+        return None, f"the first launch of mode {mode}", False, None
     chains, fresh, last = agent_chains(run, agent)
     if rule == LAST:
         index = last
@@ -382,10 +386,10 @@ def pick_chain(run, agent, mode, rule):
         same = [i for i, chain in enumerate(chains) if chain["mode"] == mode]
         index = same[-1] if same else None
     if index is None:
-        return None, (f"no earlier {agent} launch" if rule == LAST else f"the first launch of mode {mode}"), False
+        return None, (f"no earlier {agent} launch" if rule == LAST else f"the first launch of mode {mode}"), False, None
     chain = chains[index]
     why = spent(run, agent, chain)
-    return (None, why, False) if why else (chain, None, index == fresh)
+    return (None, why, False, chain) if why else (chain, None, index == fresh, None)
 
 
 def spent(run, agent, chain):
@@ -413,7 +417,7 @@ def log_command(run, step, who, continuation=""):
 
 def launch(run, agent, mode, step, handover, rule=None, purpose=""):
     """The lines of one launch: agent and mode, model, fresh or continued, hand-over and log command."""
-    chain, why, is_last = pick_chain(run, agent, mode, rule or default_rule(agent, mode))
+    chain, why, is_last, replaced = pick_chain(run, agent, mode, rule or default_rule(agent, mode))
     model, source = expected_model(run, agent)
     lines = [f"  Launch: {agent}, mode {mode}" + (f" — {purpose}" if purpose else ""), f"  Model: {model} ({source})"]
     if chain is None:
@@ -428,12 +432,25 @@ def launch(run, agent, mode, step, handover, rule=None, purpose=""):
     short = " — short: the plan or task group, what earlier rounds settled, the open findings, the head SHA" \
         if why and "short hand-over" in why else ""
     lines.append(f"  Hand over: {handover}{short}")
+    if replaced:
+        lines.append("  Hand-over text: " + short_handover(run, agent, replaced))
     verdict = verdict_format(agent, mode)
     if verdict:
         place = "it starts the report" if agent == REVIEWER else "it ends the report"
         lines.append(f"  Verdict line: quote it in the prompt, exactly as here; {place}: {verdict}")
     lines.append(log_command(run, step, agent, continuation))
     return lines
+
+
+def short_handover(run, agent, chain):
+    """A ready hand-over for the fresh launch that replaces a spent agent (Vandox#505): it points to the work folder
+    and the log rows of the earlier rounds instead of repeating them, so a fresh launch costs less than a
+    continuation."""
+    rows = ", ".join(f'"{step}"' for step in chain["steps"][-4:])
+    return (f"You take over this run's {agent} work from an earlier agent. Read specs/{run.name}/plan.md"
+            + (" and your group's rows of tasks.md" if run.tasks else "")
+            + f", and in specs/{run.name}/log.md the results of {rows}: what they settled stands. Then do what this "
+            "launch hands over, on the head SHA given (`git rev-parse HEAD`).")
 
 
 def verdict_format(agent, mode):
@@ -1502,6 +1519,8 @@ def failed_gates(run, last):
     if "Format check" in names:
         lines.append(DO + "run *Format*, git restore -- every file it changed outside the change, commit, stamp again")
     if "Analyzer gate" in names:
+        lines.append(DO + "when the analyzer output names only test files the Tester wrote, launch squad-tester in "
+                     "mode coverage with it instead of the Code Officer (Vandox#505)")
         lines += launch(run, OFFICER, "code-check", run.step_cell("7", "Code check"), "the base ref and the stamp's "
                         "analyzer output; structural items it hands back go to the Dev (tests: the Tester)",
                         purpose="analyzer diagnostics and style findings that need reading")
@@ -1601,6 +1620,8 @@ def manual_failure(run):
             "task group for the options it takes, which runs steps 4–7 and the manual test again (*Loop limits*)")
     if last_full_stamp_row(run) < decided[-1].index:
         return manual_rework(run, decided[0])
+    if any(NO_MANUAL_RERUN.search(row.result) for row in decided):
+        return None
     return heading(f"step 7 — the manual test again, on the stamp after the added task group (run {runs + 1})") + [
         DO + "ask the Product Manager (or the stand-in the plan names) to run it on the stamped head, as the plan "
         "says, and wait",

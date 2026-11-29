@@ -111,6 +111,38 @@ class TestSessionUsage(unittest.TestCase):
                       "claude-sonnet-5-5.", out)
         self.assertNotIn("Note: the orchestrating session", out)
 
+    def test_profiles_the_orchestrators_turns_context_and_tool_results(self):
+        def call(tool_id, name, data):
+            return {"type": "assistant", "message": {"content": [
+                {"type": "tool_use", "id": tool_id, "name": name, "input": data}]}}
+
+        def result(tool_id, text):
+            return {"type": "user", "message": {"content": [
+                {"type": "tool_result", "tool_use_id": tool_id, "content": [{"type": "text", "text": text}]}]}}
+
+        calls = [("t1", "Read", {"file_path": "/repo/.squad/routing.md"}, "r" * 40),
+                 ("t2", "Bash", {"command": "cat specs/issue-7/plan.md"}, "w" * 30),
+                 ("t3", "Bash", {"command": "python3 .squad/tools/gate-stamp.py"}, "g" * 20),
+                 ("t4", "Bash", {"command": "gh api repos/x/y"}, "h" * 10),
+                 ("t5", "mcp__github__issue_read", {"issue_number": 7}, "h" * 5),
+                 ("t6", "Bash", {"command": "git status -sb"}, "s" * 7),
+                 ("t7", "Agent", {"prompt": "plan specs/issue-7"}, "secret hand-back"),
+                 ("t8", "Grep", {"pattern": "x"}, "o" * 3)]
+        items = [{"type": "user", "message": {"content": "hello"}}, response("m1", "claude-sonnet-5-5", 1, 2, 30, 7)]
+        for tool_id, name, data, text in calls:
+            items += [call(tool_id, name, data), result(tool_id, text)]
+        items.append(response("m2", "claude-sonnet-5-5", 1, 2, 900, 100))
+        write_jsonl(os.path.join(self.project, SESSION + ".jsonl"), items)
+        out = self.run_script().stdout
+        self.assertIn("Orchestrator context: 2 turns, 40 tokens at the first, 1,003 at the last.", out,
+                      "turns count the API responses; the context is the four kinds of the first and the last")
+        for row in ("| Rule-file reads | 1 | 40 |", "| Work-folder reads | 1 | 30 |", "| Gate runs | 1 | 20 |",
+                    "| gh | 2 | 15 |", "| git | 1 | 7 |", "| Member hand-backs | 1 | 16 |", "| Other | 1 | 3 |",
+                    "| **Total** | 8 | 131 |"):
+            self.assertIn(row, out, f"tool results by category: {row}")
+        for private in ("secret hand-back", "routing.md", "gh api"):
+            self.assertNotIn(private, out, "only counts are printed, never text")
+
     def test_no_transcript_is_not_provided(self):
         self.write_session()
         for session in (None, "other-session", "../" + SESSION):

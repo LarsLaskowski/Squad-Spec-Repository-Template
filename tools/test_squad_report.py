@@ -25,7 +25,8 @@ SESSION = ("### Session usage\n\nTokens per model (the session and all its subag
            "| Subagent | Launches | Models | Input | Output | Cache read | Cache write |\n"
            "| --- | ---: | --- | ---: | ---: | ---: | ---: |\n"
            "| squad-dev | 2 | claude-sonnet-5-5 | 92 | 17,956 | 2,978,915 | 250,828 |\n"
-           "| **Total** | 12 | | 426 | 199,347 | 15,120,034 | 963,420 |\n")
+           "| **Total** | 12 | | 426 | 199,347 | 15,120,034 | 963,420 |\n\n"
+           "Orchestrator context: 312 turns, 21,400 tokens at the first, 188,250 at the last.\n")
 
 
 def commit(sha, date, parents=1, message="Fix the build"):
@@ -74,6 +75,8 @@ class TestSquadReport(unittest.TestCase):
         both = {"body": f"{RECORD['body']}\n\n{METRICS['body']}\n{SESSION}"}
         self.assertEqual(report.parse_record([both]), ("security", 16, 1382358, None))
         self.assertEqual(report.parse_session([both]), (750, 256585, 36619921, 1165127))
+        self.assertEqual(report.parse_context([both]), (312, 188250), "turns and end context of the orchestrator")
+        self.assertIsNone(report.parse_context([RECORD, METRICS]), "a run before the context line has none")
         crlf = {"body": both["body"].replace("\n", "\r\n")}
         self.assertEqual((report.parse_record([crlf])[1:], report.parse_session([crlf])),
                          ((16, 1382358, None), (750, 256585, 36619921, 1165127)))
@@ -109,11 +112,11 @@ class TestSquadReport(unittest.TestCase):
         row = {"repo": "o/r", "pr": 5, "kind": "squad", "tier": "security", "launches": 16, "tokens": 1382358,
                "session": (750, 256585, 36619921, 1165127), "fix_pushes": 0, "base_merges": 0, "ci_failures": 0,
                "sonar": None, "bot_comments": 0, "human_comments": 0, "hours_to_merge": 1.5}
-        lines = report.table([row, {**row, "pr": 6, "session": None, "weighted": 9876543}])
-        self.assertIn("| Tokens | Weighted | Session input | Session output | Session cache read | Session cache write |",
-                      lines[0])
-        self.assertIn("| 16 | 1,382,358 | - | 750 | 256,585 | 36,619,921 | 1,165,127 | 0 |", lines[2])
-        self.assertIn("| 16 | 1,382,358 | 9,876,543 | - | - | - | - | 0 |", lines[3])
+        lines = report.table([row, {**row, "pr": 6, "session": None, "weighted": 9876543, "context": (312, 188250)}])
+        self.assertIn("| Tokens | Weighted | Session input | Session output | Session cache read | Session cache write | "
+                      "Orchestrator turns | Orchestrator end context |", lines[0])
+        self.assertIn("| 16 | 1,382,358 | - | 750 | 256,585 | 36,619,921 | 1,165,127 | - | - | 0 |", lines[2])
+        self.assertIn("| 16 | 1,382,358 | 9,876,543 | - | - | - | - | 312 | 188,250 | 0 |", lines[3])
         self.assertTrue(all(line.count("|") == lines[0].count("|") for line in lines))
 
     def test_linked_issues_ignore_html_comments(self):

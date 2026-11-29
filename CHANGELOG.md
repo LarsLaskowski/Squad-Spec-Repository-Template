@@ -6,6 +6,10 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
+- [Core] `session-usage.py` prints what built the orchestrator's context: its API turns, its context at the first and
+  the last turn, and its tool results per category (rule-file reads, work-folder reads, gate runs, `gh`, `git`, member
+  hand-backs, other) in calls and characters, counts only (#476)
+
 ## v2026.11.15 — 2026-11-23
 
 - [Core] A plan that names an early draft PR in prose and keeps the template's bare `Early draft PR: no` gets the Lead's

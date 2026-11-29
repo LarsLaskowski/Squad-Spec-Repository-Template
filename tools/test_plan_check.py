@@ -631,8 +631,10 @@ class TestPlanCheck(unittest.TestCase):
             warnings = self.script.check(self.feature(plan=pointer))[1]
             self.assertEqual(len(warnings), 1, line)
             self.assertIn("passes PROJECT_MAX_GROWTH 200", warnings[0], line)
-        # Template#497: on a line that names only this one file, a count before its name counts too.
-        for line in ("- (+250 words) `.squad/project.md`: a new guarantee", "| +250 words | `.squad/project.md` |"):
+        # Template#497 and its release review: a count before the name, with no other path in between, counts too.
+        for line in ("- (+250 words) `.squad/project.md`: a new guarantee", "| +250 words | `.squad/project.md` |",
+                     "| +250 words | `.squad/project.md` | pointer to `docs/areas/x.md` |",
+                     "- +250 words: `.squad/project.md`, linking `docs/areas/x.md`"):
             before = PLAN + "\n## Documentation updates\n\n" + line + "\n"
             warnings = self.script.check(self.feature(plan=before))[1]
             self.assertEqual(len(warnings), 1, line)

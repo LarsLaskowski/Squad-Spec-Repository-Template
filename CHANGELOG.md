@@ -31,6 +31,19 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 - [Profile] The seeded `dotnet` *Skeleton* adds CA1822 and S3264 to the diagnostics a skeleton raises by construction
   and leaves code-behind UI event handlers out of the skeleton; `.squad/stack.md` is seeded, so a repository takes the
   change into its own copy by hand (#491)
+- [Core] `squad-next.py` warns at intake when the orchestrating session runs on Opus, Fable or Mythos: switch to
+  Sonnet before the first launch or state in `log.md` why the run continues on it (#477)
+- [Core] `squad-next.py` expands a brace group in a *Files* cell into one path per choice; a completion notification
+  that answers a member's `SubagentHandback` starts no round; `coverage-check.py` refuses an untracked production file
+  instead of warning, and where `git add` is denied the members list their unstaged files and the orchestrator stages
+  them with `git add -A` before the *Coverage gate* (#485)
+- [Core] A tier-`trivial` plan states no tests-first step (the Tester writes the tests in step 6, mode `coverage`);
+  in a run without tests first the Tester checks a new test against the base in a scratch worktree, and the guard's
+  denial of `git stash` names that way (#487)
+- [Core] A Lead decision on a failed manual test whose result stands carries `NO MANUAL RERUN:` and `squad-next.py`
+  asks for no second run; a commit of `specs/` alone while `gate-stamp.py` runs keeps the stamp; a fresh launch past the
+  continuation cap gets a ready `Hand-over text:`; the Tester fixes analyzer findings in the test files it wrote in
+  mode `coverage`; an issue whose creation with labels fails is labelled in a second call (#483)
 
 ## v2026.11.15 — 2026-11-23
 

@@ -1413,3 +1413,38 @@ The consolidation of #443 moved these reasons out of the rule files; the rules t
   reading every thread.
 - **A fix's reasoning in the commit message** (review-pr, *Answering findings on your own PR*): it stays with the code
   rather than in a review reply.
+
+## Brace groups, the delivery round and untracked files (squad-next.py, `cell_paths`; session-usage.py, `Rounds`; coverage-check.py; team.md, Git and GitHub)
+
+DockerUpdateGuard#453 (template #485): a *Files* cell `Dashboard{Update,Vulnerability,RuntimeWarning}ItemData.cs` was
+split at the commas inside the braces, so `squad-next.py` sent the Dev back to a skeleton it had written. The member's
+completion notification after its `SubagentHandback` call came minutes later and counted as a second round, so
+`squad-log.py --agent-id` refused the member's first row. The permission check of that session denied `git add` to the
+members; the coverage gate then left an untracked file out of both values with a warning and reported 100 % on code it
+never measured.
+
+## No tests first in tier trivial, red-first in a scratch worktree (squad-lead.md, mode plan; routing.md, Tiers; squad-tester.md, mode coverage; git-guard.py)
+
+DockerUpdateGuard#278 (template #487): the Lead's tier-`trivial` plan said "step 5 does run, because production code
+changes", read from the row's "Tests and coverage are still required"; the pipeline skipped step 5 as the row says, and
+the Tester wrote the tests afterwards. Its check that the tests failed on the old texts used `git stash`, which the
+guard denies; the scratch worktree that the mutation check already uses does the same without touching the tree.
+
+## Lessons of the Vandox#52 run (squad-next.py, `manual_failure`, `short_handover` and `failed_gates`; gate-stamp.py; routing.md, Loop limits and step 7; orchestration.md, Continuing a member and Squad lessons; squad-tester.md; squad-lead.md, mode decide; team.md, Members)
+
+Vandox#505 (template #483), from the run of Vandox#52 (PR Vandox#504): after the Product Manager approved amending AC10
+(the measured figures stood, only documents changed), `squad-next.py` still asked for a second manual run. A log-only
+commit while the stamp ran failed a stamp whose gates were all green on "HEAD moved". `squad-log.py --summary` listed
+several continuations past 250,000 tokens (Dev G1 fix, G2 decide fix, Tester G2 coverage): the orchestrator continued
+small fix rounds to spare a fresh launch re-reading its context, so a ready hand-over now makes the fresh launch the
+cheap one. An IDE0007 finding in a Tester file cost a Code Officer launch of about 78,000 tokens for one word; the owner
+decided the Tester fixes analyzer findings in its own test files. `issue_write` with `labels` returned HTTP 500 four
+times, while creating the issue first and labelling it then worked.
+
+## An orchestrator above Sonnet is named at intake (squad-next.py, `model_warning`; orchestration.md, Launch model)
+
+Template #477: of the squad runs merged between 2026-11-09 and 2026-11-23 that recorded their orchestrator model, 88 ran
+on Sonnet, 7 on Opus and 1 on Fable; the apps keep the model of the last session, so a new session inherits it. The
+orchestrator carries 29 % of all weighted tokens and 72 % in `docs` and `patch` runs, at twice Sonnet's list prices on
+Opus and five times on Fable. `session-usage.py` named the model only in the wrap-up, when the cost was spent. Haiku
+raises no warning, so a cheaper orchestrator can still be tried.

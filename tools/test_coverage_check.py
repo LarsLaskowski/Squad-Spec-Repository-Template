@@ -94,6 +94,16 @@ class TestExcludeMatchingNoFile(unittest.TestCase):
                 handle.write("export {};\n")
         self.assertEqual(self.script.production_files("--others", "--exclude-standard"), {"src/new.ts"})
 
+    def test_an_untracked_production_file_fails_the_gate(self):
+        # DockerUpdateGuard#595: an untracked file was left out of both values with a warning only.
+        self.assertIsNone(self.script.refuse_untracked())
+        with open("src/new.ts", "w") as handle:
+            handle.write("export {};\n")
+        with self.assertRaises(SystemExit) as raised:
+            self.script.refuse_untracked()
+        self.assertIn("src/new.ts", str(raised.exception.code))
+        self.assertIn("git add -A", str(raised.exception.code))
+
 
 class TestStaleReport(unittest.TestCase):
     """A report older than the last change of a tracked production or test file (a merge, a formatter, an edit after

@@ -1,9 +1,12 @@
 """Unit tests for core/.squad/tools/squad-next.py: run `python3 -m unittest discover tools`."""
 import importlib.util
+import json
 import os
 import sys
+import tempfile
 import types
 import unittest
+from unittest import mock
 
 sys.dont_write_bytecode = True
 _SPEC = importlib.util.spec_from_file_location(
@@ -671,6 +674,20 @@ class TestCodeSteps(NextTest):
         self.assertIn("Next: step 5 — Tests first (G1)", out)
         self.assertNotIn("First: the skeleton changed none", out)
 
+    def test_a_brace_group_in_a_files_cell_names_one_path_per_choice(self):
+        # DockerUpdateGuard#595: the commas inside the braces split the path.
+        self.feature(TASKS.replace("| 1 | G1 | Skeleton of export | src/e.py |",
+                                   "| 1 | G1 | Skeleton of export | src/{e,f}.py |"))
+        self.repo.log(row("4 Skeleton (G1)", "Dev", "done", 9000))
+        self.repo.write("src/e.py", "def export():\n    raise NotImplementedError\n")
+        self.repo.commit("skeleton e")
+        self.assertIn("First: the skeleton changed none of src/f.py, which its task rows name", self.next())
+        self.repo.write("src/f.py", "def header():\n    raise NotImplementedError\n")
+        self.repo.commit("skeleton f")
+        self.assertNotIn("First: the skeleton changed none", self.next())
+        self.assertEqual(self.tool.cell_paths("`src/UI/Dash{A, B}Data.cs`, docs/x.md"),
+                         ["src/UI/DashAData.cs", "src/UI/DashBData.cs", "docs/x.md"])
+
     def test_a_glob_a_directory_or_a_bare_file_name_counts_as_changed_when_a_matching_file_changed(self):
         # DockerUpdateGuard#465, #477, Censio#202: the cell named a bare name, a glob or a directory.
         for cell, changed in (("e.py", "src/e.py"), ("src/**", "src/deep/e.py"), ("src/*", "src/e.py"),
@@ -690,7 +707,7 @@ class TestCodeSteps(NextTest):
         log = self.tool.squad_log()
         run = types.SimpleNamespace(rows=self.tool.parse_rows(log.parse_rows("".join(rows))))
         run.of = lambda who, *_, **__: [r for r in run.rows if r.who == who]
-        chain, why, _ = self.tool.pick_chain(run, "squad-tester", "tests-first", self.tool.SAME)
+        chain, why, _, _ = self.tool.pick_chain(run, "squad-tester", "tests-first", self.tool.SAME)
         self.assertIsNone(chain, "a chain past the cap is never continued")
         self.assertIn("397,492 tokens", why)
 
@@ -1103,6 +1120,22 @@ class TestReviewAndAfter(NextTest):
         self.stamp()
         self.assertIn("the manual test again", self.next())
 
+    def test_a_decision_that_keeps_the_measured_result_runs_no_manual_test_again(self):
+        # Vandox#505: the Product Manager approved amending the criterion; only documentation changed.
+        self.implemented(test="manual: the Product Manager times the query on the reference host")
+        self.stamp()
+        self.repo.log(row("7 Manual test", "Product Manager", "AC1 FAIL: 1,200 ms"),
+                      row("7 Decide (manual test)", "Lead", "RESULT: DECIDED — AC1 amended; FIX: Dev — the guide's "
+                          "figure; NO MANUAL RERUN: the measured figures stand", 9000),
+                      row("6 Implement (manual test)", "Dev", "guide updated", 9000, "sonnet/medium"),
+                      row("6 Coverage (manual test)", "Tester", "nothing to add", 9000, "sonnet/medium"))
+        self.repo.write("README.md", "Readme, 1,200 ms\n")
+        self.repo.commit("guide")
+        self.stamp()
+        out = self.next()
+        self.assertNotIn("the manual test again", out)
+        self.assertIn("Next: step 8", out)
+
     def test_a_manual_check_by_the_reviewer_is_part_of_its_round(self):
         # Vandox#451, Censio#188: step 7 held the run for a check the plan gave to the Reviewer.
         self.implemented(test="manual: the Reviewer reads the guide against AC1 in step 8")
@@ -1165,6 +1198,8 @@ class TestReviewAndAfter(NextTest):
         out = self.next()
         self.assertIn("run *Format*, git restore -- every file it changed outside the change", out)
         self.assertIn("Launch: squad-code-officer, mode code-check", out)
+        # Vandox#505: a finding only in the Tester's own test files goes to the Tester.
+        self.assertIn("names only test files the Tester wrote, launch squad-tester in mode coverage", out)
         self.assertIn("Launch: squad-dev, mode fix", out)
         self.assertNotIn("Launch: squad-tester", out)
         self.repo.log(row("7 Gate stamp", "Orchestrator", f"FAIL on {head} (tier standard): Format check pass; "
@@ -1558,6 +1593,11 @@ class TestLaunches(NextTest):
         out = self.next("--launch", "squad-dev", "fix")
         self.assertIn("260,000 tokens: from 5 continuations or 250,000 tokens on, a fresh launch", out)
         self.assertIn("Agent: fresh launch", out)
+        # Vandox#505: a ready hand-over makes the fresh launch cheaper than a continuation past the cap.
+        self.assertIn('Hand-over text: You take over this run\'s squad-dev work from an earlier agent. Read '
+                      'specs/issue-5/plan.md, and in specs/issue-5/log.md the results of "6 Implement", '
+                      '"6 Documentation": what they settled stands.', out)
+        self.assertNotIn("Hand-over text", self.next("--launch", "squad-tester", "coverage"), "only a spent agent")
 
     def test_a_continuation_past_the_cap_is_named_until_the_next_fresh_launch(self):
         # Censio#146: squad-next.py named fresh launches, the orchestrator continued the Dev at 365,086 tokens.
@@ -1606,3 +1646,44 @@ class TestEarlyPrAsked(NextTest):
                      "An early draft PR is opened after step 6.", "No early draft PR.", "Early draft PR: skipped",
                      "AC4 is verified by an early draft PR, not by a branch build."):
             self.assertFalse(self.tool.early_pr_asked(line), line)
+
+
+class TestOrchestratorModel(NextTest):
+    """Intake warns when the orchestrating session runs on a model priced above Sonnet."""
+
+    def transcript(self, *models):
+        """The environment of a Claude Code session whose transcript has one response per model."""
+        config = tempfile.mkdtemp(dir=self.directory.name)
+        folder = os.path.join(config, "projects", "-repo")
+        os.makedirs(folder)
+        with open(os.path.join(folder, "abc-123.jsonl"), "w", encoding="utf-8") as handle:
+            for number, model in enumerate(models):
+                handle.write(json.dumps({"type": "assistant", "message": {
+                    "id": f"m{number}", "model": model, "usage": {"input_tokens": 1}}}) + "\n")
+        return {"CLAUDE_CONFIG_DIR": config, "CLAUDE_CODE_SESSION_ID": "abc-123"}
+
+    def intake_out(self, environment):
+        with mock.patch.dict(os.environ, environment):
+            return self.next()
+
+    def test_warns_on_opus_fable_and_mythos(self):
+        for model in ("claude-opus-5-5", "claude-fable-5-2", "claude-mythos-1"):
+            out = self.intake_out(self.transcript("claude-sonnet-5-5", model))
+            self.assertIn(f"Warning: this session runs on {model}, priced above Sonnet", out, model)
+            self.assertIn("Next: step 1 — Intake", out)
+
+    def test_silent_on_sonnet_and_haiku(self):
+        for model in ("claude-sonnet-5-5", "claude-haiku-5-5"):
+            out = self.intake_out(self.transcript("claude-opus-5-5", model))
+            self.assertNotIn("Warning: this session runs on", out, model)
+
+    def test_silent_without_a_transcript(self):
+        out = self.intake_out({"CLAUDE_CONFIG_DIR": os.path.join(self.directory.name, "none"),
+                               "CLAUDE_CODE_SESSION_ID": "abc-123"})
+        self.assertNotIn("Warning: this session runs on", out)
+        self.assertIn("Next: step 1 — Intake", out)
+
+    def test_no_warning_after_intake(self):
+        environment = self.transcript("claude-opus-5-5")
+        self.repo.log(INTAKE)
+        self.assertNotIn("Warning: this session runs on", self.intake_out(environment))

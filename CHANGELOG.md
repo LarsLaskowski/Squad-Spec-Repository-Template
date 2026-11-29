@@ -6,10 +6,12 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
-- [Core] `decision-check.py` reads a `Wording-only edit:` line written as a list item (`- `, `* `, `+ `) of the pull
-  request description, which becomes the squash commit on `main` (#496)
-- [Core] `squad-next.py` expands every brace group of a path in a *Files* cell (`src/{a,b}/{c,d}.go` names four
-  paths) and a group inside a group; braces that are no group of path choices stay as they are (#494)
+- [Profile] The seeded `dotnet` *Skeleton* leaves out the markup attribute that names a left-out UI handler too, since
+  a XAML `Click="…"` without its handler fails the build with CS1061 (#495)
+- [Profile] The `dotnet` rule baseline rates IDE0001, IDE0090, IDE0300, IDE0301, IDE0305 and IDE0350 as errors, so a
+  refresh makes them build errors in every `dotnet` repository (#481)
+- [Profile] The seeded tool manifest pins `reihitsu.cli` 1.6.0 and the seeded `Directory.Packages.props`
+  `Reihitsu.Analyzer` 1.6.0, one version as the formatter needs; seeded, so a repository raises its own copies (#480)
 ## v2026.11.16 — 2026-11-29
 
 - [Core] `plan-check.py` reads the growth of `.squad/project.md` or the *Test doubles* from the first count after the

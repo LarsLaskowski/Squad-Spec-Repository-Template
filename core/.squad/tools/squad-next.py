@@ -213,10 +213,10 @@ BASE_HANDOVER = "the base ref, the head SHA"
 REVIEW_HANDOVER = ("the base ref, the exact code SHA of the stamp, {record} and the stamp's gate output (the file "
                    "its `Full gate output:` line names); later commits during the round may only touch specs/")
 
-# A brace group inside a path of a *Files* cell, innermost, its choices without spaces: `UI/Item{A,B}Data.cs`.
-BRACE_GROUP = re.compile(r"\{([^{},\s]*+(?:,[ \t]*+[^{},\s]*+)++)\}")
-# What ends the path around a brace group: a space always, a comma or a brace of an enclosing group (#494).
-PATH_SPACE = set(" \t\n")
+# A brace group inside a path of a *Files* cell, with the path's text around it: `UI/Item{A,B}Data.cs`.
+BRACE_GROUP = re.compile(r"\{([^{},]*+(?:,[^{},]*+)++)\}")
+# What ends the path around a brace group.
+PATH_EDGE = set(" \t\n,{}")
 # Model families of the orchestrating session that intake warns about: priced above Sonnet (`session-usage.py`).
 EXPENSIVE_ORCHESTRATOR = {"opus", "fable", "mythos"}
 
@@ -935,42 +935,18 @@ def groups(run):
     return [(name, *state) for name, state in found.items()] or [("", False, False)]
 
 
-def path_start(text, start):
-    """Where the path around a brace group starting at `start` begins: after a space, or after the comma or opening
-    brace of an enclosing group; a group before it on the path (`{a,b}/` of `src/{a,b}/{c,d}.go`) is part of it."""
-    depth = 0
-    while start > 0:
-        char = text[start - 1]
-        if char in PATH_SPACE or (depth == 0 and char in ",{"):
-            break
-        depth += {"}": 1, "{": -1}.get(char, 0)
-        start -= 1
-    return start
-
-
-def path_end(text, end):
-    """Where the path around a brace group ending at `end` ends: before a space, or before the comma or closing
-    brace of an enclosing group; a later group on the path (`/{c,d}.go`) is part of it and expands in the next pass."""
-    depth = 0
-    while end < len(text):
-        char = text[end]
-        if char in PATH_SPACE or (depth == 0 and char in ",}"):
-            break
-        depth += {"{": 1, "}": -1}.get(char, 0)
-        end += 1
-    return end
-
-
 def expand_braces(text):
     """The text with every brace group of a path expanded (`a/{B,C}.cs` to `a/B.cs a/C.cs`), innermost first, so the
-    commas inside a group do not split the path (DockerUpdateGuard#595); every group of a path expands
-    (`src/{a,b}/{c,d}.go` to four paths), and a nested group's choices join its enclosing group's (#494)."""
+    commas inside a group do not split the path (DockerUpdateGuard#595)."""
     group = BRACE_GROUP.search(text)
     while group:
-        start, end = path_start(text, group.start()), path_end(text, group.end())
+        start, end = group.start(), group.end()
+        while start > 0 and text[start - 1] not in PATH_EDGE:
+            start -= 1
+        while end < len(text) and text[end] not in PATH_EDGE:
+            end += 1
         before, after = text[start:group.start()], text[group.end():end]
-        nested = start > 0 and text[start - 1] in ",{" and end < len(text) and text[end] in ",}"
-        choices = ("," if nested else " ").join(before + choice.strip() + after for choice in group.group(1).split(","))
+        choices = " ".join(before + choice.strip() + after for choice in group.group(1).split(","))
         text = text[:start] + choices + text[end:]
         group = BRACE_GROUP.search(text)
     return text

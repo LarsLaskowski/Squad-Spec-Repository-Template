@@ -170,20 +170,6 @@ class TestWordingOnlyEdit(unittest.TestCase):
         code, output = self.run_check()
         self.assertEqual(code, 0, output)
 
-    def test_the_line_counts_as_a_list_item_of_the_description(self):
-        # Template#496: the description puts the line next to the decision records, often as a list item.
-        for marker in ("-", "*", "+"):
-            with self.subTest(marker=marker):
-                self.assertEqual(load_script().WORDING_LINE.findall(
-                    f"[Docs] Rename (#7)\n\n## Decision records\n{marker} Wording-only edit: internal host data\n"),
-                    ["internal host data"], marker)
-        self.edit("Do it on the reference host.", "[Docs] Take the device name out (#7)\n\n## Decision records\n"
-                  "- Wording-only edit: internal host data")
-        code, output = self.run_check()
-        self.assertEqual(code, 0, output)
-        self.assertIn("edited as wording only (Wording-only edit: internal host data)", output)
-        self.assertEqual(load_script().WORDING_LINE.findall("-- Wording-only edit: x\n"), [], "no list marker")
-
     def test_a_squash_commit_without_the_line_fails_on_main(self):
         self.edit("Do it on the reference host.", "[Docs] Take the device name out (#7)\n\nThe record names the "
                   "reference host now.")

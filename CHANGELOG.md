@@ -8,6 +8,8 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## v2026.11.16 — 2026-11-29
 
+- [Core] `plan-check.py` reads a count between `docs/UNIT_TESTS.md` and *Test doubles* as the test doubles' own, as
+  v2026.11.15 did
 - [Core] `plan-check.py` reads a growth count before `.squad/project.md` or the *Test doubles* when no other path
   stands before the name, also on a line that links an area document after it; `squad-next.py` expands a brace group
   with spaces around its commas or inside its braces (`src/{A ,B}.cs`)

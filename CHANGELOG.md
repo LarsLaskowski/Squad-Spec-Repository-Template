@@ -6,6 +6,8 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
+## v2026.11.16 — 2026-11-29
+
 - [Profile] The seeded `dotnet` *Skeleton* leaves out the markup attribute that names a left-out UI handler too, since
   a XAML `Click="…"` without its handler fails the build with CS1061 (#495)
 - [Profile] The `dotnet` rule baseline rates IDE0001, IDE0090, IDE0300, IDE0301, IDE0305 and IDE0350 as errors, so a
@@ -18,8 +20,6 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
   request description, which becomes the squash commit on `main` (#496)
 - [Core] `squad-next.py` expands every brace group of a path in a *Files* cell (`src/{a,b}/{c,d}.go` names four
   paths) and a group inside a group; braces that are no group of path choices stay as they are (#494)
-## v2026.11.16 — 2026-11-29
-
 - [Core] `plan-check.py` reads the growth of `.squad/project.md` or the *Test doubles* from the first count after the
   name when no count stands before the next path on the line (a pointer that links an area document), as v2026.11.15
   did (#474)

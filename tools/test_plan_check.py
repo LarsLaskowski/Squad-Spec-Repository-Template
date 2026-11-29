@@ -283,6 +283,27 @@ class TestPlanCheck(unittest.TestCase):
                       "tree`: tests/ExportTests.cs |", output)
         self.assertNotIn("TrayMenuTests", output, "a file that only shares the id of an earlier feature")
 
+    def test_matrix_lists_no_file_for_a_part_of_an_identifier_or_a_name_every_file_holds(self):
+        # DockerUpdateGuard#580: AC1, AC3 and AC4 listed 100+ test files that never ran a criterion test.
+        git("init", "-q", "-b", "main")
+        self.script.settings = types.SimpleNamespace(COVERAGE_TEST_PATHSPECS=["tests/*"])
+        plan = PLAN.replace("| AC1 | ExportWritesOneRowPerItem | tests/ExportTests.cs |",
+                            "| AC1 | `Export` | \u2014 |").replace(
+            "| AC2 | ExportEmptyLibraryWritesHeader, ExportQuotesCommas | tests/ExportTests.cs |",
+            "| AC2 | `ExportQuotes\u2026` | \u2014 |")
+        folder = self.feature(plan=plan)
+        write("tests/ExportTests.cs", "public void ExportQuotesCommas() { Export(); }\n")
+        for name in ("A", "B", "C"):
+            write(f"tests/{name}Tests.cs", "public void Runs() { Export(); ExportAll(); }\n")
+        code, output = self.matrix(folder)
+        self.assertEqual(code, 0, output)
+        self.assertIn("| AC1 | unit | `Export` | to record: Export is in more than 3 test files", output)
+        self.assertIn("| AC2 | unit | `ExportQuotes\u2026` | pass on `", output)
+        self.assertIn("tree`: tests/ExportTests.cs |", output, "the start of the name names its test alone")
+        self.assertNotIn("ATests", output)
+        self.assertEqual(self.script.test_names("`ExportTests.Quotes...`"), ["Quotes\u2026"], "a shortened name keeps "
+                         "the side it is shortened on")
+
     def test_matrix_takes_no_name_from_the_description_of_a_test(self):
         # Vandox#414: the description's `WebPort` matched every file that mentions the port.
         git("init", "-q", "-b", "main")

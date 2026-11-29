@@ -6,6 +6,8 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
+- [Core] `plan-check.py --matrix` reads a test name as a whole identifier and lists no file for a name that more than
+  three test files hold, leaving the result `to record`, so a criterion lists only the files of its own tests (#486)
 - [Core] `plan-check.py` reads a file's growth from the count next to its own name and, with `squad-next.py`, no
   longer reads *Challenge notes* or *Security notes* as the Lead's prose about an early draft PR; `config-check.py`
   skips `#` lines in fenced snippets of *Test doubles*; a refresh replaces the old size-warnings comment in

@@ -82,7 +82,9 @@ head (the last commit outside `specs/`). A unit criterion's tests are looked up 
 a file that names a test the plan gives, or that carries the criterion id (`docs/UNIT_TESTS.md`, *Criterion ids*)
 and is a file the criterion's row names or one the branch changes against its merge base with BASE_REF (uncommitted
 and untracked files included), makes it `pass`, since the matrix runs on a head the gates of step 7 passed on; an id
-in a test file the branch leaves alone is an earlier change's test and counts for nothing. No such file makes it
+in a test file the branch leaves alone is an earlier change's test and counts for nothing. A test name is read as a
+whole identifier (`…Name` and `Name…` as its end or start); one that more than `MATRIX_MAX_FILES` test files hold names
+no test of its own and lists none of them, `to record` when no other file is found. No such file makes it
 `MISSING` and the exit code 1. A *Verification without tests* line of another kind than the criterion's *Tests per
 criterion* row is printed as a `CONFLICT` row below it, also exit code 1. Every other kind prints the result still
 to fill in (`squad-issue`, step 10).
@@ -989,6 +991,8 @@ def listed_spans(text):
 
 
 # A code span that names a source file (`CatalogDocumentReaderTests.cs`, `internal/x/parse_test.go`), not a test.
+# A test name in more test files than this names no test of its own (`--matrix`, #486).
+MATRIX_MAX_FILES = 3
 SOURCE_FILE = re.compile(r"^[\w./-]*\w\.(?:cs|vb|fs|go|py|ts|tsx|js|jsx|mjs|cjs|java|kt|rs|rb|sh|ps1|swift)$")
 
 
@@ -1007,9 +1011,11 @@ def test_names(text):
             names.append(name)
             continue
         name = re.sub(r"\([^()]*\)$", "", name)
-        name = name.replace("\u2026", "").replace("...", "").strip()
+        name = name.replace("...", "\u2026").strip()
         if name and " " not in name:
             name = name.split("/")[0].rsplit(".", 1)[-1]
+        if name.strip("\u2026") == "":
+            continue
         if name and not (spans and " " in name):
             names.append(name)
     return names
@@ -1112,7 +1118,7 @@ def carriers(criterion, verification, sources, changed):
     touches carry the same `AC4` (Censio#137, Censio#140), and the id in a file the branch leaves alone belongs to the
     test of an earlier change."""
     _, _, names, files = verification
-    named = [path for path, text in sources.items() if any(names_test(name, path, text) for name in names)]
+    named, _ = named_carriers(names, sources)
     if named:
         return named
     pattern = re.compile(rf"(?<![A-Za-z0-9]){criterion}(?![0-9])")
@@ -1121,10 +1127,28 @@ def carriers(criterion, verification, sources, changed):
 
 
 def names_test(name, path, text):
-    """True when a test name of a cell names this test file: a file name by its path, a test by the file's text."""
+    """True when a test name of a cell names this test file: a file name by its path, a test by the file's text as a
+    whole identifier, a shortened one (`…QuotesCommas`, `ReaderLoad…`) as the end or the start of one (#486: a part of
+    an identifier matched every file that holds it)."""
     if SOURCE_FILE.match(name):
         return path == name or path.endswith("/" + name.lstrip("./"))
-    return name in text
+    written = name.strip("\u2026")
+    before = r"" if name.startswith("\u2026") else r"(?<![\w])"
+    after = r"" if name.endswith("\u2026") else r"(?![\w])"
+    return re.search(before + re.escape(written) + after, text) is not None
+
+
+def named_carriers(names, sources):
+    """(the test files that hold one of the named tests, the names found in more than MATRIX_MAX_FILES files): a test is
+    declared in one file, so a name that many files hold names no test of its own and lists none of them (#486)."""
+    named, ambiguous = [], []
+    for name in names:
+        found = [path for path, text in sources.items() if names_test(name, path, text)]
+        if len(found) > MATRIX_MAX_FILES and not SOURCE_FILE.match(name):
+            ambiguous.append(name)
+        else:
+            named += [path for path in found if path not in named]
+    return named, ambiguous
 
 
 def manual_owner(check):
@@ -1167,9 +1191,14 @@ def matrix_row(criterion, planned, settled, sources, head, changed=frozenset()):
     if kind != "unit":
         return [criterion, kind, check, RESULTS[kind]], False
     found = carriers(criterion, planned[criterion], sources, changed)
-    result = f"pass on `{head}`: {', '.join(found)}" if found else \
-        f"MISSING: no test file names {', '.join(names)}, and none its row names or the branch changes carries {criterion}"
-    return [criterion, kind, check, result], not found
+    if found:
+        return [criterion, kind, check, f"pass on `{head}`: {', '.join(found)}"], False
+    _, ambiguous = named_carriers(names, sources)
+    if ambiguous:
+        return [criterion, kind, check, f"to record: {', '.join(ambiguous)} is in more than {MATRIX_MAX_FILES} test "
+                                        "files, no test of its own: the result of the named test"], False
+    return [criterion, kind, check, f"MISSING: no test file names {', '.join(names)}, and none its row names or the "
+                                    f"branch changes carries {criterion}"], True
 
 
 def conflict_row(criterion, row, line):

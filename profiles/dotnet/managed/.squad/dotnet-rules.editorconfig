@@ -201,8 +201,19 @@ dotnet_diagnostic.CA2241.severity = warning
 dotnet_diagnostic.CA2242.severity = warning
 
 # Diagnostics: IDE
-dotnet_diagnostic.IDE0001.severity = warning
+# the simplified name is the house style in every repository (#481)
+dotnet_diagnostic.IDE0001.severity = error
 dotnet_diagnostic.IDE0028.severity = error
+# target-typed new is the house style in every repository (#481)
+dotnet_diagnostic.IDE0090.severity = error
+# collection expressions are the house style in every repository (#481)
+dotnet_diagnostic.IDE0300.severity = error
+# collection expressions are the house style in every repository (#481)
+dotnet_diagnostic.IDE0301.severity = error
+# collection expressions are the house style in every repository (#481)
+dotnet_diagnostic.IDE0305.severity = error
+# implicitly typed lambdas are the house style in every repository (#481)
+dotnet_diagnostic.IDE0350.severity = error
 dotnet_diagnostic.IDE1006.severity = error
 
 # Diagnostics: MSTEST

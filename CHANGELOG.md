@@ -6,6 +6,12 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
+- [Profile] The seeded `dotnet` *Skeleton* leaves out the markup attribute that names a left-out UI handler too, since
+  a XAML `Click="…"` without its handler fails the build with CS1061 (#495)
+- [Profile] The `dotnet` rule baseline rates IDE0001, IDE0090, IDE0300, IDE0301, IDE0305 and IDE0350 as errors, so a
+  refresh makes them build errors in every `dotnet` repository (#481)
+- [Profile] The seeded tool manifest pins `reihitsu.cli` 1.6.0 and the seeded `Directory.Packages.props`
+  `Reihitsu.Analyzer` 1.6.0, one version as the formatter needs; seeded, so a repository raises its own copies (#480)
 - [Core] `plan-check.py` also reads a growth count written before `.squad/project.md` or the *Test doubles* on a line
   that names only that file (`| +250 words | .squad/project.md |`), as v2026.11.15 did (#497)
 - [Core] `decision-check.py` reads a `Wording-only edit:` line written as a list item (`- `, `* `, `+ `) of the pull

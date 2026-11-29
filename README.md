@@ -31,14 +31,15 @@ the `adopt-template` skill applies it to an existing (or new) repository and ref
   then they are append-only (superseded by a new record); a record is added only for a decision with lasting
   weight, one record per decision, and state only the *why*: what holds today is written once in an area document
   (`docs/areas/<area>.md`, indexed in `docs/areas/README.md`) that the same PR keeps current. `decision-check.py` (run by `config-check.py`, and by `gate-stamp.py` with the history required when a branch changes a record or an area document) enforces consistency and the
-  freeze and warns about a record or area document past its size limit; the `decision-consolidate` skill folds
+  freeze (a wording-only edit of a released record passes with a `Wording-only edit:` line the Product Manager
+  approved) and warns about a record or area document past its size limit; the `decision-consolidate` skill folds
   unreleased chains into one record.
 - **Quality gates before the PR** — *Format*, *Analyzer gate* (no diagnostic of any severity in a changed
   file), *Sonar gate* (`sonar-check.py pr`: the CI code analysis of the draft pull request's head, read in step 11 with a
   SonarQube credential — a network secret of the cloud environment, or `SONAR_TOKEN` — where the project is private) and *Coverage gate* (≥ 80 % on new/changed lines and overall by default, thresholds in
   `squad_settings.py`; Cobertura, lcov or Go coverprofile), plus `config-check.py` (agents and skills load,
   no placeholder left) and `scope-check.py` (a product change touches no squad file, keeps marked files'
-  template text and leaves no working record behind). `plan-check.py` checks a work folder's structure (spec
+  template text, leaves no working record behind and holds no raw bidirectional character). `plan-check.py` checks a work folder's structure (spec
   sections, every criterion with its tests and task, every task with its group, every claim of the plan with its
   evidence, no control character); `squad-log.py` appends the pipeline's log rows, a launch's usage read from its
   subagent transcript (`--agent-id`), and sums them up per role with a price-weighted figure and the orchestrator's
@@ -46,8 +47,8 @@ the `adopt-template` skill applies it to an existing (or new) repository and ref
   and writes the Lead's docs/patch result to `result.md`; `lesson-label.py` names a squad lesson's label
   (`squad-upstream` or `squad`) from the files its fix changes;
   `session-usage.py` prints the session's tokens per model and per subagent type from Claude Code's session
-  transcripts for the wrap-up. `figure-check.py` lists, in step 7, the documentation lines that still state a value
-  the diff changed. `gate-stamp.py` runs the step-7 gates of the tier by their `stack.md` names and logs the result
+  transcripts for the wrap-up, and the orchestrator's turns, context and tool results per category. `figure-check.py` lists, in step 7, the documentation lines that still state a value
+  the diff changed, leaving out the names in `FIGURE_NAMES`. `gate-stamp.py` runs the step-7 gates of the tier by their `stack.md` names and logs the result
   with the head SHA, which step 9 and `squad-log.py --summary` require; `squad-next.py` prints the orchestrator's
   next step after every log row, with the exact launch (agent, mode, model, fresh or continued, hand-over) and the
   gates and review set the tier calls for.

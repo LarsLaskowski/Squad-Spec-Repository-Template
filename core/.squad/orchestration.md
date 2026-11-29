@@ -85,6 +85,8 @@ lessons`; `squad-log.py --summary` exits 5 without it and lists the candidates t
 Every member is launched with the model and effort of its agent file, except: every `squad-tester` launch of a run
 whose `plan.md` names tier `security` gets `model: opus` (effort unchanged), passed explicitly from the first launch
 on. `squad-next.py` prints the model of every launch, and `squad-log.py` warns when a launch ran on another one.
+At intake `squad-next.py` warns when the orchestrating session itself runs on a model priced above Sonnet: switch the
+model before the first launch, or state in `log.md` why the run continues on it.
 
 ## Continuing a member
 

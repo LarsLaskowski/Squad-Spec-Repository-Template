@@ -1,9 +1,12 @@
 """Unit tests for core/.squad/tools/squad-next.py: run `python3 -m unittest discover tools`."""
 import importlib.util
+import json
 import os
 import sys
+import tempfile
 import types
 import unittest
+from unittest import mock
 
 sys.dont_write_bytecode = True
 _SPEC = importlib.util.spec_from_file_location(
@@ -1606,3 +1609,44 @@ class TestEarlyPrAsked(NextTest):
                      "An early draft PR is opened after step 6.", "No early draft PR.", "Early draft PR: skipped",
                      "AC4 is verified by an early draft PR, not by a branch build."):
             self.assertFalse(self.tool.early_pr_asked(line), line)
+
+
+class TestOrchestratorModel(NextTest):
+    """Intake warns when the orchestrating session runs on a model priced above Sonnet."""
+
+    def transcript(self, *models):
+        """The environment of a Claude Code session whose transcript has one response per model."""
+        config = tempfile.mkdtemp(dir=self.directory.name)
+        folder = os.path.join(config, "projects", "-repo")
+        os.makedirs(folder)
+        with open(os.path.join(folder, "abc-123.jsonl"), "w", encoding="utf-8") as handle:
+            for number, model in enumerate(models):
+                handle.write(json.dumps({"type": "assistant", "message": {
+                    "id": f"m{number}", "model": model, "usage": {"input_tokens": 1}}}) + "\n")
+        return {"CLAUDE_CONFIG_DIR": config, "CLAUDE_CODE_SESSION_ID": "abc-123"}
+
+    def intake_out(self, environment):
+        with mock.patch.dict(os.environ, environment):
+            return self.next()
+
+    def test_warns_on_opus_fable_and_mythos(self):
+        for model in ("claude-opus-5-5", "claude-fable-5-2", "claude-mythos-1"):
+            out = self.intake_out(self.transcript("claude-sonnet-5-5", model))
+            self.assertIn(f"Warning: this session runs on {model}, priced above Sonnet", out, model)
+            self.assertIn("Next: step 1 — Intake", out)
+
+    def test_silent_on_sonnet_and_haiku(self):
+        for model in ("claude-sonnet-5-5", "claude-haiku-5-5"):
+            out = self.intake_out(self.transcript("claude-opus-5-5", model))
+            self.assertNotIn("Warning: this session runs on", out, model)
+
+    def test_silent_without_a_transcript(self):
+        out = self.intake_out({"CLAUDE_CONFIG_DIR": os.path.join(self.directory.name, "none"),
+                               "CLAUDE_CODE_SESSION_ID": "abc-123"})
+        self.assertNotIn("Warning: this session runs on", out)
+        self.assertIn("Next: step 1 — Intake", out)
+
+    def test_no_warning_after_intake(self):
+        environment = self.transcript("claude-opus-5-5")
+        self.repo.log(INTAKE)
+        self.assertNotIn("Warning: this session runs on", self.intake_out(environment))

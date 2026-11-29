@@ -15,7 +15,9 @@ for it, and prints the next step of `.squad/routing.md` (*Pipeline*) for the run
   fresh launch (the cap and the model: with a short hand-over); what to hand over, with the exact verdict line of the
   Reviewer, the Devil's Advocate, Security and the Lead in mode `decide` to quote in the prompt, so the member does
   not depend on its agent file being current; and the `squad-log.py` command that logs it;
-- **the orchestrator's own step**: the row to log (a skipped challenge with the reason `plan-check.py` prints, the
+- **the orchestrator's own step**: at intake a warning when the orchestrating session runs on a model family priced
+  above Sonnet (Opus, Fable, Mythos; read from its transcript as `session-usage.py` reads it, nothing without one);
+  the row to log (a skipped challenge with the reason `plan-check.py` prints, the
   steps a plan without production or test code skips, the approval by checklist), notes to append verbatim, the
   question for the Product Manager;
 - **the gates** due at step 7 for the tier (`gate-stamp.py`, which runs them and logs the stamp), and the review set
@@ -209,13 +211,17 @@ BASE_HANDOVER = "the base ref, the head SHA"
 REVIEW_HANDOVER = ("the base ref, the exact code SHA of the stamp, {record} and the stamp's gate output (the file "
                    "its `Full gate output:` line names); later commits during the round may only touch specs/")
 
+# Model families of the orchestrating session that intake warns about: priced above Sonnet (`session-usage.py`).
+EXPENSIVE_ORCHESTRATOR = {"opus", "fable", "mythos"}
+
 Row = collections.namedtuple("Row", "index step number who result")
 
 _MODULES = {}
 
 
 def module(name):
-    """A tool next to this script as a module, loaded once: `squad-log`, `gate-stamp` or `plan-check`."""
+    """A tool next to this script as a module, loaded once: `squad-log`, `gate-stamp`, `plan-check` or
+    `session-usage`."""
     if name not in _MODULES:
         spec = importlib.util.spec_from_file_location(name.replace("-", "_"), os.path.join(HERE, f"{name}.py"))
         loaded = importlib.util.module_from_spec(spec)
@@ -536,10 +542,32 @@ def no_verdict(row):
 # Stages ----------------------------------------------------------------------------------------------------------
 
 
+def orchestrator_model():
+    """The model of the orchestrating session's latest API response, read from its Claude Code transcript
+    (`CLAUDE_CODE_SESSION_ID`, found as `session-usage.py` finds it), or None outside Claude Code."""
+    usage = module("session-usage")
+    path = usage.find_transcript(usage.projects_dir(), os.environ.get("CLAUDE_CODE_SESSION_ID", ""))
+    model = None
+    for record in usage.records(path) if path else ():
+        found = usage.response_usage(record)
+        if found and found[1] != "unknown":
+            model = found[1]
+    return model
+
+
+def model_warning():
+    """The intake warning when the orchestrating session runs on a family priced above Sonnet; empty otherwise."""
+    model = orchestrator_model()
+    if module("session-usage").family(model) not in EXPENSIVE_ORCHESTRATOR:
+        return []
+    return [f"  Warning: this session runs on {model}, priced above Sonnet: switch the orchestrator to Sonnet before "
+            "the first launch, or state in log.md why the run continues on it"]
+
+
 def intake(run):
     if run.of(ORCHESTRATOR, {"1"}) or run.rows:
         return None
-    return heading("step 1 — Intake (*Bug or feature* first)") + [
+    return heading("step 1 — Intake (*Bug or feature* first)") + model_warning() + [
         DO + "decide bug or feature, branch off the latest main, create the work folder from specs/_template/, commit "
         "and push",
         orchestrator_log(run, "1 Intake", "<feature|bug>: <what decided it>; branch <name>")]

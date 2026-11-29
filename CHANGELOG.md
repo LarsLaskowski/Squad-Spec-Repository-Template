@@ -6,6 +6,9 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
+- [Core] `squad-next.py` warns at intake when the orchestrating session runs on Opus, Fable or Mythos: switch to
+  Sonnet before the first launch or state in `log.md` why the run continues on it (#477)
+
 ## v2026.11.15 — 2026-11-23
 
 - [Core] A plan that names an early draft PR in prose and keeps the template's bare `Early draft PR: no` gets the Lead's

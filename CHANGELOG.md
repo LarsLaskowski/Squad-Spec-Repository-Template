@@ -12,6 +12,8 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
   asks the Product Manager once how to write it down; a verification issue finished with supplied figures takes tier
   `docs` or `trivial`; `decision-check.py` accepts a Product-Manager-approved wording-only edit of a released record
   whose commits carry a `Wording-only edit: <reason>` line (#484)
+- [Core] The Lead names a shared home in *Approach* for a new block the plan puts into three or more files, and the
+  Reviewer blocks the same block of five or more lines added in several files (#488)
 
 ## v2026.11.15 — 2026-11-23
 

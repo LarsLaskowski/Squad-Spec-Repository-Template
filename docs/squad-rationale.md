@@ -1353,6 +1353,13 @@ to finish with supplied figures, so the Lead took tier `trivial` by reasoning th
 record freeze then refused the rename in the released records. The owner chose a Product-Manager-approved
 `Wording-only edit:` line over a superseding record, which would have left the name in the released text.
 
+## A block a plan repeats across files (squad-lead.md, mode plan; squad-reviewer.md, The conventions)
+
+DockerUpdateGuard#542 (run of DockerUpdateGuard#40): the plan moved the duplicated try/catch into a helper but still told
+the Dev to repeat about 18 lines of state handling in four pages; neither the plan challenge nor the review flagged it,
+and SonarQube Cloud failed the draft PR at 6.6 % duplication on new code (limit 3 %). The fix needed a second stamp and
+a delta review.
+
 ## Reasons moved out in the second consolidation (#443)
 
 The consolidation of #443 moved these reasons out of the rule files; the rules they explain stay where they were.

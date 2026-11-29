@@ -898,8 +898,8 @@ def check_area_sizes(plan, warnings):
         warnings.extend(warning for warning in found if warning)
 
 
-# A path in a line of the plan: the count that states one file's growth stands before the next path (#474).
-LINE_PATH = re.compile(r"[\w./-]+\.md\b")
+# The end of a path in a line of the plan: the count that states one file's growth stands before the next one (#474).
+LINE_PATH = re.compile(r"\.md\b")
 
 
 def growth_warnings(line):

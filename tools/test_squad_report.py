@@ -28,8 +28,8 @@ SESSION = ("### Session usage\n\nTokens per model (the session and all its subag
            "| **Total** | 12 | | 426 | 199,347 | 15,120,034 | 963,420 |\n")
 
 
-def commit(sha, date, parents=1):
-    return {"sha": sha, "commit": {"committer": {"date": date}}, "parents": [{}] * parents}
+def commit(sha, date, parents=1, message="Fix the build"):
+    return {"sha": sha, "commit": {"committer": {"date": date}, "message": message}, "parents": [{}] * parents}
 
 
 class TestSquadReport(unittest.TestCase):
@@ -51,6 +51,15 @@ class TestSquadReport(unittest.TestCase):
         fixes, merges, later = report.pushes_after_open(commits, "2026-10-17T11:00:00Z")
         self.assertEqual((fixes, merges, [c["sha"] for c in later]), (1, 1, ["a", "b", "c"]),
                          "the head at opening carries the PR's first CI run")
+
+    def test_pushes_after_open_leave_out_skip_ci_commits(self):
+        commits = [commit("a", "2026-10-17T10:00:00Z"),
+                   commit("b", "2026-10-17T12:00:00Z", message="Log the Dev's launch [skip ci]"),
+                   commit("c", "2026-10-17T13:00:00Z", message="Work in progress on G2\n\n[skip ci]"),
+                   commit("d", "2026-10-17T14:00:00Z")]
+        fixes, merges, later = report.pushes_after_open(commits, "2026-10-17T11:00:00Z")
+        self.assertEqual((fixes, merges, [c["sha"] for c in later]), (1, 0, ["a", "d"]),
+                         "a [skip ci] commit is no fix commit and ran no CI")
 
     def test_record_reads_only_squad_comments_and_the_last_match(self):
         prose = {"body": "The tier `standard` review looked fine."}

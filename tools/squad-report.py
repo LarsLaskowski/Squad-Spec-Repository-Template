@@ -16,8 +16,9 @@ For every pull request merged in the window it reports:
 - the **session tokens** per kind (input, output, cache read, cache write), read from the per-model total row under
   that heading (`session-usage.py`), in columns of their own: they count the whole session, the orchestrator and the
   cache reads included, and are never taken for the run metrics;
-- **fix commits** — commits dated after the PR was opened, merges of the base branch counted apart (a force-push
-  re-dates the commits it rewrites, which then all count);
+- **fix commits** — commits dated after the PR was opened, merges of the base branch counted apart and commits whose
+  message carries `[skip ci]` left out (a running squad's work-in-progress and log commits after an early draft PR or
+  rework; CI skipped them); a force-push re-dates the commits it rewrites, which then all count;
 - **CI failures** — failed or timed-out check runs, re-runs included, on the head at opening and those commits;
 - **Sonar** — the SonarQube Cloud issues ever raised on the pull request (fixed ones included), when the
   repository's project key is given;
@@ -85,6 +86,7 @@ WEIGHTED_TOTAL = re.compile(r"^\|[ \t]*+\*\*Total\*\*(?:[^|\n]*+\|){6}[ \t]*+([\
 # figure since the template added it.
 SESSION_TOTAL = re.compile(r"^\|[ \t]*+\*\*Total\*\*[ \t]*+((?:\|[ \t]*+[\d,]++[ \t]*+){4,5})\|[ \t]*+$", re.M)
 SESSION_HEADING = re.compile(r"^[#*_ \t]*+Session usage[*_: \t]*+$", re.M | re.I)
+SKIP_CI = "[skip ci]"
 CLOSES = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)(?:\s*+:)?+\s++#(\d+)", re.I)
 COMMENT = re.compile(r"<!--.*?-->", re.S)
 MARKERS = ("Squad working record", "Squad run metrics")
@@ -218,9 +220,11 @@ def classify(pr, record):
 
 def pushes_after_open(commits, opened):
     """(fix commits, merges of the base, the commits CI ran on from the opening on): the commits dated after the
-    pull request was opened, and the head at opening, whose CI run is the PR's first. A force-push re-dates the
+    pull request was opened, and the head at opening, whose CI run is the PR's first. A commit whose message carries
+    `[skip ci]` (a running squad's work-in-progress or log commit) is no fix and ran no CI. A force-push re-dates the
     commits it rewrites, which then all count as fixes."""
-    later = [c for c in commits if c["commit"]["committer"]["date"] > opened]
+    later = [c for c in commits if c["commit"]["committer"]["date"] > opened
+             and SKIP_CI not in (c["commit"].get("message") or "")]
     earlier = [c for c in commits if c["commit"]["committer"]["date"] <= opened]
     merges = [c for c in later if len(c.get("parents", [])) > 1]
     return len(later) - len(merges), len(merges), earlier[-1:] + later

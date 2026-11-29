@@ -30,12 +30,19 @@ prepares what can be automated (a headless browser run, a replay into a server),
 from the issue's criteria and launches no member until the results are in; then the run continues as tier `docs`, or
 higher when a document the issue names is outside it (an area document), the Lead's result quoting the results, never
 inferring them, as exact edits of those documents. A check that shows wrong behavior files a
-bug issue; the run documents only the result.
+bug issue; the run documents only the result. When the user asks the squad to finish a verification issue with
+results or figures they supply, the run does not stop: it takes tier `docs`, or `trivial` when an area document or a
+decision record changes.
 
 An issue whose change needs values only the Product Manager can produce (measurements on a real system, figures from
 a production host) keeps the skill its kind decides, but the orchestrator asks for the values before step 1 and
 creates no branch until they are in; the Lead writes them, as given, into the work folder's `measurements.md`, which
 step 10 posts with the working record.
+
+Supplied material (results, figures, logs, benchmark output) can name internal data: host names, device models,
+absolute paths, kernel builds. At intake the orchestrator lists what it names and asks the Product Manager once how it
+may be written down; until they allow more, the work folder, the documents and the records say "the reference host"
+and leave the rest out, and a working record never links a commit or file that holds such data.
 
 ## Work folder
 
@@ -148,7 +155,9 @@ platform) is still checked as far as the sandbox allows before the review. A cha
 sensitive to (*Image build check* in `.squad/stack.md` names them: manifests, content items, static web assets, the
 Dockerfile) runs the *Image build check*; the plan names it as the criterion's verification, owned by the Dev. A build
 or publish from the full working tree does not count: it restores with every source present. A red CI on such a
-criterion after that check is worked in step 11.
+criterion after that check is worked in step 11. "Where Docker runs" includes a session with the `docker` CLI and
+`dockerd` but no running daemon: as root, start it (*An artifact the Product Manager cannot build* names the command)
+and retry; only a failed start counts as no Docker, a blocker or an escalation to the Product Manager.
 
 A criterion tested by hand before step 9 (a Product Manager's manual test, say) names in the plan its build: a local
 build or publish of the branch head with the command the project's documentation gives, or the CI-built artifact,

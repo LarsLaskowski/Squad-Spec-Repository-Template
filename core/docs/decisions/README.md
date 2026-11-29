@@ -37,6 +37,9 @@ once in the [area document](../areas/README.md) of the record's area, and the re
 - A **released** record is **append-only**: it is never rewritten. A changed decision gets a new record that
   names the old one under *Supersedes*, and the old record's status becomes `Superseded by NNNN` (the only
   edit allowed). `Superseded by` is therefore only ever set on a released record.
+- A **wording-only edit** of a released record (an internal host name or path taken out) needs the Product
+  Manager's approval and changes words inside lines only, no line added or removed; every commit that makes it
+  carries a `Wording-only edit: <reason>` line in its message, which `decision-check.py` reports.
 - A new record that **amends** a released record without superseding it names the older one under
   *Supersedes* and says there, in one sentence, what it amends. The older record is **not edited** — not even
   with a pointer; a reader of the older record finds the amendment through the index and the new record.

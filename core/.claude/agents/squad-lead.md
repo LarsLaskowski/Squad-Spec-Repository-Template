@@ -79,7 +79,8 @@ The orchestrator tells you which **mode** to run:
     checked against the rules the *Analyzer gate* enforces on them (names, parameter count and names, nested types:
     `.squad/stack.md`, *Writing code*, and the analyzer configuration), so step 4 renames and splits nothing; logic
     two types need identically is planned as one shared helper from the start (the quality gate's duplication
-    condition on new code is reported by no local analyzer);
+    condition on new code is reported by no local analyzer), and a new block the plan puts into three or more files
+    (state handling, a guard, a setup) gets its shared home named in *Approach*, not one copy per file;
   - the **test files** and the existing test call sites a changed signature affects, with who adapts them (the
     template's *Test files*); a test kept unchanged has no input a new criterion handles differently, else it is
     adapted, with owner;

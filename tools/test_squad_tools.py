@@ -1292,6 +1292,14 @@ class TestScopeCheck(unittest.TestCase):
         write("docs/decisions/0001-x.md", "# 0001\n\ntext \u202e here\n")
         self.assertIn("U+202E", self.errors()[0])
 
+    def test_raw_bidirectional_character_in_a_source_file_is_reported(self):
+        # Vandox#491: a test's hostile name held a raw U+202E, which SonarQube Cloud reported as S6389.
+        write("tests/NameTests.cs", "var names = new[] { \"a\u202eb\", \"c\u2066d\" };\n")
+        write("tests/EscapedTests.cs", "var names = new[] { \"a\\u202Eb\", \"zero\u200dwidth joiner\" };\n")
+        found = self.errors()
+        self.assertEqual([e.split(":")[0] for e in found], ["tests/NameTests.cs"], found)
+        self.assertIn("U+202E, U+2066", found[0])
+
     def test_a_carriage_return_without_a_line_feed_in_markdown_is_reported(self):
         # DockerUpdateGuard#489: a plan.md join of `\\r\\r\\n` and a decision record ending in a lone CR.
         write("specs/issue-1/plan.md", "# Plan\r\n\r\r\nmore\r\n", newline="")

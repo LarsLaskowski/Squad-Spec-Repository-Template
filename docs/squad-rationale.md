@@ -1337,6 +1337,36 @@ that writes the entry fixes it while its author still holds the context. No pipe
 before, so a warning reached nobody until a refresh; the stamp of step 7 now prints it, as no gate, because an older
 entry the change does not touch must not block a product run.
 
+## Raw bidirectional characters in changed files (scope-check.py; squad-tester.md)
+
+Vandox#491: the Tester wrote a hostile-name array with a raw U+202E in two test files; the local Analyzer gate passed,
+SonarQube Cloud failed the pull request on S6389 (Security Rating C), which cost a Code Officer launch, a new stamp and
+a delta review after the PR was open. `scope-check.py` already rejected control characters in Markdown; source files
+now fail on the bidirectional ones S6389 names, and the Tester writes such data as escapes.
+
+## Internal data in supplied material, finished verification issues and wording-only edits (routing.md, Bug or feature; decision-check.py; docs/decisions/README.md)
+
+Vandox#495 (run of Vandox#489): the Product Manager's benchmark output named data-volume paths, the kernel build and the
+device model, and the run copied them into `measurements.md`, `plan.md`, the documents and released decision records,
+with the working record linking the commits. The routing had no case for a verification issue the user asked the squad
+to finish with supplied figures, so the Lead took tier `trivial` by reasoning that `docs` excludes `docs/areas/`. The
+record freeze then refused the rename in the released records. The owner chose a Product-Manager-approved
+`Wording-only edit:` line over a superseding record, which would have left the name in the released text.
+
+## A block a plan repeats across files (squad-lead.md, mode plan; squad-reviewer.md, The conventions)
+
+DockerUpdateGuard#542 (run of DockerUpdateGuard#40): the plan moved the duplicated try/catch into a helper but still told
+the Dev to repeat about 18 lines of state handling in four pages; neither the plan challenge nor the review flagged it,
+and SonarQube Cloud failed the draft PR at 6.6 % duplication on new code (limit 3 %). The fix needed a second stamp and
+a delta review.
+
+## A stopped Docker daemon is not "no Docker" (routing.md, Criteria verified only in CI)
+
+PlexToJellyfinSync#327 (run of PlexToJellyfinSync#278): a plan fact had to be measured in a vendor runtime image; the
+session had the Docker CLI, `docker info` failed for want of a running daemon, and the orchestrator reported Docker as
+unavailable. The Lead escalated to the Product Manager and the PR was held as a draft; when the user asked, `dockerd`
+started as root at once and the measurement ran in minutes.
+
 ## Reasons moved out in the second consolidation (#443)
 
 The consolidation of #443 moved these reasons out of the rule files; the rules they explain stay where they were.

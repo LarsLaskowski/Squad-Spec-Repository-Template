@@ -18,6 +18,19 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
   longer reads *Challenge notes* or *Security notes* as the Lead's prose about an early draft PR; `config-check.py`
   skips `#` lines in fenced snippets of *Test doubles*; a refresh replaces the old size-warnings comment in
   `squad_settings.py` (#474)
+- [Core] `scope-check.py` fails on a raw bidirectional character (U+200E/F, U+202A–U+202E, U+2066–U+2069) in a
+  changed text file, which SonarQube reports as S6389; the Tester writes such test data as escapes (#482)
+- [Core] Intake lists the internal data (host names, device models, paths, kernel builds) supplied material names and
+  asks the Product Manager once how to write it down; a verification issue finished with supplied figures takes tier
+  `docs` or `trivial`; `decision-check.py` accepts a Product-Manager-approved wording-only edit of a released record
+  whose commits carry a `Wording-only edit: <reason>` line (#484)
+- [Core] The Lead names a shared home in *Approach* for a new block the plan puts into three or more files, and the
+  Reviewer blocks the same block of five or more lines added in several files (#488)
+- [Core] A session with the Docker CLI and `dockerd` but no running daemon starts it as root and retries before it
+  reports that no Docker is available or escalates (#489)
+- [Profile] The seeded `dotnet` *Skeleton* adds CA1822 and S3264 to the diagnostics a skeleton raises by construction
+  and leaves code-behind UI event handlers out of the skeleton; `.squad/stack.md` is seeded, so a repository takes the
+  change into its own copy by hand (#491)
 
 ## v2026.11.15 — 2026-11-23
 

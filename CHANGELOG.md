@@ -6,6 +6,9 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
+- [Core] `plan-check.py` reads the growth of `.squad/project.md` or the *Test doubles* from the first count after the
+  name when no count stands before the next path on the line (a pointer that links an area document), as v2026.11.15
+  did (#474)
 - [Core] `session-usage.py` prints what built the orchestrator's context: its API turns, its context at the first and
   the last turn, and its tool results per category (rule-file reads, work-folder reads, gate runs, `gh`, `git`, member
   hand-backs, other) in calls and characters, counts only (#476)
@@ -23,7 +26,8 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 - [Core] Intake lists the internal data (host names, device models, paths, kernel builds) supplied material names and
   asks the Product Manager once how to write it down; a verification issue finished with supplied figures takes tier
   `docs` or `trivial`; `decision-check.py` accepts a Product-Manager-approved wording-only edit of a released record
-  whose commits carry a `Wording-only edit: <reason>` line (#484)
+  whose commits and pull request description carry a `Wording-only edit: <reason>` line, the description being the
+  squash commit on `main` (#484)
 - [Core] The Lead names a shared home in *Approach* for a new block the plan puts into three or more files, and the
   Reviewer blocks the same block of five or more lines added in several files (#488)
 - [Core] A session with the Docker CLI and `dockerd` but no running daemon starts it as root and retries before it
@@ -34,7 +38,7 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 - [Core] `squad-next.py` warns at intake when the orchestrating session runs on Opus, Fable or Mythos: switch to
   Sonnet before the first launch or state in `log.md` why the run continues on it (#477)
 - [Core] `squad-next.py` expands a brace group in a *Files* cell into one path per choice; a completion notification
-  that answers a member's `SubagentHandback` starts no round; `coverage-check.py` refuses an untracked production file
+  that answers a member's `SubagentHandback` starts no round in `session-usage.py`; `coverage-check.py` refuses an untracked production file
   instead of warning, and where `git add` is denied the members list their unstaged files and the orchestrator stages
   them with `git add -A` before the *Coverage gate* (#485)
 - [Core] A tier-`trivial` plan states no tests-first step (the Tester writes the tests in step 6, mode `coverage`);

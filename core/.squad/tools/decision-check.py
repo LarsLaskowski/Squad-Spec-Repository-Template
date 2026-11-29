@@ -21,8 +21,9 @@ Checks, run from anywhere inside the repository (it takes no arguments):
   record is never deleted and never changed except for its status becoming `Superseded by NNNN`; an
   unreleased record is never `Superseded` (it is edited in place or deleted instead). The one exception is a
   wording-only edit the Product Manager approved (an internal name taken out, Vandox#495): every commit since the
-  release that changed the record carries a `Wording-only edit: <reason>` trailer and no line was added or removed
-  (empty lines stay empty); it is reported as a warning with its reasons instead of an error.
+  release that changed the record carries a `Wording-only edit: <reason>` line (after a squash merge the one commit on
+  `main`, whose message is the pull request's description) and no line was added or removed (empty lines stay empty);
+  it is reported as a warning with its reasons instead of an error.
 
 `docs/decisions/process.md` holds the squad's process decisions; the template overwrites it on every refresh, so it
 is no record and is not checked: it needs no number, status or index row, and a link to it is no link to a record.
@@ -356,7 +357,8 @@ def check_released_record(root, record, tag, errors, warnings=None):
     elif old_text != new_text:
         errors.append(f"{record['rel']}: released in {tag} and changed since - only its status may change "
                       f"(supersede it with a new record instead, or, for a wording-only edit the Product Manager "
-                      f"approved, keep every line and give each commit a '{WORDING_TRAILER}: <reason>' trailer)")
+                      f"approved, keep every line and give each commit and the pull request's description a "
+                      f"'{WORDING_TRAILER}: <reason>' line)")
     old_status = STATUS_LINE.search(old)
     if old_status and old_status.group(1).strip() != record["status"] \
             and not SUPERSEDED_BY.match(record["status"]):

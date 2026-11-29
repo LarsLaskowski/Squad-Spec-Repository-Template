@@ -9,6 +9,15 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 - [Core] `session-usage.py` prints what built the orchestrator's context: its API turns, its context at the first and
   the last turn, and its tool results per category (rule-file reads, work-folder reads, gate runs, `gh`, `git`, member
   hand-backs, other) in calls and characters, counts only (#476)
+- [Core] `figure-check.py` takes the names in `FIGURE_NAMES` (`squad_settings.py`, such as `Anno 117`) out of a
+  documentation line before it searches it; `plan-check.py` adds the `+N words` of an area document to its size on the
+  merge base, so words the Dev has written are not counted twice (#490)
+- [Core] `plan-check.py --matrix` reads a test name as a whole identifier and lists no file for a name that more than
+  three test files hold, leaving the result `to record`, so a criterion lists only the files of its own tests (#486)
+- [Core] `plan-check.py` reads a file's growth from the count next to its own name and, with `squad-next.py`, no
+  longer reads *Challenge notes* or *Security notes* as the Lead's prose about an early draft PR; `config-check.py`
+  skips `#` lines in fenced snippets of *Test doubles*; a refresh replaces the old size-warnings comment in
+  `squad_settings.py` (#474)
 
 ## v2026.11.15 — 2026-11-23
 

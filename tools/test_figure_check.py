@@ -136,6 +136,13 @@ class TestDocuments(unittest.TestCase):
         self.assertEqual(match("APP_PORT.", numbers, strings), ["APP_PORT"])
 
 
+    def test_the_number_of_a_listed_name_states_no_figure(self):
+        # Censio#252: every stamp listed 52 lines for 117, all of them the game's name "Anno 117".
+        named = load_script(FIGURE_NAMES=["Anno 117"])
+        self.assertEqual(named.matches("Reads the pipe of Anno 117 and Anno 1170.", {"117"}, []), [])
+        self.assertEqual(named.matches("Anno 117 waits 117 ms.", {"117"}, []), ["117"], "the figure next to the name")
+        self.assertEqual(self.script.matches("Anno 117", {"117"}, []), ["117"], "without the setting it is a hit")
+
 class TestRun(unittest.TestCase):
     """figure-check.py in a repository: the hits, and what it leaves out."""
 

@@ -387,10 +387,16 @@ class TestSettingsMigration(unittest.TestCase):
         migrated, notes = self.script.migrated_settings(text)
         self.assertEqual(notes, [], "the template's default is no value of the repository's own")
         self.assertNotIn("PROJECT_MAX_WORDS", migrated)
-        self.assertIn("# Size warnings\nPROJECT_MAX_GROWTH = 200  # words .squad/project.md may gain in one change",
-                      migrated, "the new settings stand where the retired one stood")
+        comment = "\n".join(self.script.WARNING_COMMENT)
+        self.assertIn(f"{comment}\nPROJECT_MAX_GROWTH = 200  # words .squad/project.md may gain in one change",
+                      migrated, "the new settings stand where the retired one stood, under the new comment (#474)")
+        self.assertNotIn("# Size warnings\nPROJECT", migrated, "the old comment is replaced")
         self.assertIn("AREA_MAX_WORDS = 6000  # own value", migrated, "a value the target sets stays")
         self.assertEqual(self.script.migrated_settings(migrated), (None, []), "a second refresh changes nothing")
+
+    def test_an_unrelated_comment_above_the_retired_setting_stays(self):
+        migrated, _ = self.script.migrated_settings("# own note\nPROJECT_MAX_WORDS = 1500\n")
+        self.assertTrue(migrated.startswith("# own note\nPROJECT_MAX_GROWTH"), migrated)
 
     def test_a_value_the_target_set_is_reported(self):
         migrated, notes = self.script.migrated_settings("PROJECT_MAX_WORDS = 1800  # raised\nAREA_MAX_WORDS = 5000\n")

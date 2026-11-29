@@ -139,7 +139,7 @@ MULTI_FILES = [".squad/tools/analyzer-check.py", ".claude/hooks/session-start.sh
 SETTINGS = ["COVERAGE_FORMAT", "COVERAGE_REPORT_GLOB", "COVERAGE_PATHSPECS", "COVERAGE_EXCLUDES",
             "PROJECT_MAX_GROWTH", "PROJECT_ENTRY_MAX_PROSE", "TEST_DOUBLES_MAX_GROWTH",
             "AREA_MAX_WORDS", "RECORD_MAX_WORDS", "RECORD_MAX_OPTIONS",
-            "FIGURE_TRIVIAL", "FIGURE_EXCLUDES"]
+            "FIGURE_TRIVIAL", "FIGURE_EXCLUDES", "FIGURE_NAMES"]
 DISTRIBUTED_DIRS = ["core", "profiles", "multi", "seed"]
 COGNITIVE_LIMIT = 15
 # SonarQube Cloud rules a refresh has tripped, checked on every distributed Python file and on `tools/` (see

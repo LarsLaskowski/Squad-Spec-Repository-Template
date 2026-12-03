@@ -6,6 +6,8 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
+## v2026.12.1 — 2026-12-03
+
 - [Core] `squad-next.py` takes a Lead's `FIX:` item that opens with a reviewing member but names the Dev or the Tester
   (`Security finding 2 — the Dev escapes the path`) for ordered work, not a note, and asks for its owner (#528)
 - [Core] `squad-next.py` no longer sends a run already past the plan back to append Security's notes, counts a loose
@@ -58,6 +60,7 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
   `X.razor(.cs, .css)`) as each file it names, so a committed skeleton of them no longer reads as unchanged (#510)
 - [Core] `squad-next.py` reads a task row's path short of the repository root (`Components/Pages/X.cs`) as the
   changed file it ends, so a skeleton that changed it is no longer sent back to the Dev (#514)
+
 ## v2026.11.16 — 2026-11-29
 
 - [Core] `plan-check.py` no longer stops on a growth line whose file name ends in no `.md` it reads as a path

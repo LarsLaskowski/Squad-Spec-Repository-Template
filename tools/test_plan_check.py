@@ -651,6 +651,16 @@ class TestPlanCheck(unittest.TestCase):
                      "- .squad/project.mdx (+250 words)"):
             odd = PLAN + "\n## Documentation updates\n\n" + line + "\n"
             self.assertEqual(len(self.script.check(self.feature(plan=odd))[1]), 1, line)
+        # Template#502: a count between another path and the name, not attached to that path, is assigned to neither.
+        for line in ("- Pointer in `docs/areas/x.md`; +250 words to `.squad/project.md`",
+                     "- notes.MD: +250 words to .squad/project.md"):
+            loose = PLAN + "\n## Documentation updates\n\n" + line + "\n"
+            warnings = self.script.check(self.feature(plan=loose))[1]
+            self.assertEqual(len(warnings), 1, line)
+            self.assertIn("stands after another path", warnings[0], line)
+            self.assertIn("`path (+N words)`", warnings[0], line)
+        table = PLAN + "\n## Documentation updates\n\n| `docs/areas/x.md` | +300 words | `.squad/project.md` |\n"
+        self.assertEqual(self.script.check(self.feature(plan=table))[1], [], "a table cell's count is its path's")
         # Template#504: a count after *Test doubles* is their own, before one between the path and the name.
         for line, count in (("- docs/UNIT_TESTS.md (+300 words): fixtures section, Test doubles gets one row (+20 words)",
                              0), ("- docs/UNIT_TESTS.md (+300 words): a new section on fixtures; Test doubles unchanged",

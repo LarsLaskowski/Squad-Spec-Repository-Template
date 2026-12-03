@@ -62,7 +62,9 @@ the line, in total, also once the Dev has written them) passes `AREA_MAX_WORDS` 
 default 5000), or that is within 500 words of it with no such statement, is a warning: the split is planned now
 (Censio#38). A line of the plan that names `.squad/project.md` and says it gains more than `PROJECT_MAX_GROWTH` words
 (`+N words`; `squad_settings.py`, default 200), or names *Test doubles* of `docs/UNIT_TESTS.md` and says it gains more
-than `TEST_DOUBLES_MAX_GROWTH` (default 100), is a warning too: the new entries are planned as pointers.
+than `TEST_DOUBLES_MAX_GROWTH` (default 100), is a warning too: the new entries are planned as pointers. So is a
+count on such a line that stands after another path without belonging to it: the plan writes each file's growth as
+`path (+N words)` after its own name (`specs/_template/plan.md`).
 
 After a run with a `plan.md` the trigger of *Plan challenge* (`.squad/routing.md`) is printed with its reason,
 `Plan challenge: due — …` or `Plan challenge: not due — …`: due on tier `security`, and on tier `standard` when
@@ -932,13 +934,39 @@ def growth_count(line, match):
     return added
 
 
+# What may stand between another path and its own count (`docs/areas/x.md` (+300 words), `| docs/areas/x.md | +300
+# words |`): a count after anything else stands between two paths and is assigned to neither (#502).
+ATTACHED = re.compile(r"^[`*_\s]*+(?:[(|][`*_\s]*+)?$")
+
+
+def unassigned_count(line, match):
+    """The words of a count that stands between another path and the matched name without belonging to that path
+    (`Pointer in docs/areas/x.md; +250 words to .squad/project.md`), or None: such a count can be either file's, so
+    the plan writes it as `path (+N words)` after the name it belongs to (#502)."""
+    before = line[:match.start()]
+    paths = list(LINE_PATH.finditer(before))
+    if not paths:
+        return None
+    segment = before[paths[-1].end():]
+    count = AREA_ADDS.search(segment)
+    if count is None or ATTACHED.match(segment[:count.start()]):
+        return None
+    return count.group(0)
+
+
 def growth_warnings(line):
     """The warnings for a line of the plan that states `.squad/project.md` or the *Test doubles* of
-    `docs/UNIT_TESTS.md` gain more words than their limit (GROWTH_LIMITS), each read with `growth_count`."""
+    `docs/UNIT_TESTS.md` gain more words than their limit (GROWTH_LIMITS), each read with `growth_count`, and for a
+    count it cannot assign to either (`unassigned_count`)."""
     found = []
     for pattern, label, name, limit in GROWTH_LIMITS:
         match = pattern.search(line)
         added = growth_count(line, match) if match else None
+        loose = unassigned_count(line, match) if match and added is None else None
+        if loose:
+            found.append(f"plan.md: the count `{loose}` on the line that names {label} stands after another path, so "
+                         "it belongs to neither: write each file's growth after its own name, `path (+N words)` "
+                         "(specs/_template/plan.md)")
         if added is not None and added > limit:
             found.append(f"plan.md: {label} (+{added} words) passes {name} {limit}: plan the new entries as pointers "
                          "that name the files and link the area document or decision record, within the limit "

@@ -199,9 +199,9 @@ VERDICT_FORMATS = {
 TRIAGE_FORMATS = {"follow-up": "`RESULT: MILESTONES <n> same, <m> existing, <k> new`", "batch": "`RESULT: GROUPS <n>`"}
 TRIAGE_RESULT = re.compile(r"RESULT: (?:MILESTONES \d+ same, \d+ existing, \d+ new|GROUPS \d+)\b", re.I)
 DECIDE_FORMAT = ("`RESULT: DECIDED — <option>`; on review findings `FIX: <Dev|Tester|orchestrator|Code Officer> — "
-                 "<change>` per `;`-separated item (an item for a reviewing member starts with its name: `Reviewer — "
-                 "re-checks AC7`) and `ISSUE: <each linked issue>` after the dash, `FIX:` in capitals whenever it "
-                 "orders a change")
+                 "<change>` per `;`-separated item (an item for a reviewing member starts with its name and names neither "
+                 "the Dev nor the Tester: `Reviewer — re-checks AC7`) and `ISSUE: <each linked issue>` after the dash, "
+                 "`FIX:` in capitals whenever it orders a change")
 FIX_OWNER = re.compile(r"^\s*(?:FIX:\s*)?(dev|tester|orchestrator|code officer)\b", re.I)
 # An item of a `FIX:` line addressed to a member who reviews rather than changes (Censio#45: "Reviewer re-applies AC7
 # in the delta round"): a note for that round, owned by no one.
@@ -507,7 +507,8 @@ def row_format_problem(agent, result, step):
     unowned = unowned_items(result) if agent == LEAD and fix_ordered(result) else []
     if unowned:
         return (f"`FIX: <Dev|Tester|orchestrator|Code Officer> — <change>` per `;`-separated item; \"{unowned[0].strip()}\" "
-                "names no owner (an item for the Reviewer or Security starts with its name)")
+                "names no owner (an item for the Reviewer or Security starts with its name and names neither the Dev nor "
+                "the Tester)")
     return None
 
 

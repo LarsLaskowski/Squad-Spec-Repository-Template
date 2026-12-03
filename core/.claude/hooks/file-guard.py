@@ -18,7 +18,7 @@ tree. It reads the hook input JSON from stdin and denies, by `agent_type`:
   wildcard whose `*` also matches `/`, with `:(exclude)` / `:!` exclusions; a test path's directory is an inclusion
   up to its last `/`, matched against the folders above the file (`tests` of `tests/*.cs`, `src/**/*.Tests` of
   `src/**/*.Tests/*.cs`; `*_test.go` names none);
-- `squad-devils-advocate`, `squad-security` and `squad-reviewer`: every file (they are read-only).
+- `squad-devils-advocate`, `squad-security`, `squad-reviewer` and `squad-triage`: every file (they are read-only).
 
 `squad-dev`, `squad-code-officer` and any other `squad-*` agent write everything else. A denied call answers
 `{"hookSpecificOutput": {"permissionDecision": "deny", …}}` with the reason, so the member reports the need to the
@@ -41,7 +41,7 @@ FILE_TOOLS = {"Write", "Edit", "MultiEdit", "NotebookEdit"}
 PROTECTED = {".git", ".claude", ".squad"}
 # The protected files a member owns all the same.
 OWN_PROTECTED = {"squad-code-officer": {".squad/stack.md"}}
-READ_ONLY = {"squad-devils-advocate", "squad-security", "squad-reviewer"}
+READ_ONLY = {"squad-devils-advocate", "squad-security", "squad-reviewer", "squad-triage"}
 LEAD = "squad-lead"
 LEAD_PATHS = ("specs/", "docs/decisions/")
 TESTER = "squad-tester"

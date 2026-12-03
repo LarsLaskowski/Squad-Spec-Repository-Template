@@ -182,6 +182,9 @@ class TestSquadLog(unittest.TestCase):
         self.assertNotIn("WARNING", approved.stdout, "the written row carries the verdict line squad-next.py reads")
         self.assertNotIn("WARNING", run("8 Fix", "Dev", "fixed").stdout, "the Dev reports no verdict line")
         self.assertNotIn("WARNING", run("9 PR approval", "Orchestrator", "approved by checklist").stdout)
+        self.assertEqual(self.script.member_agent("Triage"), "squad-triage")
+        self.assertIn("WARNING: the row of Triage carries no verdict line", run("10 Triage", "Triage", "two").stdout)
+        self.assertNotIn("WARNING", run("10 Triage", "Triage", "RESULT: MILESTONES 0 same, 2 existing, 0 new").stdout)
 
     def test_cli_refuses_placeholder_metrics_and_replaces_a_trailer(self):
         root = os.path.join(self.dir.name, "repo")

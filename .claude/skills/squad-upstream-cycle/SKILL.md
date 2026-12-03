@@ -48,7 +48,7 @@ For every active consumer:
    of the consumer (all of them, paginated — not a keyword search alone). A candidate is an issue about the squad's
    rules, agents, skills, tools, hooks or the template: it names a path under `.squad/`, `.claude/agents/`,
    `.claude/skills/`, `.claude/hooks/`, `specs/` templates, `docs/decisions/process.md`, the template part of
-   `AGENTS.md`, a squad role (Orchestrator, Lead, PM, Tester, Developer, Reviewer, Security, Code Officer), a squad
+   `AGENTS.md`, a squad role (Orchestrator, Lead, PM, Tester, Developer, Reviewer, Security, Code Officer, Triage), a squad
    tool (`squad-next.py`, `squad-log.py`, `gate-stamp.py`, `plan-check.py`, `config-check.py`, …), a squad run or
    working record, a refresh, or starts with `[Squad]`.
 3. **Classify** every issue found by the files its fix would change, as `.squad/tools/lesson-label.py` does

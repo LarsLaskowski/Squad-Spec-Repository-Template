@@ -73,8 +73,8 @@ mechanics out of the orchestrator's hands:
 - a row whose result text is wrong — a member's verdict line logged in another form than `squad-next.py` reads — is
   corrected with `--replace-last MEMBER --new-result "TEXT"` (with `--step` for an earlier row, also when other rows
   of the member follow): the result text is replaced and the trailer kept, so the launch is not logged twice. A new
-  row of the Reviewer, the Devil's Advocate, Security or the Lead whose result carries no verdict line `squad-next.py`
-  can read prints a warning that names the exact line;
+  row of the Reviewer, the Devil's Advocate, Security, the Lead or Triage whose result carries no verdict or result
+  line `squad-next.py` can read prints a warning that names the exact line;
 - a launch whose notification never arrived is marked with `--amend-last MEMBER --unreported --agent
   squad-<role>` (no numbers): the trailer `(opus/medium · usage not reported)` lets the summary count the
   launch, name it as unreported and exit 0, so the table is posted as the tool prints it instead of being

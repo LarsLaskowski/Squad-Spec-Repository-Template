@@ -118,7 +118,7 @@ class TestOwnership(GuardTestCase):
         self.assertIn("orchestrator", reason)
 
     def test_read_only_members_write_nothing(self):
-        for agent in ("squad-reviewer", "squad-security", "squad-devils-advocate"):
+        for agent in ("squad-reviewer", "squad-security", "squad-devils-advocate", "squad-triage"):
             self.assert_denied(agent, "src/App/Service.cs", "specs/x/plan.md", TEST_DOCUMENT, "notes.txt")
 
     def test_the_dev_and_other_members_write_everything_else(self):

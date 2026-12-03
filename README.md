@@ -7,7 +7,8 @@ the `adopt-template` skill applies it to an existing (or new) repository and ref
 ## What a repository gets
 
 - **The squad** (`.squad/`, `.claude/agents/squad-*.md`) — Lead, Devil's Advocate, Security, Tester,
-  Dev, Code Officer and Reviewer, run by the `squad-issue` (bug fixes) and `squad-spec` (features, also from issues)
+  Dev, Code Officer, Reviewer and Triage (milestones of follow-up issues, grouping of several issues), run by the
+  `squad-issue` (bug fixes) and `squad-spec` (features, also from issues)
   skills: for a feature first a spec (scenarios, edge cases, the acceptance criteria) and its challenge, then plan → challenge → security review → tests first → implementation until the coverage gate passes
   → format and analyzer gate → review loop → PR approval by checklist → pull request. Details in
   [`core/.squad/routing.md`](core/.squad/routing.md), the orchestrator's own procedures in
@@ -45,7 +46,8 @@ the `adopt-template` skill applies it to an existing (or new) repository and ref
   subagent transcript (`--agent-id`), and sums them up per role with a price-weighted figure and the orchestrator's
   share; `squad-notes.py` appends a member's *Challenge notes* or *Security notes* from its transcript, never retyped,
   and writes the Lead's docs/patch result to `result.md`; `lesson-label.py` names a squad lesson's label
-  (`squad-upstream` or `squad`) from the files its fix changes;
+  (`squad-upstream` or `squad`) from the files its fix changes; `milestone-list.py` prints the open milestones, the
+  run's issue's milestone and whether the repository ever had one, for Triage;
   `session-usage.py` prints the session's tokens per model and per subagent type from Claude Code's session
   transcripts for the wrap-up, and the orchestrator's turns, context and tool results per category. `figure-check.py` lists, in step 7, the documentation lines that still state a value
   the diff changed, leaving out the names in `FIGURE_NAMES`. `gate-stamp.py` runs the step-7 gates of the tier by their `stack.md` names and logs the result

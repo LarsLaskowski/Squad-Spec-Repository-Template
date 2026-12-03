@@ -37,6 +37,15 @@ push the work branch and stop; `squad-spec` on the same issue or branch resumes 
 well, the summary goes with the draft comment of *Outside authors*: an approval without corrections confirms both,
 and a correction has the comment drafted again from the revised spec.
 
+## New milestones
+
+When Triage recommends a new milestone (`routing.md`, *Milestones of follow-up issues*), the orchestrator asks the
+Product Manager one question for all of that launch's new milestones: per milestone the proposed title, description
+and place among the open ones, the issues it would hold and Triage's reason. Only after the Product Manager agrees does
+it create the milestone (`gh api --method POST repos/<owner>/<repo>/milestones -f title=<title> -f
+description=<description>`, no due date) and assign its issues; the answer is logged as a Product Manager row, and a
+rejected or changed proposal is applied as the answer says.
+
 ## Template-managed files
 
 Many squad, instruction and documentation files come from the template repository, refreshed by its

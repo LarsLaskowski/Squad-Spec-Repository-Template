@@ -6,6 +6,10 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
+- [Core] New read-only member `squad-triage`: it recommends a milestone for each follow-up issue a run creates (a new
+  milestone only once the Product Manager agrees) and groups the issues one request names into shared, stacked or
+  separate runs; `milestone-list.py` lists the milestones it judges (#506)
+
 ## v2026.11.16 — 2026-11-29
 
 - [Core] `plan-check.py` no longer stops on a growth line whose file name ends in no `.md` it reads as a path

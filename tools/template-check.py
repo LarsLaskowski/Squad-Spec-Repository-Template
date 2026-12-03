@@ -210,6 +210,7 @@ RULE_FILES = [
     ".claude/agents/squad-reviewer.md",
     ".claude/agents/squad-security.md",
     ".claude/agents/squad-tester.md",
+    ".claude/agents/squad-triage.md",
     "AGENTS.md",
     "docs/ARCHITECTURE.md",
     "specs/_template/log.md",

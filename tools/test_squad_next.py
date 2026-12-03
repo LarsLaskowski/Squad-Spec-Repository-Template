@@ -1277,6 +1277,53 @@ class TestReviewAndAfter(NextTest):
         log += row("12 Wrap-up", "Orchestrator", "no lessons")
         self.assertIn("squad-log.py --summary --stdin until it exits 0", self.next("--stdin", stdin=log))
 
+    def test_triage_of_follow_up_issues_before_the_pr_and_in_step_12(self):
+        # Template#506: follow-up issues landed in the run's milestone or in none.
+        self.implemented()
+        self.stamp()
+        self.repo.log(self.reviewed("8 Review", "VERDICT: APPROVE", 60000))
+        self.repo.log(row("9 PR approval", "Orchestrator", "approved by checklist"))
+        self.repo.commit("log")
+        out = self.next()
+        self.assertIn("Next: step 10 — Pull request", out)
+        self.assertIn("milestone-list.py --issue <n>", out)
+        self.assertIn("squad-next.py issue-5 --launch squad-triage follow-up prints it", out)
+        self.assertIn('"10 Triage skipped" Orchestrator "no milestone ever (milestone-list.py)"', out)
+        self.repo.log(row("10 Triage skipped", "Orchestrator", "no milestone ever (milestone-list.py)"))
+        self.assertIn("Next: step 10 — Pull request", self.next(), "a Triage row is not the PR row")
+        self.repo.log(row("10 Triage", "Triage", "RESULT: MILESTONES 0 same, 1 existing, 0 new", 9000, "sonnet/medium"))
+        self.assertIn("Next: step 10 — Pull request", self.next())
+        out = self.next("--launch", "squad-triage", "follow-up")
+        self.assertIn("Launch: squad-triage, mode follow-up\n  Model: sonnet/medium", out)
+        self.assertIn("fresh launch", out)
+        self.assertIn("`RESULT: MILESTONES <n> same, <m> existing, <k> new`", out)
+        self.assertIn('"10 Triage" "Triage" "<its RESULT line>, then the recommendations"', out)
+        out = self.next("--launch", "squad-triage", "batch")
+        self.assertIn('"1 Triage batch" "Triage"', out)
+        self.assertIn("`RESULT: GROUPS <n>`", out)
+        self.repo.commit("log")
+        log = self.repo.read("specs/issue-5/log.md") + row("10 Pull request", "Orchestrator", "https://example/pr/1")
+        self.repo.git("rm", "-q", "-r", "specs/issue-5")
+        self.repo.commit("Remove squad working record")
+        out = self.next("--stdin", "--launch", "squad-triage", "follow-up", stdin=log)
+        self.assertIn('"12 Triage" "Triage"', out)
+        log += row("11 Ready for review", "Orchestrator", "marked ready for review")
+        out = self.next("--stdin", stdin=log)
+        self.assertIn("Next: step 12 — Wrap-up", out)
+        self.assertIn("Triage (only for follow-up issues created since step 10, lesson issues left out)", out)
+        self.assertIn('"12 Triage skipped" Orchestrator', out)
+        log += row("12 Triage skipped", "Orchestrator", "no milestone ever (milestone-list.py)")
+        self.assertIn("Next: step 12 — Wrap-up", self.next("--stdin", stdin=log), "a Triage row is no lessons row")
+
+    def test_triage_result_lines_are_read_back(self):
+        problem = self.tool.verdict_problem
+        self.assertIsNone(problem("squad-triage", "RESULT: MILESTONES 1 same, 0 existing, 2 new — #12 same"))
+        self.assertIsNone(problem("squad-triage", "RESULT: GROUPS 2"))
+        self.assertIn("RESULT: GROUPS <n>", problem("squad-triage", "two groups"))
+        self.assertIn("RESULT: MILESTONES", problem("squad-triage", "RESULT: DONE"))
+        self.assertEqual(self.tool.mode_of("squad-triage", "1", "1 Triage batch"), "batch")
+        self.assertEqual(self.tool.mode_of("squad-triage", "10", "10 Triage"), "follow-up")
+
     def test_a_fix_ordered_in_approve_pr_ends_with_the_checklist(self):
         # Censio#140: the checklist row named the Lead's earlier NOT APPROVED, and step 9 asked for a fix again.
         self.implemented()

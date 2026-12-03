@@ -6,6 +6,9 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
+- [Core] `docs/CONTRIBUTING.md` points to `.github/release.yml` for the release-note labels instead of naming them (#516)
+- [Skill] `create-pr` sets the label of another `.github/release.yml` category when the change is all of that kind,
+  such as `documentation` for a documentation-only change (#517)
 - [Core] A launch "with the issue text" carries the issue's title, body and scope-changing comments pasted into the
   prompt, and the Devil's Advocate knows it cannot read GitHub (#512)
 - [Core] The Tester shows each new matcher form can pass on a fixture input, scopes an "absent" assertion to what it

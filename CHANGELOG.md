@@ -6,6 +6,8 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
+- [Core] `squad-next.py` takes a Lead's `FIX:` item that opens with a reviewing member but names the Dev or the Tester
+  (`Security finding 2 — the Dev escapes the path`) for ordered work, not a note, and asks for its owner (#528)
 - [Core] `squad-next.py` no longer sends a run already past the plan back to append Security's notes, counts a loose
   `fix now` as a note only beside `non-blocking`, and launches nobody for a Lead decision whose `FIX:` holds only a note
   for a reviewing member (#522, #509, #515)

@@ -523,6 +523,32 @@ class TestCodeSteps(NextTest):
         self.assertNotIn("the work the Lead's decision orders", out)
         self.assertNotIn("Launch: squad-dev", out)
 
+    def assert_fix_corrected(self, fix):
+        self.implemented()
+        self.repo.log(row("6 Decide", "Lead", f"RESULT: DECIDED \u2014 FIX: {fix}", 9000))
+        out = self.next()
+        self.assertIn("orders a change without naming who makes it", out)
+        self.assertNotIn("Next: step 7", out)
+
+    def test_a_step_6_decide_item_naming_a_security_finding_and_the_dev_is_corrected(self):
+        # Release review of #527: an item that opens with the finding's source but orders the Dev's work was a note.
+        self.assert_fix_corrected("Security finding 2 \u2014 the Dev escapes the path")
+
+    def test_a_step_6_decide_item_naming_a_review_finding_and_the_dev_is_corrected(self):
+        self.assert_fix_corrected("Reviewer's R2 \u2014 Dev adds the missing test")
+
+    def test_a_step_6_decide_reviewer_note_naming_the_dev_is_corrected(self):
+        # A note that names the Dev cannot be told from ordered work: the Lead is asked to name the owner.
+        self.assert_fix_corrected("Reviewer \u2014 re-checks the Dev's guard")
+
+    def test_a_step_6_decide_reviewer_note_naming_the_developer_docs_launches_no_member(self):
+        self.implemented()
+        self.repo.log(row("6 Decide", "Lead", "RESULT: DECIDED \u2014 FIX: Reviewer \u2014 re-checks the developer docs",
+                          9000))
+        out = self.next()
+        self.assertNotIn("orders a change without naming who makes it", out)
+        self.assertNotIn("Launch: squad-dev", out)
+
     def test_a_tester_fix_of_a_step_6_decide_is_launched_on_tier_tests(self):
         self.repo.write("specs/issue-5/plan.md", plan_text("tests"))
         self.repo.log(INTAKE, PLANNED, SKIPPED, row("6 Coverage", "Tester", "written", 30000, "sonnet/medium"),

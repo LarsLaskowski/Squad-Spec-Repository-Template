@@ -199,13 +199,16 @@ VERDICT_FORMATS = {
 TRIAGE_FORMATS = {"follow-up": "`RESULT: MILESTONES <n> same, <m> existing, <k> new`", "batch": "`RESULT: GROUPS <n>`"}
 TRIAGE_RESULT = re.compile(r"RESULT: (?:MILESTONES \d+ same, \d+ existing, \d+ new|GROUPS \d+)\b", re.I)
 DECIDE_FORMAT = ("`RESULT: DECIDED — <option>`; on review findings `FIX: <Dev|Tester|orchestrator|Code Officer> — "
-                 "<change>` per `;`-separated item (an item for a reviewing member starts with its name: `Reviewer — "
-                 "re-checks AC7`) and `ISSUE: <each linked issue>` after the dash, `FIX:` in capitals whenever it "
-                 "orders a change")
+                 "<change>` per `;`-separated item (an item for a reviewing member starts with its name and names neither "
+                 "the Dev nor the Tester: `Reviewer — re-checks AC7`) and `ISSUE: <each linked issue>` after the dash, "
+                 "`FIX:` in capitals whenever it orders a change")
 FIX_OWNER = re.compile(r"^\s*(?:FIX:\s*)?(dev|tester|orchestrator|code officer)\b", re.I)
 # An item of a `FIX:` line addressed to a member who reviews rather than changes (Censio#45: "Reviewer re-applies AC7
 # in the delta round"): a note for that round, owned by no one.
 FIX_NOTE = re.compile(r"^\s*(?:FIX:\s*)?(reviewer|security|lead|devil'?s advocate)\b", re.I)
+# A member who changes code, named later in an item: an item that opens with a reviewing member but names one of them
+# ("Security finding 2 — the Dev escapes the path") orders work, so it is no note.
+FIX_WORKER = re.compile(r"\b(?:dev|tester)\b", re.I)
 # A Lead decision that orders a change: `FIX:` in capitals, with its colon ("no FIX needed" orders none).
 FIX_ORDERED = re.compile(r"\bFIX:")
 # An orchestrator row of steps 4–6 that says it skipped the step (`4 Skeleton skipped`, `6 Implement skipped (G1)`).
@@ -504,7 +507,8 @@ def row_format_problem(agent, result, step):
     unowned = unowned_items(result) if agent == LEAD and fix_ordered(result) else []
     if unowned:
         return (f"`FIX: <Dev|Tester|orchestrator|Code Officer> — <change>` per `;`-separated item; \"{unowned[0].strip()}\" "
-                "names no owner (an item for the Reviewer or Security starts with its name)")
+                "names no owner (an item for the Reviewer or Security starts with its name and names neither the Dev nor "
+                "the Tester)")
     return None
 
 
@@ -1375,10 +1379,16 @@ def fix_items(result):
 
 
 def unowned_items(result):
-    """The items of a Lead decision's `FIX:` line that name neither an owner (`FIX_OWNER`) nor a reviewing member
-    (`FIX_NOTE`)."""
+    """The items of a Lead decision's `FIX:` line that name no owner (`FIX_OWNER`) and are no note for a reviewing
+    member (`FIX_NOTE` without a `FIX_WORKER` later in the item)."""
     return [item for item in fix_items(result)
-            if item.strip() and not FIX_OWNER.match(item) and not FIX_NOTE.match(item)]
+            if item.strip() and not FIX_OWNER.match(item) and not is_fix_note(item)]
+
+
+def is_fix_note(item):
+    """Whether an item of a `FIX:` line is a note for a reviewing member (`Reviewer — re-checks AC7`) rather than work
+    it orders the Dev or the Tester by naming them later (`Security finding 2 — the Dev escapes the path`)."""
+    return bool(FIX_NOTE.match(item)) and not FIX_WORKER.search(item)
 
 
 def fix_owners(fix):

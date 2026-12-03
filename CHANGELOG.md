@@ -19,6 +19,9 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
   `git add`, `coverage-check.py` measures an untracked production file as new code instead of refusing it, and a file
   whose `rm` the session denies goes to the report's *To delete* for the orchestrator's `git rm` (#511, #513, #521)
 - [Core] `file-guard.py` denies `docs/UNIT_TESTS.md` to every member but the Tester, which owns it (#510)
+- [Core] `session-usage.py` measures the prompt cache's expiry per subagent type (gaps of 5 to 60 minutes, the cache
+  writes after them, the weighted figure as run and with a one-hour TTL) and the lifetime of the orchestrator's cache
+  writes; `squad-report.py` takes both into its rows (#507)
 
 ## v2026.11.16 — 2026-11-29
 

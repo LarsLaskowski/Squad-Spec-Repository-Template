@@ -1058,7 +1058,7 @@ class TestSquadLogTranscripts(unittest.TestCase):
         self.assertEqual((first["tool_uses"], first["context"], first["effort"]), (2, 42_605, "medium"))
         self.assertEqual(dict(first["usage"]), {"input_tokens": 8, "output_tokens": 1_000,
                                                 "cache_read_input_tokens": 70_000,
-                                                "cache_creation_input_tokens": 12_000})
+                                                "cache_creation_input_tokens": 12_000, "cache_write_5m": 12_000})
         self.assertEqual((first["end"] - first["start"]).total_seconds(), 100)
         two = reader.agent_rounds(os.path.join(self.session, "subagents", "agent-a2.jsonl"))
         self.assertEqual([(r["tool_uses"], r["context"]) for r in two], [(0, 70_301), (1, 63_201)])

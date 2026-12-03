@@ -683,6 +683,20 @@ class TestCodeSteps(NextTest):
         self.assertIn("Next: step 5 — Tests first (G1)", out)
         self.assertNotIn("First: the skeleton changed none", out)
 
+    def test_a_committed_skeleton_with_a_parenthesized_extension_counts_as_changed(self):
+        # DockerUpdateGuard#616: `X.razor(.cs)` was cut at the parenthesis, so a committed skeleton read as unchanged.
+        self.feature(TASKS.replace("| 1 | G1 | Skeleton of export | src/e.py |",
+                                   "| 1 | G1 | Skeleton of export | src/UI/X.razor(.cs), src/UI/Y.razor(.cs, .css) |"))
+        self.repo.log(row("4 Skeleton (G1)", "Dev", "done", 9000))
+        for name in ("X.razor", "X.razor.cs", "Y.razor", "Y.razor.cs", "Y.razor.css"):
+            self.repo.write(f"src/UI/{name}", "// skeleton\n")
+        self.repo.commit("skeleton")
+        out = self.next()
+        self.assertIn("Next: step 5 — Tests first (G1)", out)
+        self.assertNotIn("First: the skeleton changed none", out)
+        self.assertEqual(self.tool.cell_paths("src/UI/Y.razor(.cs, .css), docs/x.md"),
+                         ["src/UI/Y.razor", "src/UI/Y.razor.cs", "src/UI/Y.razor.css", "docs/x.md"])
+
     def test_a_brace_group_in_a_files_cell_names_one_path_per_choice(self):
         # DockerUpdateGuard#595: the commas inside the braces split the path.
         self.feature(TASKS.replace("| 1 | G1 | Skeleton of export | src/e.py |",

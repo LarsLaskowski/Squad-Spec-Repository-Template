@@ -221,6 +221,8 @@ REVIEW_HANDOVER = ("the base ref, the exact code SHA of the stamp, {record} and 
 BRACE_GROUP = re.compile(r"\{[ \t]*+([^{},\s]*+(?:[ \t]*+,[ \t]*+[^{},\s]*+)++)[ \t]*+\}")
 # What ends the path around a brace group: a space always, a comma or a brace of an enclosing group (#494).
 PATH_SPACE = set(" \t\n")
+# A path that names a second file by its extension in parentheses: `X.razor(.cs)`, `X.razor(.cs, .css)`.
+SUFFIX_GROUP = re.compile(r"([^\s,(){}]+)\((\.[\w.-]+(?:[ \t]*,[ \t]*\.[\w.-]+)*)\)")
 # Model families of the orchestrating session that intake warns about: priced above Sonnet (`session-usage.py`).
 EXPENSIVE_ORCHESTRATOR = {"opus", "fable", "mythos"}
 
@@ -981,9 +983,18 @@ def expand_braces(text):
     return text
 
 
+def expand_suffixes(text):
+    """The text with every path that ends in a parenthesized extension written out as both files (`X.razor(.cs)` to
+    `X.razor X.razor.cs`, `X.razor(.cs, .css)` to three), so the comma or the parenthesis does not cut the path
+    (DockerUpdateGuard#616)."""
+    return SUFFIX_GROUP.sub(lambda found: " ".join([found.group(1)] + [
+        found.group(1) + suffix.strip() for suffix in found.group(2).split(",")]), text)
+
+
 def cell_paths(text):
-    """The paths a *Files* cell names, in parentheses too; a brace group names one path per choice."""
-    words = re.split(r"[\s,]+", expand_braces((text or "").replace("`", " ")))
+    """The paths a *Files* cell names, in parentheses too; a brace group names one path per choice, a parenthesized
+    extension one more file (`expand_suffixes`)."""
+    words = re.split(r"[\s,]+", expand_suffixes(expand_braces((text or "").replace("`", " "))))
     paths = [word.strip(".,;:()`'\"") for word in words]
     return [path for path in paths if "/" in path or "." in path.strip(".")]
 

@@ -433,7 +433,8 @@ def launch(run, agent, mode, step, handover, rule=None, purpose=""):
         continuation = ""
     else:
         lines.append(f"  Agent: continue the agent of \"{chain['step']}\" ({chain['continuations']} continuation(s), "
-                     f"{chain['tokens']:,} tokens) — the agent id that row was logged with, not simply the member's "
+                     f"{chain['tokens']:,} tokens; {cap_left(chain)}) — the agent id that row was logged with, not "
+                     "simply the member's "
                      "last one; fresh with the same hand-over instead after a session restart (the agent id is gone) "
                      "or when that launch ended on an API error")
         continuation = " --continued" if is_last else f" --continued-from \"{chain['step']}\""
@@ -448,6 +449,17 @@ def launch(run, agent, mode, step, handover, rule=None, purpose=""):
         lines.append(f"  Verdict line: quote it in the prompt, exactly as here; {place}: {verdict}")
     lines.append(log_command(run, step, agent, continuation))
     return lines
+
+
+def cap_left(chain):
+    """How far the agent of `chain` is from the continuation cap, shown before the launch so the orchestrator can
+    launch fresh in time (Vandox#514: the cap warning came only after the continuation that crossed it)."""
+    note = f"cap at {CONTINUATION_CAP} continuations or {FRESH_TOKENS:,} tokens"
+    if CONTINUATION_CAP - chain["continuations"] == 1:
+        return note + ": the last continuation, its next launch is fresh"
+    if chain["tokens"] * 2 >= FRESH_TOKENS:
+        return note + ": past half the tokens, a fresh launch with a short hand-over costs less for a long round"
+    return note
 
 
 def short_handover(run, agent, chain):
@@ -854,7 +866,8 @@ def revision(run, challenge, reviews, security_due):
     rejected = bool(security) and security[-1] == "CHANGES_REQUIRED" and not answered
     major_open = bool(verdict[0]) and not [row for row in revisions if row.index > challenge[-1].index]
     return lead_revision(run, rejected, security.count("CHANGES_REQUIRED"), major_open) or \
-        fix_now_revision(run, reviews, revisions) or confirmation(run, security_due and bool(answered), verdict, challenge)
+        security_notes_due(run, reviews) or fix_now_revision(run, reviews, revisions) or \
+        confirmation(run, security_due and bool(answered), verdict, challenge)
 
 
 # A Security note that recommends the fix in this change ends `Recommendation: fix now`; `Recommendation: issue` files it.
@@ -872,6 +885,40 @@ def fix_now_asked(notes):
     lines = [EMPHASIS.sub("", line) for line in notes.splitlines()]
     return any(FIX_NOW_TAG.search(line) or (LOOSE_FIX_NOW.search(line) and not RECOMMENDATION.search(line))
                for line in lines)
+
+
+def plan_notes_count(row):
+    """The non-blocking notes of a Security plan row: the count after its verdict (`APPROVED | NON-BLOCKING 3`), else
+    its `[NON-BLOCKING …]` tags, else 1 when it says `fix now` (`new non-blocking (fix now): …`)."""
+    found = SECURITY_VERDICT.search(row.result)
+    count = re.match(r"[ \t]*(?:\\?\|[ \t]*)?NON-BLOCKING[ \t]+(\d+)", row.result[found.end():], re.I) if found else None
+    if count:
+        return int(count.group(1))
+    return len(NONBLOCKING_FINDING.findall(row.result)) or int(bool(LOOSE_FIX_NOW.search(row.result)))
+
+
+def security_notes_due(run, reviews):
+    """The append of the notes of Security's last plan approval, before the Lead's `fix now` revision and step 4: the
+    `fix now` check reads plan.md, so notes not yet appended let the skeleton start first (Vandox#514). They count as
+    appended once an orchestrator notes row or a Lead row follows the approval, or, when no earlier Security row had
+    notes, once plan.md holds a *Security notes* section."""
+    approved = [row for row in reviews if security_verdict(row) == "APPROVED"]
+    if not approved or approved[-1] is not reviews[-1] or not plan_notes_count(approved[-1]):
+        return None
+    last = approved[-1]
+    later = [row for row in run.rows if row.index > last.index]
+    if any(row.who == LEAD or (row.who == ORCHESTRATOR and NOTES_ROW.search(f"{row.step} {row.result}"))
+           for row in later):
+        return None
+    earlier = any(plan_notes_count(row) for row in reviews if row.index < last.index)
+    if not earlier and not none_text(run.section("Security notes")):
+        return None
+    return heading(f"step 3 — append Security's {plan_notes_count(last)} non-blocking note(s) to plan.md; step 4 "
+                   "waits for them") + [
+        DO + f"python3 {NOTES_TOOL} {run.name} security --agent-id <Security's id of \"{last.step}\">; commit",
+        orchestrator_log(run, "3 Security notes", "notes appended verbatim to plan.md"),
+        THEN + "a note that recommends `fix now` goes to the Lead (mode revise) and one Security delta confirmation "
+        "before the skeleton; squad-next.py prints both"]
 
 
 def fix_now_revision(run, reviews, revisions):

@@ -129,7 +129,8 @@ class TestPlanSteps(NextTest):
                       row("3 Plan security", "Security", "VERDICT: CHANGES_REQUIRED", 40000))
         out = self.next()
         self.assertIn("Next: step 2 — Lead revision", out)
-        self.assertIn('continue the agent of "2 Plan" (0 continuation(s), 50,000 tokens)', out)
+        self.assertIn('continue the agent of "2 Plan" (0 continuation(s), 50,000 tokens; cap at 5 continuations or '
+                      '250,000 tokens)', out)
         self.assertIn('"2 Plan revise" "Lead" "<its RESULT line>, then the result" --agent-id <id> --continued', out)
         self.repo.log(row("2 Plan revise", "Lead", "RESULT: DONE", 20000, continued=True))
         self.assertIn("Next: step 3 — Security delta confirmation", self.next())
@@ -197,6 +198,36 @@ class TestPlanSteps(NextTest):
         self.assertIn("Next: step 3 — Security delta confirmation", self.next(), "the revised plan is confirmed once")
         self.repo.log(row("3 Plan security delta", "Security", "VERDICT: APPROVED", 9000, continued=True))
         self.assertIn("Next: step 4 — Skeleton", self.next(), "one revision answers the notes")
+
+    def test_the_notes_of_a_delta_approval_are_appended_and_revised_before_the_skeleton(self):
+        # Vandox#514: `APPROVED | NON-BLOCKING 3` with `fix now` notes, not yet in plan.md; the skeleton came first.
+        plan = plan_text("security", "authentication")
+        self.repo.write("specs/issue-5/plan.md", plan)
+        self.repo.log(INTAKE, PLANNED, row("2 Plan challenge", "Devil's Advocate", "VERDICT: NO OBJECTIONS", 9000),
+                      row("3 Plan security", "Security", "VERDICT: CHANGES_REQUIRED", 9000),
+                      row("2 Plan revise", "Lead", "RESULT: DONE", 9000, continued=True),
+                      row("3 Plan security delta", "Security", "VERDICT: APPROVED | NON-BLOCKING 3", 9000,
+                          continued=True))
+        out = self.next()
+        self.assertIn("Next: step 3 — append Security's 3 non-blocking note(s) to plan.md; step 4 waits for them", out)
+        self.assertIn("squad-notes.py issue-5 security --agent-id", out)
+        self.assertIn('"3 Security notes" Orchestrator', out)
+        self.assertNotIn("Next: step 4", out)
+        self.repo.write("specs/issue-5/plan.md", plan + "\n## Security notes\n\n1. A gap. Recommendation: fix now.\n")
+        self.repo.log(row("3 Security notes", "Orchestrator", "notes appended verbatim to plan.md"))
+        out = self.next()
+        self.assertIn("Lead revision for Security's `fix now` notes", out)
+        self.repo.log(row("2 Plan revise (security notes)", "Lead", "RESULT: DONE", 9000, continued=True))
+        self.assertIn("Next: step 3 — Security delta confirmation", self.next())
+        self.repo.log(row("3 Plan security delta", "Security", "VERDICT: APPROVED", 9000, continued=True))
+        self.assertIn("Next: step 4 — Skeleton", self.next())
+
+    def test_notes_of_a_first_approval_already_in_plan_md_need_no_append_row(self):
+        self.repo.write("specs/issue-5/plan.md", plan_text("security", "authentication")
+                        + "\n## Security notes\n\n1. A wording. Recommendation: issue\n")
+        self.repo.log(INTAKE, PLANNED, row("2 Plan challenge", "Devil's Advocate", "VERDICT: NO OBJECTIONS", 9000),
+                      row("3 Plan security", "Security", "VERDICT: APPROVED | NON-BLOCKING 1", 9000))
+        self.assertIn("Next: step 4 — Skeleton", self.next())
 
     def test_fix_now_notes_of_a_delta_review_after_a_rejection_still_reach_the_lead(self):
         self.repo.write("specs/issue-5/plan.md", plan_text("security", "authentication")
@@ -774,6 +805,15 @@ class TestCodeSteps(NextTest):
                      "Other/Pages/DataPageBase.cs"):
             with self.subTest(cell=cell):
                 self.assertFalse(self.tool.planned_path_changed(cell, changed), cell)
+
+    def test_a_continuation_names_how_far_the_agent_is_from_the_cap(self):
+        # Vandox#514: the cap warning came only after the continuation that crossed it.
+        tool = self.tool
+        self.assertEqual(tool.cap_left({"continuations": 4, "tokens": 10000}),
+                         "cap at 5 continuations or 250,000 tokens: the last continuation, its next launch is fresh")
+        self.assertIn("past half the tokens", tool.cap_left({"continuations": 1, "tokens": 140000}))
+        self.assertEqual(tool.cap_left({"continuations": 1, "tokens": 10000}),
+                         "cap at 5 continuations or 250,000 tokens")
 
     def test_a_tests_first_agent_past_the_token_cap_is_not_continued_for_the_next_group(self):
         # DockerUpdateGuard#477: the tests-first agent of G1 had reached 397,492 tokens before the G3 tests-first.

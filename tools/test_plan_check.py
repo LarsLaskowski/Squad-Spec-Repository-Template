@@ -363,6 +363,15 @@ class TestPlanCheck(unittest.TestCase):
                     "| AC5 | check | `git diff` holds no other file. | to record:",
                     "| AC6 | waived | \u2014 | waived by the Product Manager", "| AC7 | dropped | \u2014 | dropped"):
             self.assertIn(row, output)
+        # Vandox#523: the Product Manager's manual result comes from the `7 Manual test` row of log.md.
+        write(os.path.join(folder, "log.md"), "# Log: feature-12-export\n\n| Time | Step | Member | Result |\n"
+              "| - | - | - | - |\n| 2026-12-01 10:00 | 7 Manual test | Product Manager | AC4 FAIL: the file is empty |\n"
+              "| 2026-12-01 12:00 | 7 Manual test | Product Manager | AC4: PASS, AC5 PASS<br>imported fine |\n")
+        _, output = self.matrix(folder)
+        self.assertIn("| AC4 | manual | the PM on the CI artifact | pass: the `7 Manual test` row of log.md |", output)
+        self.assertIn("| AC5 | check | `git diff` holds no other file. | to record:", output, "a check is no manual test")
+        write(os.path.join(folder, "log.md"), "| 2026-12-01 10:00 | 7 Manual test | Product Manager | AC4 FAILED |\n")
+        self.assertIn("| AC4 | manual | the PM on the CI artifact | FAIL: the `7 Manual test` row", self.matrix(folder)[1])
         waived_by_lead = spec.replace("| 8 | Product Manager |", "| 8 | Lead |")
         self.assertTrue(any("did not waive" in e for e in self.errors(self.feature(spec=waived_by_lead))))
         # Vandox#451, Censio#188: a manual check the Reviewer runs takes its result from the review.
@@ -651,6 +660,27 @@ class TestPlanCheck(unittest.TestCase):
                      "- .squad/project.mdx (+250 words)"):
             odd = PLAN + "\n## Documentation updates\n\n" + line + "\n"
             self.assertEqual(len(self.script.check(self.feature(plan=odd))[1]), 1, line)
+        # Template#502: a count between another path and the name, not attached to that path, is assigned to neither.
+        for line in ("- Pointer in `docs/areas/x.md`; +250 words to `.squad/project.md`",
+                     "- notes.MD: +250 words to .squad/project.md"):
+            loose = PLAN + "\n## Documentation updates\n\n" + line + "\n"
+            warnings = self.script.check(self.feature(plan=loose))[1]
+            self.assertEqual(len(warnings), 1, line)
+            self.assertIn("stands after another path", warnings[0], line)
+            self.assertIn("`path (+N words)`", warnings[0], line)
+        table = PLAN + "\n## Documentation updates\n\n| `docs/areas/x.md` | +300 words | `.squad/project.md` |\n"
+        self.assertEqual(self.script.check(self.feature(plan=table))[1], [], "a table cell's count is its path's")
+        # Template#504: a count after *Test doubles* is their own, before one between the path and the name.
+        for line, count in (("- docs/UNIT_TESTS.md (+300 words): fixtures section, Test doubles gets one row (+20 words)",
+                             0), ("- docs/UNIT_TESTS.md (+300 words): a new section on fixtures; Test doubles unchanged",
+                                  0), ("- docs/UNIT_TESTS.md (+30 words): Test doubles gets FakeClock (+120 words)", 1)):
+            own = PLAN + "\n## Documentation updates\n\n" + line + "\n"
+            self.assertEqual(len(self.script.check(self.feature(plan=own))[1]), count, line)
+        # Template#505: `.mdx` and `.mdc` are no path before the name.
+        for line in ("- old.mdx removed; +150 words in docs/UNIT_TESTS.md Test doubles",
+                     "- .cursor/rules/a.mdc notes; +250 words to .squad/project.md"):
+            mdx = PLAN + "\n## Documentation updates\n\n" + line + "\n"
+            self.assertEqual(len(self.script.check(self.feature(plan=mdx))[1]), 1, line)
         other = PLAN + "\n## Documentation updates\n\n- `docs/areas/storage.md` (+300 words), `.squad/project.md`\n"
         self.assertEqual(self.script.check(self.feature(plan=other))[1], [], "another file's count before it")
         doubles = PLAN + ("\n## Documentation updates\n\n- `docs/UNIT_TESTS.md` *Test doubles*: FakeClock, see "

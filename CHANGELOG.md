@@ -6,6 +6,50 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
+- [Core] The rule for internal data in supplied material also covers what the Product Manager supplies during the run
+  (an answer, a dry run) and the rows of `log.md` (#508)
+- [Core] `docs/CONTRIBUTING.md` points to `.github/release.yml` for the release-note labels instead of naming them (#516)
+- [Skill] `create-pr` sets the label of another `.github/release.yml` category when the change is all of that kind,
+  such as `documentation` for a documentation-only change (#517)
+- [Core] A launch "with the issue text" carries the issue's title, body and scope-changing comments pasted into the
+  prompt, and the Devil's Advocate knows it cannot read GitHub (#512)
+- [Core] The Tester shows each new matcher form can pass on a fixture input, scopes an "absent" assertion to what it
+  protects and checks existing tests before adding one (#518)
+- [Core] Staging is the orchestrator's: members list the files they created, deleted or moved instead of running
+  `git add`, `coverage-check.py` measures an untracked production file as new code instead of refusing it, and a file
+  whose `rm` the session denies goes to the report's *To delete* for the orchestrator's `git rm` (#511, #513, #521)
+- [Core] `file-guard.py` denies `docs/UNIT_TESTS.md` to every member but the Tester, which owns it (#510)
+- [Core] `session-usage.py` measures the prompt cache's expiry per subagent type (gaps of 5 to 60 minutes, the cache
+  writes after them, the weighted figure as run and with a one-hour TTL) and the lifetime of the orchestrator's cache
+  writes; `squad-report.py` takes both into its rows (#507)
+- [Core] A launch that stopped twice is one round for `squad-log.py --agent-id`; a Lead `decide` may name a reviewing
+  member in an item of its `FIX:` line (`Reviewer — re-checks AC7`) without an owner, and `squad-log.py`'s warning
+  quotes the item that names no owner (#515)
+- [Core] `session-usage.py` counts the work an agent does after a task notification (its answer to the completion
+  notification after a hand-back, or the rest of a launch that stopped twice) as part of the round before it, so
+  `squad-log.py --agent-id` logs a fresh launch without `--round 1`; its refusal of an agent with several rounds
+  prints the exact `--round 1` command first (#511, #518, #520)
+- [Core] `plan-check.py --matrix` takes the Product Manager's manual result from the last `7 Manual test` row of
+  `log.md` that names the criterion with `PASS` or `FAIL`, and names that row where the result is still to record (#508)
+- [Core] `plan-check.py` warns about a growth count on a line naming `.squad/project.md` or the *Test doubles* that
+  stands after another path without belonging to it, and asks for the shape `path (+N words)` (#502)
+- [Core] `plan-check.py` reads a count after *Test doubles* as their growth before one between `docs/UNIT_TESTS.md`
+  and the name, and none on a line that says the *Test doubles* stay unchanged (#504)
+- [Core] `plan-check.py` no longer reads a `.mdx` or `.mdc` name as a path before `.squad/project.md` or the *Test
+  doubles*, so a growth count before their name counts again, as in v2026.11.15 (#505)
+
+- [Core] `squad-next.py` leaves a task group that a review decision added to `tasks.md` to the review round's fix
+  rows once step 8 has begun, instead of asking for its skeleton from step 9 on, and counts a row tagged with a group
+  of any name (`(R1)`) as that group's (#508)
+- [Core] `squad-next.py` has the notes of Security's last plan approval appended (and a `fix now` note revised) before
+  step 4, and names how far an agent it continues is from the continuation cap (#509)
+- [Core] A plan without production or test code whose whole change the Lead made in its plan step says `No Dev or
+  Tester work remains` on a line of its own; `squad-next.py` then prints the `6 Skipped` row instead of a Dev launch
+  (#519)
+- [Core] `squad-next.py` reads a task row's file with its extension in parentheses (`X.razor(.cs)`,
+  `X.razor(.cs, .css)`) as each file it names, so a committed skeleton of them no longer reads as unchanged (#510)
+- [Core] `squad-next.py` reads a task row's path short of the repository root (`Components/Pages/X.cs`) as the
+  changed file it ends, so a skeleton that changed it is no longer sent back to the Dev (#514)
 ## v2026.11.16 — 2026-11-29
 
 - [Core] `plan-check.py` no longer stops on a growth line whose file name ends in no `.md` it reads as a path

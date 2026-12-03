@@ -18,6 +18,10 @@ For every pull request merged in the window it reports:
   cache reads included, and are never taken for the run metrics;
 - the orchestrating session's **turns** and its **end context**, read from the "Orchestrator context" line under that
   heading (`session-usage.py`), for runs that printed it;
+- the **cache expiry** of the launches: the gaps of 5 to 60 minutes between two responses of one agent, the cache-write
+  tokens after them, and the launches' weighted figure as run and with a one-hour cache lifetime, read from the "Cache
+  expiry" line, and the orchestrator's cache-write tokens with a one-hour and a five-minute lifetime, read from the
+  "Orchestrator cache writes" line under that heading (`session-usage.py`), for runs that printed them;
 - **fix commits** — commits dated after the PR was opened, merges of the base branch counted apart and commits whose
   message carries `[skip ci]` left out (a running squad's work-in-progress and log commits after an early draft PR or
   rework; CI skipped them); a force-push re-dates the commits it rewrites, which then all count;
@@ -92,6 +96,11 @@ SKIP_CI = "[skip ci]"
 # The orchestrating session's context line `session-usage.py` prints below its tables.
 CONTEXT_LINE = re.compile(r"^Orchestrator context: ([\d,]++) turns, [\d,]++ tokens at the first, ([\d,]++) at the last",
                           re.M)
+# The totals of the cache expiry and the lifetimes of the orchestrator's cache writes `session-usage.py` prints.
+EXPIRY_LINE = re.compile(r"^Cache expiry: ([\d,]++) gaps, ([\d,]++) cache-write tokens after them, ([\d,]++) weighted as "
+                         r"run, ([\d,]++) with a one-hour TTL", re.M)
+TTL_LINE = re.compile(r"^Orchestrator cache writes: ([\d,]++) tokens with a one-hour TTL, ([\d,]++) with a five-minute "
+                      r"TTL", re.M)
 CLOSES = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)(?:\s*+:)?+\s++#(\d+)", re.I)
 COMMENT = re.compile(r"<!--.*?-->", re.S)
 MARKERS = ("Squad working record", "Squad run metrics")
@@ -192,12 +201,23 @@ def parse_session(comments):
     return tuple(int(cell.strip().replace(",", "")) for cell in found[-1].split("|")[1:5])
 
 
-def parse_context(comments):
-    """(turns, end context) of the orchestrating session from the last "Orchestrator context" line under a "Session
-    usage" heading of the record's comments; None for a run before `session-usage.py` printed it."""
+def session_line(comments, pattern):
+    """The numbers of the last line under a "Session usage" heading of the record's comments that `pattern` matches;
+    None for a run before `session-usage.py` printed it."""
     parts = record_bodies(comments)
-    found = CONTEXT_LINE.findall("\n".join(session for _, session in parts)) if parts else []
+    found = pattern.findall("\n".join(session for _, session in parts)) if parts else []
     return tuple(int(cell.replace(",", "")) for cell in found[-1]) if found else None
+
+
+def parse_context(comments):
+    """(turns, end context) of the orchestrating session from its "Orchestrator context" line."""
+    return session_line(comments, CONTEXT_LINE)
+
+
+def parse_expiry(comments):
+    """(gaps, cache writes after them, weighted as run, weighted with a one-hour TTL) from the "Cache expiry" line, and
+    the orchestrator's (one-hour, five-minute) cache writes from its "Orchestrator cache writes" line."""
+    return session_line(comments, EXPIRY_LINE), session_line(comments, TTL_LINE)
 
 
 def parse_template(comments):
@@ -306,6 +326,7 @@ def pull_request_row(repo, pr, sonar_key):
     record = parse_record(comments)
     session = parse_session(comments)
     context = parse_context(comments)
+    expiry, ttl = parse_expiry(comments)
     fixes, merges, checked = pushes_after_open(commits, pr["created_at"])
     failures = sum(failed_checks(repo, commit["sha"]) for commit in checked)
     bots, humans = review_comments(repo, number, (pr.get("user") or {}).get("login"))
@@ -313,7 +334,7 @@ def pull_request_row(repo, pr, sonar_key):
         "repo": repo, "pr": number, "title": pr["title"], "kind": classify(pr, record),
         "tier": record[0] if record else None, "launches": record[1] if record else None,
         "tokens": record[2] if record else None, "weighted": record[3] if record else None, "session": session,
-        "context": context, "template": parse_template(comments),
+        "context": context, "expiry": expiry, "ttl": ttl, "template": parse_template(comments),
         "fix_pushes": fixes, "base_merges": merges,
         "ci_failures": failures, "sonar": sonar_issues(sonar_key, number) if sonar_key else None,
         "bot_comments": bots, "human_comments": humans,
@@ -386,10 +407,14 @@ def without_metrics(rows):
 
 def table(rows):
     lines = ["| Repo | PR | Kind | Tier | Launches | Tokens | Weighted | Session input | Session output | Session cache read | "
-             "Session cache write | Orchestrator turns | Orchestrator end context | Fix commits | Base merges | "
+             "Session cache write | Orchestrator turns | Orchestrator end context | Expiry gaps | Cache write after a gap | "
+             "Launches weighted | Launches weighted, one-hour TTL | Orchestrator writes 1h | Orchestrator writes 5m | "
+             "Fix commits | Base merges | "
              "CI failures | Sonar | Bot / human comments | Hours to merge |",
              "| ---- | -- | ---- | ---- | -------- | ------ | -------- | ------------- | -------------- | ------------------ | "
-             "------------------- | ------------------ | ------------------------ | ----------- | ----------- | "
+             "------------------- | ------------------ | ------------------------ | ----------- | ----------------------- | "
+             "----------------- | ------------------------------- | ---------------------- | ---------------------- | "
+             "----------- | ----------- | "
              "----------- | ----- | -------------------- | -------------- |"]
 
     def show(value):
@@ -398,7 +423,8 @@ def table(rows):
         return f"{value:,}" if isinstance(value, int) else str(value)
 
     for r in rows:
-        values = (r.get("session") or (None,) * 4) + (r.get("context") or (None,) * 2)
+        values = ((r.get("session") or (None,) * 4) + (r.get("context") or (None,) * 2)
+                  + (r.get("expiry") or (None,) * 4) + (r.get("ttl") or (None,) * 2))
         session = " | ".join(show(value) for value in values)
         lines.append(f"| {r['repo']} | #{r['pr']} | {r['kind']} | {show(r['tier'])} | {show(r['launches'])} | "
                      f"{show(r['tokens'])} | {show(r.get('weighted'))} | {session} | {r['fix_pushes']} | "

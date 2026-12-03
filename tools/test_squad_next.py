@@ -129,7 +129,8 @@ class TestPlanSteps(NextTest):
                       row("3 Plan security", "Security", "VERDICT: CHANGES_REQUIRED", 40000))
         out = self.next()
         self.assertIn("Next: step 2 — Lead revision", out)
-        self.assertIn('continue the agent of "2 Plan" (0 continuation(s), 50,000 tokens)', out)
+        self.assertIn('continue the agent of "2 Plan" (0 continuation(s), 50,000 tokens; cap at 5 continuations or '
+                      '250,000 tokens)', out)
         self.assertIn('"2 Plan revise" "Lead" "<its RESULT line>, then the result" --agent-id <id> --continued', out)
         self.repo.log(row("2 Plan revise", "Lead", "RESULT: DONE", 20000, continued=True))
         self.assertIn("Next: step 3 — Security delta confirmation", self.next())
@@ -197,6 +198,36 @@ class TestPlanSteps(NextTest):
         self.assertIn("Next: step 3 — Security delta confirmation", self.next(), "the revised plan is confirmed once")
         self.repo.log(row("3 Plan security delta", "Security", "VERDICT: APPROVED", 9000, continued=True))
         self.assertIn("Next: step 4 — Skeleton", self.next(), "one revision answers the notes")
+
+    def test_the_notes_of_a_delta_approval_are_appended_and_revised_before_the_skeleton(self):
+        # Vandox#514: `APPROVED | NON-BLOCKING 3` with `fix now` notes, not yet in plan.md; the skeleton came first.
+        plan = plan_text("security", "authentication")
+        self.repo.write("specs/issue-5/plan.md", plan)
+        self.repo.log(INTAKE, PLANNED, row("2 Plan challenge", "Devil's Advocate", "VERDICT: NO OBJECTIONS", 9000),
+                      row("3 Plan security", "Security", "VERDICT: CHANGES_REQUIRED", 9000),
+                      row("2 Plan revise", "Lead", "RESULT: DONE", 9000, continued=True),
+                      row("3 Plan security delta", "Security", "VERDICT: APPROVED | NON-BLOCKING 3", 9000,
+                          continued=True))
+        out = self.next()
+        self.assertIn("Next: step 3 — append Security's 3 non-blocking note(s) to plan.md; step 4 waits for them", out)
+        self.assertIn("squad-notes.py issue-5 security --agent-id", out)
+        self.assertIn('"3 Security notes" Orchestrator', out)
+        self.assertNotIn("Next: step 4", out)
+        self.repo.write("specs/issue-5/plan.md", plan + "\n## Security notes\n\n1. A gap. Recommendation: fix now.\n")
+        self.repo.log(row("3 Security notes", "Orchestrator", "notes appended verbatim to plan.md"))
+        out = self.next()
+        self.assertIn("Lead revision for Security's `fix now` notes", out)
+        self.repo.log(row("2 Plan revise (security notes)", "Lead", "RESULT: DONE", 9000, continued=True))
+        self.assertIn("Next: step 3 — Security delta confirmation", self.next())
+        self.repo.log(row("3 Plan security delta", "Security", "VERDICT: APPROVED", 9000, continued=True))
+        self.assertIn("Next: step 4 — Skeleton", self.next())
+
+    def test_notes_of_a_first_approval_already_in_plan_md_need_no_append_row(self):
+        self.repo.write("specs/issue-5/plan.md", plan_text("security", "authentication")
+                        + "\n## Security notes\n\n1. A wording. Recommendation: issue\n")
+        self.repo.log(INTAKE, PLANNED, row("2 Plan challenge", "Devil's Advocate", "VERDICT: NO OBJECTIONS", 9000),
+                      row("3 Plan security", "Security", "VERDICT: APPROVED | NON-BLOCKING 1", 9000))
+        self.assertIn("Next: step 4 — Skeleton", self.next())
 
     def test_fix_now_notes_of_a_delta_review_after_a_rejection_still_reach_the_lead(self):
         self.repo.write("specs/issue-5/plan.md", plan_text("security", "authentication")
@@ -401,6 +432,15 @@ class TestCodeSteps(NextTest):
         self.assertNotIn("python3 python3", out, "the correction runs as printed")
         self.assertIn("python3 .squad/tools/squad-log.py issue-5 --replace-last", out)
 
+    def test_a_reviewer_note_in_a_decision_needs_no_owner(self):
+        # Template #515 (Censio#45): the Dev's fix is launched, the Reviewer's note waits for the delta round.
+        self.implemented()
+        self.repo.log(row("6 Decide", "Lead", "RESULT: DECIDED \u2014 keep it; FIX: Dev \u2014 drop the guard; Reviewer "
+                          "re-applies AC7 in the delta round", 9000))
+        out = self.next()
+        self.assertNotIn("without naming who makes it", out)
+        self.assertIn("Launch: squad-dev, mode implement", out)
+
     def test_a_decision_without_an_owner_is_corrected_or_taken_as_done(self):
         self.implemented()
         self.repo.log(row("6 Decide", "Lead", "RESULT: DECIDED \u2014 FIX: the Tester corrects the expected value", 9000))
@@ -499,6 +539,31 @@ class TestCodeSteps(NextTest):
         self.repo.write("specs/issue-5/plan.md", plan_text("tests"))
         out = self.next()
         self.assertIn("the Tester writes the plan's tests (tier tests: no Dev)", out)
+
+    def test_a_plan_the_lead_already_carried_out_skips_step_6_without_a_member(self):
+        # DockerUpdateGuard#621: the Lead made the record edit in step 2; a `6 Skipped` row still left a Dev launch due.
+        plan = plan_text("trivial", code_free=True,
+                         documentation="- docs/UNIT_TESTS.md: the Tester adds the limit") + \
+            "\n**No Dev or Tester work remains**: the Lead edited record 0083 in step 2.\n"
+        self.repo.write("specs/issue-5/plan.md", plan)
+        self.repo.log(INTAKE, PLANNED, SKIPPED, row("4-5 Skipped", "Orchestrator", "no production or test code"))
+        out = self.next()
+        self.assertIn("step 6 — not due: plan.md says the Lead made the whole change", out)
+        self.assertNotIn("Launch: squad-dev", out)
+        self.assertIn('"6 Skipped" Orchestrator', out)
+        self.repo.log(row("6 Skipped", "Orchestrator", "nothing to build: the Lead made the record edit"))
+        out = self.next()
+        self.assertNotIn("Launch: squad-dev", out)
+        self.assertNotIn("Tester's share", out)
+        self.assertNotIn("step 6", out)
+
+    def test_the_lead_made_change_statement_needs_a_line_of_its_own_outside_comments(self):
+        for plan, expected in (("x\n- No Dev or Tester work remains.\n", True),
+                               ("x\n<!-- No Dev or Tester work remains -->\n", False),
+                               ("x\nThe Dev says No Dev or Tester work remains.\n", False)):
+            with self.subTest(plan=plan):
+                run = types.SimpleNamespace(plan=plan)
+                self.assertEqual(self.tool.lead_made_change(run), expected, plan)
 
     def test_a_plan_without_code_launches_the_tester_for_the_share_the_plan_names(self):
         # Vandox#410: the plan gave the test documentation and a dry-run test to the Tester.
@@ -674,6 +739,44 @@ class TestCodeSteps(NextTest):
         self.assertIn("Next: step 5 — Tests first (G1)", out)
         self.assertNotIn("First: the skeleton changed none", out)
 
+    def test_task_rows_a_review_decision_adds_run_as_the_round_fixes_not_as_step_4(self):
+        # Vandox#523: the Lead's review decision added group R1; `8 Skeleton fix` and `8 Fix` rows did its work, and
+        # squad-next.py kept printing "Next: step 4 — Skeleton (R1)" from step 9 on.
+        tasks = TASKS + "| 5 | R1 | Skeleton of the fix | src/e.py | AC1 | 4 | Dev | [ ] |\n" \
+                        "| 6 | R1 | fix | src/e.py | AC1 | 5 | Dev | [ ] |\n"
+        self.feature(tasks)
+        for group in ("G1", "G2"):
+            self.repo.log(row(f"4 Skeleton ({group})", "Dev", "done", 9000),
+                          row(f"5 Tests first ({group})", "Tester", "red; Deferred: none", 9000),
+                          row(f"6 Implement ({group})", "Dev", "green", 9000),
+                          row(f"6 Coverage skipped ({group})", "Orchestrator", "the gate passes"))
+        self.repo.log(row("8 Review", "Reviewer", "VERDICT: BLOCKING 1 | NON-BLOCKING 0 on abc1234", 9000),
+                      row("8 Decide (review 1)", "Lead", "RESULT: DECIDED — FIX: Dev — tasks 5-6 added", 9000),
+                      row("8 Skeleton fix", "Dev", "done", 9000), row("8 Fix", "Dev", "done", 9000),
+                      row("8 Review delta", "Reviewer", "VERDICT: APPROVE on abc1234", 9000, continued=True))
+        out = self.next()
+        self.assertNotIn("Skeleton (R1)", out)
+        self.assertNotIn("Next: step 4", out)
+        self.assertNotIn("Next: step 5", out)
+
+    def test_a_group_with_any_name_counts_its_tagged_rows(self):
+        self.assertTrue(self.tool.in_group(self.tool.Row(0, "4 Skeleton (R1)", "4", "squad-dev", "done"), "R1"))
+        self.assertFalse(self.tool.in_group(self.tool.Row(0, "4 Skeleton (R12)", "4", "squad-dev", "done"), "R1"))
+
+    def test_a_committed_skeleton_with_a_parenthesized_extension_counts_as_changed(self):
+        # DockerUpdateGuard#616: `X.razor(.cs)` was cut at the parenthesis, so a committed skeleton read as unchanged.
+        self.feature(TASKS.replace("| 1 | G1 | Skeleton of export | src/e.py |",
+                                   "| 1 | G1 | Skeleton of export | src/UI/X.razor(.cs), src/UI/Y.razor(.cs, .css) |"))
+        self.repo.log(row("4 Skeleton (G1)", "Dev", "done", 9000))
+        for name in ("X.razor", "X.razor.cs", "Y.razor", "Y.razor.cs", "Y.razor.css"):
+            self.repo.write(f"src/UI/{name}", "// skeleton\n")
+        self.repo.commit("skeleton")
+        out = self.next()
+        self.assertIn("Next: step 5 — Tests first (G1)", out)
+        self.assertNotIn("First: the skeleton changed none", out)
+        self.assertEqual(self.tool.cell_paths("src/UI/Y.razor(.cs, .css), docs/x.md"),
+                         ["src/UI/Y.razor", "src/UI/Y.razor.cs", "src/UI/Y.razor.css", "docs/x.md"])
+
     def test_a_brace_group_in_a_files_cell_names_one_path_per_choice(self):
         # DockerUpdateGuard#595: the commas inside the braces split the path.
         self.feature(TASKS.replace("| 1 | G1 | Skeleton of export | src/e.py |",
@@ -714,6 +817,27 @@ class TestCodeSteps(NextTest):
         for cell in ("f.py", "lib/**", "lib/", "src/f.py"):
             with self.subTest(cell=cell):
                 self.assertFalse(self.tool.planned_path_changed(cell, {"src/e.py"}), cell)
+
+    def test_a_path_short_of_the_repository_root_counts_as_changed_when_a_changed_file_ends_in_it(self):
+        # Censio#280: tasks.md named `Components/Pages/DataPageBase.cs`, the branch changed it under src/Censio.Server.
+        changed = {"src/Censio.Server/Components/Pages/DataPageBase.cs"}
+        for cell in ("Components/Pages/DataPageBase.cs", "Pages/DataPageBase.cs", "DataPageBase.cs",
+                     "Components/Pages", "Components/Pages/", "./Components/Pages/DataPageBase.cs"):
+            with self.subTest(cell=cell):
+                self.assertTrue(self.tool.planned_path_changed(cell, changed), cell)
+        for cell in ("ages/DataPageBase.cs", "Components/Pages/Other.cs", "Server/Components/Page",
+                     "Other/Pages/DataPageBase.cs"):
+            with self.subTest(cell=cell):
+                self.assertFalse(self.tool.planned_path_changed(cell, changed), cell)
+
+    def test_a_continuation_names_how_far_the_agent_is_from_the_cap(self):
+        # Vandox#514: the cap warning came only after the continuation that crossed it.
+        tool = self.tool
+        self.assertEqual(tool.cap_left({"continuations": 4, "tokens": 10000}),
+                         "cap at 5 continuations or 250,000 tokens: the last continuation, its next launch is fresh")
+        self.assertIn("past half the tokens", tool.cap_left({"continuations": 1, "tokens": 140000}))
+        self.assertEqual(tool.cap_left({"continuations": 1, "tokens": 10000}),
+                         "cap at 5 continuations or 250,000 tokens")
 
     def test_a_tests_first_agent_past_the_token_cap_is_not_continued_for_the_next_group(self):
         # DockerUpdateGuard#477: the tests-first agent of G1 had reached 397,492 tokens before the G3 tests-first.
@@ -1073,6 +1197,14 @@ class TestReviewAndAfter(NextTest):
         self.assertIn("<Dev|Tester|orchestrator|Code Officer>",
                       tool.verdict_problem("squad-lead", lead.format("Dev \u2014 x; the Tester's test stays")))
         self.assertIsNone(tool.verdict_problem("squad-lead", lead.format("Dev \u2014 x; Tester \u2014 y")))
+        self.assertIn('"the Tester\'s test stays" names no owner',
+                      tool.verdict_problem("squad-lead", lead.format("Dev \u2014 x; the Tester's test stays")),
+                      "the warning names the item it cannot read")
+        # Template #515 (Censio#45): an item for the Reviewer is a note for the delta round, and an option may stand
+        # before the `FIX:` part.
+        for line in ("RESULT: DECIDED \u2014 FIX: orchestrator \u2014 regenerate the image; Reviewer re-applies AC7",
+                     "RESULT: DECIDED \u2014 option B; FIX: orchestrator \u2014 regenerate; Security \u2014 re-check"):
+            self.assertIsNone(tool.verdict_problem("squad-lead", line), line)
 
     def test_a_decision_that_orders_no_code_runs_the_private_check_again_without_the_dev(self):
         self.implemented(test="manual: the Tester replays the private recording, never committed")

@@ -1393,9 +1393,9 @@ def decided_fix(run, group, tag):
     """The launch of the work a step-6 Lead `decide` of the group orders with `FIX:`, before step 7 and also when the
     Coverage gate passed (DockerUpdateGuard#520): the Dev, then the Tester when `FIX:` names both, each until a row of
     its own follows the decision. A `FIX:` that names only the Tester goes to the Tester, one that names another owner
-    (the orchestrator, the Code Officer) and no Dev, or only notes for a reviewing member, gets no launch; a decision with an item that names no owner
-    (`DECIDE_FORMAT`) is corrected while no Dev or Tester row follows it; a decision before the group's
-    implementation waits for it; tier `tests` has no Dev; the decision of a private check has its own route."""
+    (the orchestrator, the Code Officer) and no Dev, or only notes for a reviewing member, gets no launch; a decision
+    with an item that names no owner (`DECIDE_FORMAT`) is corrected while no Dev or Tester row follows it; a decision
+    before the group's implementation waits for it; tier `tests` has no Dev; the decision of a private check has its own route."""
     decisions = decide_rows(run, group)
     if not decisions or not fix_ordered(decisions[-1].result):
         return None

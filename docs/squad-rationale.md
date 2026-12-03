@@ -1458,3 +1458,7 @@ notification that repeated the report word for word was folded. Censio#45 (templ
 waited for its own background command and then sent the full report left two rounds too, and neither a plain row nor
 `--continued` was accepted. A task notification never carries a task from the orchestrator, so the round it opens
 belongs to the launch before it; `squad-log.py` printed `--round 1` only at the end of its refusal.
+
+Censio#45 (template #515) also logged a Lead `decide` as `RESULT: DECIDED — FIX: orchestrator — regenerate the
+images; Reviewer re-applies AC7 in the delta round`: the second item names the Reviewer, not an owner of a change, so
+the row was refused as a `FIX:` item without an owner, and the warning did not say which item it meant.

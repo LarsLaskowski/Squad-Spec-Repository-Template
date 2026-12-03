@@ -190,9 +190,13 @@ VERDICT_FORMATS = {
               "`VERDICT: APPROVED | NON-BLOCKING <n>`)",
 }
 DECIDE_FORMAT = ("`RESULT: DECIDED — <option>`; on review findings `FIX: <Dev|Tester|orchestrator|Code Officer> — "
-                 "<change>` per `;`-separated item and `ISSUE: <each linked issue>` after the dash, `FIX:` in capitals "
-                 "whenever it orders a change")
+                 "<change>` per `;`-separated item (an item for a reviewing member starts with its name: `Reviewer — "
+                 "re-checks AC7`) and `ISSUE: <each linked issue>` after the dash, `FIX:` in capitals whenever it "
+                 "orders a change")
 FIX_OWNER = re.compile(r"^\s*(?:FIX:\s*)?(dev|tester|orchestrator|code officer)\b", re.I)
+# An item of a `FIX:` line addressed to a member who reviews rather than changes (Censio#45: "Reviewer re-applies AC7
+# in the delta round"): a note for that round, owned by no one.
+FIX_NOTE = re.compile(r"^\s*(?:FIX:\s*)?(reviewer|security|lead|devil'?s advocate)\b", re.I)
 # A Lead decision that orders a change: `FIX:` in capitals, with its colon ("no FIX needed" orders none).
 FIX_ORDERED = re.compile(r"\bFIX:")
 # An orchestrator row of steps 4–6 that says it skipped the step (`4 Skeleton skipped`, `6 Implement skipped (G1)`).
@@ -470,9 +474,10 @@ def row_format_problem(agent, result, step):
     `PASS` or `FAIL`, and every `FIX:` item of a Lead decision names its owner (`DECIDE_FORMAT`)."""
     if agent == TESTER and re.search(r"private check", step or "", re.I) and private_verdict(result) is None:
         return "a capital `PASS` or `FAIL` per criterion"
-    if agent == LEAD and fix_ordered(result) and not all(FIX_OWNER.match(item) for item in fix_items(result)
-                                                         if item.strip()):
-        return "`FIX: <Dev|Tester|orchestrator|Code Officer> — <change>` per `;`-separated item"
+    unowned = unowned_items(result) if agent == LEAD and fix_ordered(result) else []
+    if unowned:
+        return (f"`FIX: <Dev|Tester|orchestrator|Code Officer> — <change>` per `;`-separated item; \"{unowned[0].strip()}\" "
+                "names no owner (an item for the Reviewer or Security starts with its name)")
     return None
 
 
@@ -1247,6 +1252,13 @@ def fix_items(result):
     return result[result.index("FIX:"):].split("ISSUE:")[0].split(";")
 
 
+def unowned_items(result):
+    """The items of a Lead decision's `FIX:` line that name neither an owner (`FIX_OWNER`) nor a reviewing member
+    (`FIX_NOTE`)."""
+    return [item for item in fix_items(result)
+            if item.strip() and not FIX_OWNER.match(item) and not FIX_NOTE.match(item)]
+
+
 def fix_owners(fix):
     """(Dev, Tester) that the items of a `FIX:` line name as owners: the first words of an item, `FIX: Dev — x; Tester —
     y` (`DECIDE_FORMAT`). A line that names no owner is the Dev's; one that names only the orchestrator or the Code
@@ -1269,10 +1281,9 @@ def decided_fix(run, group, tag):
     if run.base_tier != "tests" and not implement_ended(run, group):
         return None
     done = {who: any(row.index > decision.index for row in group_rows(run, who, "6", group)) for who in (DEV, TESTER)}
-    items = [item for item in fix_items(decision.result) if item.strip()]
-    if not all(FIX_OWNER.match(item) for item in items):
+    if unowned_items(decision.result):
         return None if any(done.values()) else fix_owner_missing(run, decision, tag)
-    dev, tester = fix_owners(";".join(items))
+    dev, tester = fix_owners(";".join(item for item in fix_items(decision.result) if FIX_OWNER.match(item)))
     dev = dev and run.base_tier != "tests"
     if dev and not done[DEV]:
         who, mode, label = DEV, "implement", "Implement"

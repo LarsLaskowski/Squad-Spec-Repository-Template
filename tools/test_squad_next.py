@@ -401,6 +401,15 @@ class TestCodeSteps(NextTest):
         self.assertNotIn("python3 python3", out, "the correction runs as printed")
         self.assertIn("python3 .squad/tools/squad-log.py issue-5 --replace-last", out)
 
+    def test_a_reviewer_note_in_a_decision_needs_no_owner(self):
+        # Template #515 (Censio#45): the Dev's fix is launched, the Reviewer's note waits for the delta round.
+        self.implemented()
+        self.repo.log(row("6 Decide", "Lead", "RESULT: DECIDED \u2014 keep it; FIX: Dev \u2014 drop the guard; Reviewer "
+                          "re-applies AC7 in the delta round", 9000))
+        out = self.next()
+        self.assertNotIn("without naming who makes it", out)
+        self.assertIn("Launch: squad-dev, mode implement", out)
+
     def test_a_decision_without_an_owner_is_corrected_or_taken_as_done(self):
         self.implemented()
         self.repo.log(row("6 Decide", "Lead", "RESULT: DECIDED \u2014 FIX: the Tester corrects the expected value", 9000))
@@ -1073,6 +1082,14 @@ class TestReviewAndAfter(NextTest):
         self.assertIn("<Dev|Tester|orchestrator|Code Officer>",
                       tool.verdict_problem("squad-lead", lead.format("Dev \u2014 x; the Tester's test stays")))
         self.assertIsNone(tool.verdict_problem("squad-lead", lead.format("Dev \u2014 x; Tester \u2014 y")))
+        self.assertIn('"the Tester\'s test stays" names no owner',
+                      tool.verdict_problem("squad-lead", lead.format("Dev \u2014 x; the Tester's test stays")),
+                      "the warning names the item it cannot read")
+        # Template #515 (Censio#45): an item for the Reviewer is a note for the delta round, and an option may stand
+        # before the `FIX:` part.
+        for line in ("RESULT: DECIDED \u2014 FIX: orchestrator \u2014 regenerate the image; Reviewer re-applies AC7",
+                     "RESULT: DECIDED \u2014 option B; FIX: orchestrator \u2014 regenerate; Security \u2014 re-check"):
+            self.assertIsNone(tool.verdict_problem("squad-lead", line), line)
 
     def test_a_decision_that_orders_no_code_runs_the_private_check_again_without_the_dev(self):
         self.implemented(test="manual: the Tester replays the private recording, never committed")

@@ -39,10 +39,12 @@ a production host) keeps the skill its kind decides, but the orchestrator asks f
 creates no branch until they are in; the Lead writes them, as given, into the work folder's `measurements.md`, which
 step 10 posts with the working record.
 
-Supplied material (results, figures, logs, benchmark output) can name internal data: host names, device models,
-absolute paths, kernel builds. At intake the orchestrator lists what it names and asks the Product Manager once how it
-may be written down; until they allow more, the work folder, the documents and the records say "the reference host"
-and leave the rest out, and a working record never links a commit or file that holds such data.
+Supplied material (results, figures, logs, benchmark output, a Product Manager's answer or dry run) can name internal
+data: host names, device models, absolute paths, user or volume ids, kernel builds. At intake, and again when the
+Product Manager supplies more during the run, the orchestrator lists what it names and asks the Product Manager once
+how it may be written down; until they allow more, the work folder (`log.md` included), the documents and the records
+say "the reference host" and leave the rest out, and a working record never links a commit or file that holds such
+data.
 
 ## Work folder
 

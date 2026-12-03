@@ -6,6 +6,8 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
+- [Core] The rule for internal data in supplied material also covers what the Product Manager supplies during the run
+  (an answer, a dry run) and the rows of `log.md` (#508)
 - [Core] `docs/CONTRIBUTING.md` points to `.github/release.yml` for the release-note labels instead of naming them (#516)
 - [Skill] `create-pr` sets the label of another `.github/release.yml` category when the change is all of that kind,
   such as `documentation` for a documentation-only change (#517)

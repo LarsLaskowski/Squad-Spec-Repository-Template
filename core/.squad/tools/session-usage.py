@@ -23,8 +23,9 @@ and cache-read tokens were 15-20 % lower.
 
 A subagent's transcript holds one **round** per launch of its agent: the first launch and each continuation
 (`SendMessage`), a round starting with a message to the agent once the agent has answered (not a message that
-answers a tool call of the agent, such as the harness's reply to a `SubagentHandback` call: `Rounds`). A round whose
-report repeats the previous round's word for word is part of that round: a re-sent hand-back, no new task.
+answers a tool call of the agent, such as the harness's reply to a `SubagentHandback` call: `Rounds`). A round a task
+notification opens is part of the round before it: a re-sent hand-back or the rest of a launch that stopped twice, no
+new task.
 `squad-log.py` reads the latest round: its tokens per kind, its tool uses, its duration from the first to the last
 record, the model and effort its responses ran on, and the agent's context at the end of the round (the four kinds
 of its last response), which is the figure a task notification reports as the agent's tokens.
@@ -413,15 +414,18 @@ def opened_by_notification(record):
 
 
 def merged_repeats(rounds):
-    """The rounds with each one that a task notification opened and whose report repeats the previous round's word for
-    word folded into it: a member that re-sent its report after a background wait of its own ran no new task
-    (DockerUpdateGuard#444); a message with a new task starts a round of its own whatever it reports."""
+    """The rounds with each one that a task notification opened folded into the previous one: a notification carries
+    no new task, so the agent's work after it — a report re-sent after a background wait of its own
+    (DockerUpdateGuard#444), the answer to its completion notification after a hand-back, or the rest of a launch
+    that stopped twice (template #511, #515, #518, #520) — belongs to the launch it continues; a message with a new
+    task starts a round of its own whatever it reports."""
     merged = []
     for entry in rounds:
         previous = merged[-1] if merged else None
-        if previous is None or not entry["notified"] or not entry["report"] or entry["report"] != previous["report"]:
+        if previous is None or not entry["notified"]:
             merged.append(entry)
             continue
+        previous["report"] = entry["report"] or previous["report"]
         previous["usage"].update(entry["usage"])
         previous["models"].update(entry["models"])
         previous["tool_uses"] += entry["tool_uses"]
@@ -436,8 +440,8 @@ def agent_rounds(path):
     """The rounds of a subagent's transcript, oldest first (see the module description), each a dict with "usage"
     (a counter of the token kinds), "models" (responses per model), "effort", "tool_uses", "start" and "end"
     (datetimes), "context" (the four kinds of its last response), "responses" and "report" (the text it handed back
-    last); rounds without a response are left out, and a round that repeats the previous one's report is part of
-    it (`merged_repeats`)."""
+    last); rounds without a response are left out, and a round a task notification opened is part of the one
+    before it (`merged_repeats`)."""
     rounds, seen, tools, splitter = [], set(), set(), Rounds()
     current = None
     for record in records(path):

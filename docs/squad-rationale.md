@@ -1448,3 +1448,13 @@ on Sonnet, 7 on Opus and 1 on Fable; the apps keep the model of the last session
 orchestrator carries 29 % of all weighted tokens and 72 % in `docs` and `patch` runs, at twice Sonnet's list prices on
 Opus and five times on Fable. `session-usage.py` named the model only in the wrap-up, when the cost was spent. Haiku
 raises no warning, so a cheaper orchestrator can still be tried.
+
+## The answer to a notification is no round (session-usage.py, `merged_repeats`; squad-log.py, `check_rounds`; orchestration.md, Continuing a member)
+
+DockerUpdateGuard#455, DockerUpdateGuard#456 and PiMonitor#219 (template #511, #518, #520): a fresh Lead or Devil's
+Advocate launch whose `SubagentHandback` call the harness answered at once still counted two rounds, because the
+completion notification came minutes later and the agent answered it with a text other than its report; only a
+notification that repeated the report word for word was folded. Censio#45 (template #515): a Reviewer that stopped,
+waited for its own background command and then sent the full report left two rounds too, and neither a plain row nor
+`--continued` was accepted. A task notification never carries a task from the orchestrator, so the round it opens
+belongs to the launch before it; `squad-log.py` printed `--round 1` only at the end of its refusal.

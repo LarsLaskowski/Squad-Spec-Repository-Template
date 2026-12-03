@@ -22,6 +22,10 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 - [Core] `session-usage.py` measures the prompt cache's expiry per subagent type (gaps of 5 to 60 minutes, the cache
   writes after them, the weighted figure as run and with a one-hour TTL) and the lifetime of the orchestrator's cache
   writes; `squad-report.py` takes both into its rows (#507)
+- [Core] `session-usage.py` counts the work an agent does after a task notification (its answer to the completion
+  notification after a hand-back, or the rest of a launch that stopped twice) as part of the round before it, so
+  `squad-log.py --agent-id` logs a fresh launch without `--round 1`; its refusal of an agent with several rounds
+  prints the exact `--round 1` command first (#511, #518, #520)
 
 ## v2026.11.16 — 2026-11-29
 

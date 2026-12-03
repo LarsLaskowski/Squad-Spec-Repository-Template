@@ -143,6 +143,38 @@ class TestSessionUsage(unittest.TestCase):
         for private in ("secret hand-back", "routing.md", "gh api"):
             self.assertNotIn(private, out, "only counts are printed, never text")
 
+    def test_measures_the_cache_expiry_gaps_per_subagent_type(self):
+        def at(item, stamp, one_hour=0, five_minutes=0):
+            item["timestamp"] = stamp
+            item["message"]["usage"]["cache_creation"] = {"ephemeral_1h_input_tokens": one_hour,
+                                                          "ephemeral_5m_input_tokens": five_minutes}
+            return item
+
+        write_jsonl(os.path.join(self.project, SESSION + ".jsonl"), [
+            at(response("o1", "claude-sonnet-5-5", 1, 2, 0, 300), "2026-12-01T10:00:00Z", one_hour=300),
+            at(response("o2", "claude-sonnet-5-5", 1, 2, 0, 50), "2026-12-01T10:20:00Z", five_minutes=50)])
+        agents = os.path.join(self.project, SESSION, "subagents")
+        write_jsonl(os.path.join(agents, "agent-a1.jsonl"), [
+            at(response("m1", "claude-opus-5-5", 0, 0, 0, 1000), "2026-12-01T10:00:00Z"),
+            at(response("m1", "claude-opus-5-5", 0, 0, 0, 1000), "2026-12-01T10:01:00Z"),  # a further content block
+            at(response("m2", "claude-opus-5-5", 0, 0, 1000, 200), "2026-12-01T10:05:00Z"),  # 4 minutes: no gap
+            at(response("m3", "claude-opus-5-5", 0, 0, 0, 1200), "2026-12-01T10:10:00Z"),  # 5 minutes: a gap
+            at(response("m4", "claude-opus-5-5", 0, 0, 0, 1200), "2026-12-01T11:10:01Z")])  # over an hour: none
+        write_jsonl(os.path.join(agents, "agent-a2.jsonl"), [
+            at(response("m5", "claude-opus-5-5", 0, 0, 0, 100), "2026-12-01T12:00:00Z"),
+            at(response("m6", "claude-opus-5-5", 0, 0, 0, 400), "2026-12-01T13:00:00Z")])  # 60 minutes: a gap
+        with open(os.path.join(agents, "agent-a1.meta.json"), "w", encoding="utf-8") as handle:
+            json.dump({"agentType": "squad-dev"}, handle)
+        out = self.run_script().stdout
+        # squad-dev as run: 3,600 written at 5 and 1,000 read at 0.2 dollars per million, in Sonnet input at 2; with a
+        # one-hour TTL the 1,200 written after the gap are read: 2,400 written at 8, 2,200 read at 0.2.
+        self.assertIn("| squad-dev | 1 | 1,200 | 9,100 | 9,820 |", out)
+        # unknown: 500 written at 5; with a one-hour TTL 100 written at 8 and 400 read at 0.2.
+        self.assertIn("| unknown | 1 | 400 | 1,250 | 440 |", out)
+        self.assertIn("Cache expiry: 2 gaps, 1,600 cache-write tokens after them, 10,350 weighted as run, 10,260 with "
+                      "a one-hour TTL.", out)
+        self.assertIn("Orchestrator cache writes: 300 tokens with a one-hour TTL, 50 with a five-minute TTL.", out)
+
     def test_no_transcript_is_not_provided(self):
         self.write_session()
         for session in (None, "other-session", "../" + SESSION):

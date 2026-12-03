@@ -1061,7 +1061,7 @@ class TestSquadLogTranscripts(unittest.TestCase):
         self.assertEqual((first["tool_uses"], first["context"], first["effort"]), (2, 42_605, "medium"))
         self.assertEqual(dict(first["usage"]), {"input_tokens": 8, "output_tokens": 1_000,
                                                 "cache_read_input_tokens": 70_000,
-                                                "cache_creation_input_tokens": 12_000})
+                                                "cache_creation_input_tokens": 12_000, "cache_write_5m": 12_000})
         self.assertEqual((first["end"] - first["start"]).total_seconds(), 100)
         two = reader.agent_rounds(os.path.join(self.session, "subagents", "agent-a2.jsonl"))
         self.assertEqual([(r["tool_uses"], r["context"]) for r in two], [(0, 70_301), (1, 63_201)])
@@ -1087,6 +1087,31 @@ class TestSquadLogTranscripts(unittest.TestCase):
                                         answer("h7", "2026-01-02T13:04:05Z", usage(1, 10, 12_000, 0))])
         notified = os.path.join(self.session, "subagents", "agent-a7.jsonl")
         self.assertEqual(len(reader.agent_rounds(notified)), 1, "the notification after a handback starts no round")
+        # Template #511, #518, #520: the harness replied to the handback at once, the agent answered, and the
+        # completion notification came minutes later; the agent's answer to it is no second round.
+        self.agent("a9", "squad-lead", [prompt("2026-01-02T14:00:00Z"), handback("h8", "2026-01-02T14:01:00Z"),
+                                        prompt("2026-01-02T14:01:02Z", "Report delivered."),
+                                        answer("h9", "2026-01-02T14:01:05Z", usage(1, 10, 12_000, 0)),
+                                        prompt("2026-01-02T14:05:00Z", [{"type": "text", "text":
+                                               "<task-notification>completed</task-notification>"}]),
+                                        answer("h10", "2026-01-02T14:05:04Z", usage(1, 10, 12_500, 0))])
+        late = reader.agent_rounds(os.path.join(self.session, "subagents", "agent-a9.jsonl"))
+        self.assertEqual([(r["responses"], r["context"]) for r in late], [(3, 12_511)],
+                         "a notification after the handback's reply starts no round")
+        # Template #515: a launch that stopped twice (a first stop, then the full report after its own background
+        # command ended) is one round, its last report the one logged.
+        stopped = answer("s2", "2026-01-02T15:06:00Z", usage(1, 10, 14_000, 0))
+        stopped["message"]["content"] = [{"type": "text", "text": "RESULT: DONE full report"}]
+        self.agent("b1", "squad-reviewer", [prompt("2026-01-02T15:00:00Z"),
+                                            answer("s1", "2026-01-02T15:02:00Z", usage(1, 10, 13_000, 0)),
+                                            prompt("2026-01-02T15:05:00Z",
+                                                   "<task-notification>tests finished</task-notification>"),
+                                            answer("s1b", "2026-01-02T15:05:10Z", usage(1, 10, 13_500, 0),
+                                                   tools=["t5"]),
+                                            tool_result("2026-01-02T15:05:20Z", "t5"), stopped])
+        twice = reader.agent_rounds(os.path.join(self.session, "subagents", "agent-b1.jsonl"))
+        self.assertEqual([(r["responses"], r["tool_uses"], r["report"]) for r in twice],
+                         [(3, 1, "RESULT: DONE full report")], "both stops are one round")
         # A tool call other than the handback that got no result does not swallow a continuation.
         self.agent("a6", "squad-lead", [prompt("2026-01-02T12:00:00Z"),
                                         answer("r1", "2026-01-02T12:01:00Z", usage(1, 10, 9_000, 0), tools=["t1"]),
@@ -1151,7 +1176,8 @@ class TestSquadLogTranscripts(unittest.TestCase):
         # Censio#194: the way out of a round logged late was only in --help.
         refused = self.run_log("6 Coverage", "Reviewer", "x", "--agent-id", "a2")
         self.assertEqual(refused.returncode, 2)
-        self.assertIn("log round 1 first with --round 1", refused.stderr)
+        self.assertIn("log round 1 first with --round 1:\n  python3 .squad/tools/squad-log.py issue-1 '6 Coverage' "
+                      "Reviewer x --agent-id a2 --round 1\n", refused.stderr, "the exact command comes first")
         refused = self.run_log("6 Coverage", "Reviewer", "x", "--agent-id", "a2", "--continued")
         self.assertEqual(refused.returncode, 1)
         self.assertIn("log that round first with --agent-id <id> --round 1", refused.stdout)

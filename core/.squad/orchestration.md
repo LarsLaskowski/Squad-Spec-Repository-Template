@@ -98,6 +98,9 @@ on. `squad-next.py` prints the model of every launch, and `squad-log.py` warns w
 At intake `squad-next.py` warns when the orchestrating session itself runs on a model priced above Sonnet: switch the
 model before the first launch, or state in `log.md` why the run continues on it.
 
+A launch "with the issue text" carries the issue's title, body and the comments that change its scope, pasted into the
+prompt, never just its number or link: a read-only member has no `gh` or GitHub tool.
+
 ## Continuing a member
 
 A fix, delta or `revise` round of a member within a run continues that member's last launch (`SendMessage` to its
@@ -111,8 +114,9 @@ on, run on another model than *Launch model* names, or already continued in anot
 every launch the agent it continues, or why it is fresh; keep the agent id of every fresh launch, since that agent is
 not always the member's last one. What a continued member may do: `team.md` (*Shared rules*).
 
-A report a launch delivers again word for word (a task notification after its hand-back) belongs to the round already
-received: no reply, no row. When the same launch keeps re-sending it while it waits on a background command of its
+A report a launch delivers after a task notification (its hand-back again, or the rest of a launch that stopped twice)
+belongs to the round already received: no reply, one row from the last report (`squad-log.py --agent-id` reads both
+as one round; a row already written for the first stop is corrected with `--replace-last <member> --agent-id <id>`, then its verdict with `--new-result`). When the same launch keeps re-sending it while it waits on a background command of its
 own, stop that agent (`TaskStop`) and log its round from the first report.
 
 ## Commits

@@ -126,6 +126,12 @@ class TestOwnership(GuardTestCase):
             self.assert_allowed(agent, "src/App/Service.cs", "tests/App.Tests/ServiceTests.cs", "README.md",
                                 "docs/areas/storage.md", "docs/ARCHITECTURE.md", "Dockerfile", "a/.gitkeep")
 
+    def test_only_the_tester_writes_the_test_document(self):
+        # DockerUpdateGuard#616: the Dev changed docs/UNIT_TESTS.md, which team.md gives to the Tester.
+        for agent in ("squad-dev", "squad-code-officer", "squad-docs", "squad-lead"):
+            self.assert_denied(agent, TEST_DOCUMENT)
+        self.assertIn("is the Tester's", self.reason("squad-dev", TEST_DOCUMENT))
+
     def test_every_file_tool_is_guarded(self):
         for tool in ("Write", "Edit", "MultiEdit", "NotebookEdit"):
             self.assertIsNotNone(self.reason("squad-lead", "src/analysis.ipynb", tool), tool)

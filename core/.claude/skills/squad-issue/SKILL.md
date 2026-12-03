@@ -144,7 +144,8 @@ create the follow-up issues the Lead decides on.
    base ref, the gate output, the review outcome and the open points one by one (after the PR also the finished
    check-run list).
 10. **Pull request.** With a `plan.md`, run `python3 .squad/tools/plan-check.py <folder> --matrix` and fill in its
-    results: each `to record` from the log (the manual test, the check), each `after merge` with a linked verification
+    results: each `to record` from the log (the check, a manual test the matrix did not read from its `7 Manual test`
+    row), each `after merge` with a linked verification
     issue you create now, each `pending` CI row once the PR's checks have finished (step 11). Create the Next Steps
     issues now too, then triage every follow-up issue of the run so far as `squad-next.py` prints (*Milestones of
     follow-up issues*). Post as one comment on the issue, headed "Squad working record", the matrix, not collapsed, then `plan.md` (tiers `docs` and `patch`:

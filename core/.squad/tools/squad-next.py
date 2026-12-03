@@ -199,13 +199,19 @@ VERDICT_FORMATS = {
 TRIAGE_FORMATS = {"follow-up": "`RESULT: MILESTONES <n> same, <m> existing, <k> new`", "batch": "`RESULT: GROUPS <n>`"}
 TRIAGE_RESULT = re.compile(r"RESULT: (?:MILESTONES \d+ same, \d+ existing, \d+ new|GROUPS \d+)\b", re.I)
 DECIDE_FORMAT = ("`RESULT: DECIDED — <option>`; on review findings `FIX: <Dev|Tester|orchestrator|Code Officer> — "
-                 "<change>` per `;`-separated item and `ISSUE: <each linked issue>` after the dash, `FIX:` in capitals "
-                 "whenever it orders a change")
+                 "<change>` per `;`-separated item (an item for a reviewing member starts with its name: `Reviewer — "
+                 "re-checks AC7`) and `ISSUE: <each linked issue>` after the dash, `FIX:` in capitals whenever it "
+                 "orders a change")
 FIX_OWNER = re.compile(r"^\s*(?:FIX:\s*)?(dev|tester|orchestrator|code officer)\b", re.I)
+# An item of a `FIX:` line addressed to a member who reviews rather than changes (Censio#45: "Reviewer re-applies AC7
+# in the delta round"): a note for that round, owned by no one.
+FIX_NOTE = re.compile(r"^\s*(?:FIX:\s*)?(reviewer|security|lead|devil'?s advocate)\b", re.I)
 # A Lead decision that orders a change: `FIX:` in capitals, with its colon ("no FIX needed" orders none).
 FIX_ORDERED = re.compile(r"\bFIX:")
 # An orchestrator row of steps 4–6 that says it skipped the step (`4 Skeleton skipped`, `6 Implement skipped (G1)`).
 SKIPPED = re.compile(r"\bskip", re.I)
+# The plan's statement that the Lead made the whole change of a plan without production or test code (step 6 skipped).
+LEAD_DONE = re.compile(r"^[ \t]*+(?:[-*][ \t]++)?+No Dev or Tester work remains\b", re.I | re.M)
 # The non-blocking findings of a Reviewer's verdict line that only ask for what the plan already orders
 # (`NON-BLOCKING 2 (1 plan)`): their owner fixes them without a Lead decision (PlexToJellyfinSync#292).
 PLAN_FINDINGS = re.compile(r"NON-BLOCKING\s+\d+\s*\((\d+)\s+plan\b", re.I)
@@ -226,6 +232,8 @@ REVIEW_HANDOVER = ("the base ref, the exact code SHA of the stamp, {record} and 
 BRACE_GROUP = re.compile(r"\{[ \t]*+([^{},\s]*+(?:[ \t]*+,[ \t]*+[^{},\s]*+)++)[ \t]*+\}")
 # What ends the path around a brace group: a space always, a comma or a brace of an enclosing group (#494).
 PATH_SPACE = set(" \t\n")
+# A path that names a second file by its extension in parentheses: `X.razor(.cs)`, `X.razor(.cs, .css)`.
+SUFFIX_GROUP = re.compile(r"\((\.[\w.-]++(?:[ \t]*+,[ \t]*+\.[\w.-]++)*+)\)")
 # Model families of the orchestrating session that intake warns about: priced above Sonnet (`session-usage.py`).
 EXPENSIVE_ORCHESTRATOR = {"opus", "fable", "mythos"}
 
@@ -434,7 +442,8 @@ def launch(run, agent, mode, step, handover, rule=None, purpose=""):
         continuation = ""
     else:
         lines.append(f"  Agent: continue the agent of \"{chain['step']}\" ({chain['continuations']} continuation(s), "
-                     f"{chain['tokens']:,} tokens) — the agent id that row was logged with, not simply the member's "
+                     f"{chain['tokens']:,} tokens; {cap_left(chain)}) — the agent id that row was logged with, not "
+                     "simply the member's "
                      "last one; fresh with the same hand-over instead after a session restart (the agent id is gone) "
                      "or when that launch ended on an API error")
         continuation = " --continued" if is_last else f" --continued-from \"{chain['step']}\""
@@ -449,6 +458,17 @@ def launch(run, agent, mode, step, handover, rule=None, purpose=""):
         lines.append(f"  Verdict line: quote it in the prompt, exactly as here; {place}: {verdict}")
     lines.append(log_command(run, step, agent, continuation))
     return lines
+
+
+def cap_left(chain):
+    """How far the agent of `chain` is from the continuation cap, shown before the launch so the orchestrator can
+    launch fresh in time (Vandox#514: the cap warning came only after the continuation that crossed it)."""
+    note = f"cap at {CONTINUATION_CAP} continuations or {FRESH_TOKENS:,} tokens"
+    if CONTINUATION_CAP - chain["continuations"] == 1:
+        return note + ": the last continuation, its next launch is fresh"
+    if chain["tokens"] * 2 >= FRESH_TOKENS:
+        return note + ": past half the tokens, a fresh launch with a short hand-over costs less for a long round"
+    return note
 
 
 def short_handover(run, agent, chain):
@@ -481,9 +501,10 @@ def row_format_problem(agent, result, step):
     `PASS` or `FAIL`, and every `FIX:` item of a Lead decision names its owner (`DECIDE_FORMAT`)."""
     if agent == TESTER and re.search(r"private check", step or "", re.I) and private_verdict(result) is None:
         return "a capital `PASS` or `FAIL` per criterion"
-    if agent == LEAD and fix_ordered(result) and not all(FIX_OWNER.match(item) for item in fix_items(result)
-                                                         if item.strip()):
-        return "`FIX: <Dev|Tester|orchestrator|Code Officer> — <change>` per `;`-separated item"
+    unowned = unowned_items(result) if agent == LEAD and fix_ordered(result) else []
+    if unowned:
+        return (f"`FIX: <Dev|Tester|orchestrator|Code Officer> — <change>` per `;`-separated item; \"{unowned[0].strip()}\" "
+                "names no owner (an item for the Reviewer or Security starts with its name)")
     return None
 
 
@@ -865,7 +886,8 @@ def revision(run, challenge, reviews, security_due):
     rejected = bool(security) and security[-1] == "CHANGES_REQUIRED" and not answered
     major_open = bool(verdict[0]) and not [row for row in revisions if row.index > challenge[-1].index]
     return lead_revision(run, rejected, security.count("CHANGES_REQUIRED"), major_open) or \
-        fix_now_revision(run, reviews, revisions) or confirmation(run, security_due and bool(answered), verdict, challenge)
+        security_notes_due(run, reviews) or fix_now_revision(run, reviews, revisions) or \
+        confirmation(run, security_due and bool(answered), verdict, challenge)
 
 
 # A Security note that recommends the fix in this change ends `Recommendation: fix now`; `Recommendation: issue` files it.
@@ -883,6 +905,40 @@ def fix_now_asked(notes):
     lines = [EMPHASIS.sub("", line) for line in notes.splitlines()]
     return any(FIX_NOW_TAG.search(line) or (LOOSE_FIX_NOW.search(line) and not RECOMMENDATION.search(line))
                for line in lines)
+
+
+def plan_notes_count(row):
+    """The non-blocking notes of a Security plan row: the count after its verdict (`APPROVED | NON-BLOCKING 3`), else
+    its `[NON-BLOCKING …]` tags, else 1 when it says `fix now` (`new non-blocking (fix now): …`)."""
+    found = SECURITY_VERDICT.search(row.result)
+    count = re.match(r"[ \t]*(?:\\?\|[ \t]*)?NON-BLOCKING[ \t]+(\d+)", row.result[found.end():], re.I) if found else None
+    if count:
+        return int(count.group(1))
+    return len(NONBLOCKING_FINDING.findall(row.result)) or int(bool(LOOSE_FIX_NOW.search(row.result)))
+
+
+def security_notes_due(run, reviews):
+    """The append of the notes of Security's last plan approval, before the Lead's `fix now` revision and step 4: the
+    `fix now` check reads plan.md, so notes not yet appended let the skeleton start first (Vandox#514). They count as
+    appended once an orchestrator notes row or a Lead row follows the approval, or, when no earlier Security row had
+    notes, once plan.md holds a *Security notes* section."""
+    approved = [row for row in reviews if security_verdict(row) == "APPROVED"]
+    if not approved or approved[-1] is not reviews[-1] or not plan_notes_count(approved[-1]):
+        return None
+    last = approved[-1]
+    later = [row for row in run.rows if row.index > last.index]
+    if any(row.who == LEAD or (row.who == ORCHESTRATOR and NOTES_ROW.search(f"{row.step} {row.result}"))
+           for row in later):
+        return None
+    earlier = any(plan_notes_count(row) for row in reviews if row.index < last.index)
+    if not earlier and not none_text(run.section("Security notes")):
+        return None
+    return heading(f"step 3 — append Security's {plan_notes_count(last)} non-blocking note(s) to plan.md; step 4 "
+                   "waits for them") + [
+        DO + f"python3 {NOTES_TOOL} {run.name} security --agent-id <Security's id of \"{last.step}\">; commit",
+        orchestrator_log(run, "3 Security notes", "notes appended verbatim to plan.md"),
+        THEN + "a note that recommends `fix now` goes to the Lead (mode revise) and one Security delta confirmation "
+        "before the skeleton; squad-next.py prints both"]
 
 
 def fix_now_revision(run, reviews, revisions):
@@ -996,9 +1052,27 @@ def expand_braces(text):
     return text
 
 
+def expand_suffixes(text):
+    """The text with every path that ends in a parenthesized extension written out as both files (`X.razor(.cs)` to
+    `X.razor X.razor.cs`, `X.razor(.cs, .css)` to three), so the comma or the parenthesis does not cut the path
+    (DockerUpdateGuard#616)."""
+    parts, done = [], 0
+    for found in SUFFIX_GROUP.finditer(text):
+        start = found.start()
+        while start > done and text[start - 1] not in " \t\n,(){}":
+            start -= 1
+        if start == found.start():
+            continue
+        base = text[start:found.start()]
+        parts.append(text[done:start] + " ".join([base] + [base + suffix.strip() for suffix in found.group(1).split(",")]))
+        done = found.end()
+    return "".join(parts) + text[done:]
+
+
 def cell_paths(text):
-    """The paths a *Files* cell names, in parentheses too; a brace group names one path per choice."""
-    words = re.split(r"[\s,]+", expand_braces((text or "").replace("`", " ")))
+    """The paths a *Files* cell names, in parentheses too; a brace group names one path per choice, a parenthesized
+    extension one more file (`expand_suffixes`)."""
+    words = re.split(r"[\s,]+", expand_suffixes(expand_braces((text or "").replace("`", " "))))
     paths = [word.strip(".,;:()`'\"") for word in words]
     return [path for path in paths if "/" in path or "." in path.strip(".")]
 
@@ -1020,7 +1094,8 @@ def skeleton_gaps(run, group):
 
 def planned_path_changed(path, touched):
     """True when a path a *Files* cell names matches a changed file: a glob by `fnmatch`, a directory (`src/A.B` too) by
-    prefix, a bare file name by the file names of the changed paths (DockerUpdateGuard#465, #477, Censio#202)."""
+    prefix, a bare file name by the file names of the changed paths (DockerUpdateGuard#465, #477, Censio#202), a path
+    short of the repository root by the end of a changed path, a directory by a part of it (Censio#280)."""
     path = path[2:] if path.startswith("./") else path
     if any(char in path for char in "*?["):
         prefix = path.split("**", 1)[0] if "**" in path else None
@@ -1028,7 +1103,11 @@ def planned_path_changed(path, touched):
                    for changed in touched)
     if path in touched or any(changed.startswith(path.rstrip("/") + "/") for changed in touched):
         return True
-    return "/" not in path and any(changed.rsplit("/", 1)[-1] == path for changed in touched)
+    if "/" not in path:
+        return any(changed.rsplit("/", 1)[-1] == path for changed in touched)
+    # Censio#280: a path short of the repository root (`Components/Pages/X.cs`) names the changed file it ends.
+    inner = "/" + path.rstrip("/")
+    return any(("/" + changed).endswith(inner) or inner + "/" in "/" + changed for changed in touched)
 
 
 def skeleton_gap_lines(run, group):
@@ -1092,7 +1171,13 @@ def task_rows(tasks):
 
 def in_group(row, group):
     tag = GROUP.search(row.step)
-    return not group or (tag is not None and tag.group(1) == group)
+    return not group or (tag is not None and tag.group(1) == group) or f"({group})" in row.step
+
+
+def group_logged(run, group):
+    """True when a row of steps 4–6 names the group: its steps ran in the pipeline's order. A group whose rows a review
+    decision added to tasks.md after step 7 has none; its work runs as the review round's fix rows."""
+    return any(in_group(row, group) for row in run.rows if row.number in ("4", "5", "6"))
 
 
 def group_rows(run, who, number, group, word=None):
@@ -1172,7 +1257,11 @@ def code_steps(run):
         return None
     if run.code_free():
         return code_free_steps(run)
+    review_begun = any(row.number and int(STEP.match(row.number).group(1)) >= 8 for row in run.rows)
     for group, skeleton, docs_only in groups(run):
+        if review_begun and group and not group_logged(run, group):
+            # Vandox#523: rows a review decision added to tasks.md run as the round's fix rows (`8 Skeleton fix`).
+            continue
         tag = f" ({group})" if group else ""
         found = decided_fix(run, group, tag) or group_step(run, group, skeleton, docs_only)
         if found:
@@ -1185,6 +1274,12 @@ def code_free_steps(run):
         return heading("steps 4–5 — not applicable (*Changes without production or test code*)") + [
             orchestrator_log(run, "4-5 Skipped", "no production or test code: see *Verification without tests*")]
     tester = tester_named(run)
+    if lead_made_change(run) and not run.of(DEV, {"6"}):
+        if run.of(ORCHESTRATOR, {"6"}, word="skip"):
+            return None
+        return heading("step 6 — not due: plan.md says the Lead made the whole change (`No Dev or Tester work "
+                       "remains`)") + [orchestrator_log(run, "6 Skipped", "the Lead made the whole change in step "
+                                                        f"{run.plan_step}: no Dev or Tester work remains")]
     if not run.of(DEV, {"6"}):
         extra = "; then the Tester's share the plan names" if tester else " (no Tester's share in the plan)"
         return heading(f"step 6 — the Dev's edits{extra}; no *Test with coverage*, no *Coverage gate*") + \
@@ -1197,6 +1292,14 @@ def code_free_steps(run):
             "tests*, *Documentation updates*); a dry-run artifact as a patch file outside the working tree, checked with "
             f"git apply --check, its path in the report; {BASE_HANDOVER}")
     return None
+
+
+def lead_made_change(run):
+    """True when plan.md states, on a line of its own outside comments, `No Dev or Tester work remains`: the Lead made
+    the whole change of a plan without production or test code in its plan step (a decision-record edit), so step 6
+    launches no member (DockerUpdateGuard#621)."""
+    text = plan_check().strip_comments(run.plan or "")
+    return bool(LEAD_DONE.search(EMPHASIS.sub("", text)))
 
 
 def tester_named(run):
@@ -1267,6 +1370,13 @@ def fix_items(result):
     return result[result.index("FIX:"):].split("ISSUE:")[0].split(";")
 
 
+def unowned_items(result):
+    """The items of a Lead decision's `FIX:` line that name neither an owner (`FIX_OWNER`) nor a reviewing member
+    (`FIX_NOTE`)."""
+    return [item for item in fix_items(result)
+            if item.strip() and not FIX_OWNER.match(item) and not FIX_NOTE.match(item)]
+
+
 def fix_owners(fix):
     """(Dev, Tester) that the items of a `FIX:` line name as owners: the first words of an item, `FIX: Dev — x; Tester —
     y` (`DECIDE_FORMAT`). A line that names no owner is the Dev's; one that names only the orchestrator or the Code
@@ -1289,10 +1399,9 @@ def decided_fix(run, group, tag):
     if run.base_tier != "tests" and not implement_ended(run, group):
         return None
     done = {who: any(row.index > decision.index for row in group_rows(run, who, "6", group)) for who in (DEV, TESTER)}
-    items = [item for item in fix_items(decision.result) if item.strip()]
-    if not all(FIX_OWNER.match(item) for item in items):
+    if unowned_items(decision.result):
         return None if any(done.values()) else fix_owner_missing(run, decision, tag)
-    dev, tester = fix_owners(";".join(items))
+    dev, tester = fix_owners(";".join(item for item in fix_items(decision.result) if FIX_OWNER.match(item)))
     dev = dev and run.base_tier != "tests"
     if dev and not done[DEV]:
         who, mode, label = DEV, "implement", "Implement"

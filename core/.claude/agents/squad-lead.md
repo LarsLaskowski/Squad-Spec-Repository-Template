@@ -182,7 +182,7 @@ The orchestrator tells you which **mode** to run:
 Output format, always ending with exactly one of these lines:
 
 - `RESULT: DONE` (spec/plan/revise), `RESULT: NO CHANGE — <reason and proposed issue comment>` (spec, plan, or revise after a challenge),
-  `RESULT: DECIDED — <option>` (decide; on review findings `FIX: <Dev|Tester|orchestrator|Code Officer> — <change>` per `;`-separated item and `ISSUE:
+  `RESULT: DECIDED — <option>` (decide; on review findings `FIX: <Dev|Tester|orchestrator|Code Officer> — <change>` per `;`-separated item (one for a reviewing member starts with its name: `Reviewer — re-checks AC7`) and `ISSUE:
   <each linked issue>` after the dash, `FIX:` in capitals whenever you order a change: `squad-next.py` sends the fix
   round on that word, so a declined fix never writes it; on a failed manual test whose result stands,
   `NO MANUAL RERUN: <why>` as *Loop limits* says),

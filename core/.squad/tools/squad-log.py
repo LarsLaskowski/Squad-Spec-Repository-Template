@@ -175,6 +175,7 @@ import importlib.util
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -1059,6 +1060,12 @@ def transcript_agent(parser, args, recorded):
     return recorded
 
 
+def round_one_command(args):
+    """The command that logs the agent's first round with the arguments given."""
+    words = [args.folder, args.step, args.member, args.result, "--agent-id", args.agent_id, "--round", "1"]
+    return " ".join(["python3 .squad/tools/squad-log.py", *(shlex.quote(word) for word in words if word)])
+
+
 def check_rounds(parser, args, count):
     """A new row of an agent with several rounds is a continuation, one of an agent with one round a fresh launch;
     with `--round N`, the round logged is the N-th (`count`), so round 1 is the fresh launch."""
@@ -1066,10 +1073,10 @@ def check_rounds(parser, args, count):
         return
     continued = args.continued or args.continued_from is not None
     if count > 1 and not continued:
-        parser.error(f"agent '{args.agent_id}' ran {count} rounds: its latest continues it — log it with --continued, "
-                     "or --continued-from \"<step>\" when it is not the member's last fresh launch; when no round "
-                     "of it is logged yet (a round logged late), log round 1 first with --round 1, then this one with "
-                     "--continued")
+        parser.error(f"agent '{args.agent_id}' ran {count} rounds. When no round of it is logged yet, log round 1 "
+                     f"first with --round 1:\n  {round_one_command(args)}\nthen its latest with --continued; when "
+                     "its earlier round is logged, log this one with --continued, or --continued-from \"<step>\" "
+                     "when it is not the member's last fresh launch")
     if count == 1 and continued:
         parser.error(f"agent '{args.agent_id}' ran one round: a fresh launch, logged without --continued or "
                      "--continued-from")

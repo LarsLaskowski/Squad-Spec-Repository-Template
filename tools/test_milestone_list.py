@@ -93,8 +93,9 @@ class TestMilestoneList(unittest.TestCase):
         self.assertIn("HTTP 404", err)
 
     def test_a_bad_repo_argument_is_a_usage_error(self):
+        fake = FakeGitHub()
         with self.assertRaises(SystemExit) as raised, contextlib.redirect_stderr(io.StringIO()):
-            tool.main(["--repo", "owner/app/extra"], fetch=FakeGitHub())
+            tool.main(["--repo", "owner/app/extra"], fetch=fake)
         self.assertEqual(raised.exception.code, 2)
 
     def test_the_repository_comes_from_the_origin_remote(self):

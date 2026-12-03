@@ -1005,7 +1005,8 @@ def skeleton_gaps(run, group):
 
 def planned_path_changed(path, touched):
     """True when a path a *Files* cell names matches a changed file: a glob by `fnmatch`, a directory (`src/A.B` too) by
-    prefix, a bare file name by the file names of the changed paths (DockerUpdateGuard#465, #477, Censio#202)."""
+    prefix, a bare file name by the file names of the changed paths (DockerUpdateGuard#465, #477, Censio#202), a path
+    short of the repository root by the end of a changed path, a directory by a part of it (Censio#280)."""
     path = path[2:] if path.startswith("./") else path
     if any(char in path for char in "*?["):
         prefix = path.split("**", 1)[0] if "**" in path else None
@@ -1013,7 +1014,11 @@ def planned_path_changed(path, touched):
                    for changed in touched)
     if path in touched or any(changed.startswith(path.rstrip("/") + "/") for changed in touched):
         return True
-    return "/" not in path and any(changed.rsplit("/", 1)[-1] == path for changed in touched)
+    if "/" not in path:
+        return any(changed.rsplit("/", 1)[-1] == path for changed in touched)
+    # Censio#280: a path short of the repository root (`Components/Pages/X.cs`) names the changed file it ends.
+    inner = "/" + path.rstrip("/")
+    return any(("/" + changed).endswith(inner) or inner + "/" in "/" + changed for changed in touched)
 
 
 def skeleton_gap_lines(run, group):

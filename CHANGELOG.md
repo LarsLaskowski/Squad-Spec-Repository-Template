@@ -38,6 +38,8 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 - [Core] `plan-check.py` no longer reads a `.mdx` or `.mdc` name as a path before `.squad/project.md` or the *Test
   doubles*, so a growth count before their name counts again, as in v2026.11.15 (#505)
 
+- [Core] `squad-next.py` reads a task row's path short of the repository root (`Components/Pages/X.cs`) as the
+  changed file it ends, so a skeleton that changed it is no longer sent back to the Dev (#514)
 ## v2026.11.16 — 2026-11-29
 
 - [Core] `plan-check.py` no longer stops on a growth line whose file name ends in no `.md` it reads as a path

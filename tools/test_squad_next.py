@@ -724,6 +724,18 @@ class TestCodeSteps(NextTest):
             with self.subTest(cell=cell):
                 self.assertFalse(self.tool.planned_path_changed(cell, {"src/e.py"}), cell)
 
+    def test_a_path_short_of_the_repository_root_counts_as_changed_when_a_changed_file_ends_in_it(self):
+        # Censio#280: tasks.md named `Components/Pages/DataPageBase.cs`, the branch changed it under src/Censio.Server.
+        changed = {"src/Censio.Server/Components/Pages/DataPageBase.cs"}
+        for cell in ("Components/Pages/DataPageBase.cs", "Pages/DataPageBase.cs", "DataPageBase.cs",
+                     "Components/Pages", "Components/Pages/", "./Components/Pages/DataPageBase.cs"):
+            with self.subTest(cell=cell):
+                self.assertTrue(self.tool.planned_path_changed(cell, changed), cell)
+        for cell in ("ages/DataPageBase.cs", "Components/Pages/Other.cs", "Server/Components/Page",
+                     "Other/Pages/DataPageBase.cs"):
+            with self.subTest(cell=cell):
+                self.assertFalse(self.tool.planned_path_changed(cell, changed), cell)
+
     def test_a_tests_first_agent_past_the_token_cap_is_not_continued_for_the_next_group(self):
         # DockerUpdateGuard#477: the tests-first agent of G1 had reached 397,492 tokens before the G3 tests-first.
         rows = [row("5 Tests first (G1)", "Tester", "red", 290089), row("6 Coverage (G1)", "Tester", "ok", 102341),

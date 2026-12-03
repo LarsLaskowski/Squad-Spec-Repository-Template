@@ -13,11 +13,13 @@ for it, and prints the next step of `.squad/routing.md` (*Pipeline*) for the run
   last agent of the same mode, named by the step cell of its fresh launch — and the first launch of another mode, an
   agent continued five times or from 250,000 tokens on, or one that ran on another model than *Launch model* names is a
   fresh launch (the cap and the model: with a short hand-over, printed ready to pass on); what to hand over, with the
-  exact verdict line of the Reviewer, the Devil's Advocate, Security and the Lead in mode `decide` to quote in the
-  prompt, so the member does not depend on its agent file being current; and the `squad-log.py` command that logs it;
+  exact verdict line of the Reviewer, the Devil's Advocate, Security, the Lead in mode `decide` and Triage to quote in
+  the prompt, so the member does not depend on its agent file being current; and the `squad-log.py` command that logs it;
 - **the orchestrator's own step**: at intake a warning when the orchestrating session runs on a model family priced
   above Sonnet (Opus, Fable, Mythos; read from its transcript as `session-usage.py` reads it, nothing without one);
-  the row to log (a skipped challenge with the reason `plan-check.py` prints, the
+  in steps 10 and 12 Triage's milestone recommendation for the follow-up issues (`milestone-list.py`, then
+  `--launch squad-triage follow-up`, or the row that skips it); the row to log (a skipped challenge with the reason
+  `plan-check.py` prints, the
   steps a plan without production or test code skips, the approval by checklist), notes to append verbatim, the
   question for the Product Manager;
 - **the gates** due at step 7 for the tier (`gate-stamp.py`, which runs them and logs the stamp), and the review set
@@ -92,34 +94,37 @@ TESTER = "squad-tester"
 DEV = "squad-dev"
 OFFICER = "squad-code-officer"
 REVIEWER = "squad-reviewer"
+TRIAGE = "squad-triage"
 ORCHESTRATOR = "orchestrator"
 MANAGER = "product manager"
 USER = "user"
 CELLS = {LEAD: "Lead", ADVOCATE: "Devil's Advocate", SECURITY: "Security", TESTER: "Tester", DEV: "Dev",
-         OFFICER: "Code Officer", REVIEWER: "Reviewer", ORCHESTRATOR: "Orchestrator", MANAGER: "Product Manager"}
+         OFFICER: "Code Officer", REVIEWER: "Reviewer", TRIAGE: "Triage", ORCHESTRATOR: "Orchestrator",
+         MANAGER: "Product Manager"}
 MODES = {LEAD: ("spec", "plan", "revise", "decide", "approve-pr"), ADVOCATE: ("spec", "plan"),
          SECURITY: ("plan", "diff"), TESTER: ("tests-first", "coverage"), DEV: ("skeleton", "implement", "fix"),
-         OFFICER: ("code-check",), REVIEWER: ("review",)}
+         OFFICER: ("code-check",), REVIEWER: ("review",), TRIAGE: ("batch", "follow-up")}
 # Continuing a member (.squad/orchestration.md): always fresh / the member's last agent / its last agent of the mode.
 FRESH = "fresh"
 LAST = "last"
 SAME = "same"
 FRESH_MODES = {(LEAD, "spec"), (LEAD, "plan"), (LEAD, "decide"), (LEAD, "approve-pr"), (ADVOCATE, "spec"),
-               (ADVOCATE, "plan")}
+               (ADVOCATE, "plan"), (TRIAGE, "batch"), (TRIAGE, "follow-up")}
 LAST_MODES = {(LEAD, "revise"), (DEV, "fix")}
 # The mode of a fresh launch: a word of its step cell, else its step number, else the member's default.
 MODE_WORDS = ((LEAD, "decide", "decide"), (LEAD, "approv", "approve-pr"), (DEV, "skeleton", "skeleton"),
               (DEV, "implement", "implement"), (DEV, "document", "implement"), (DEV, "fix", "fix"),
               (TESTER, "tests first", "tests-first"), (TESTER, "tests-first", "tests-first"), (TESTER, "coverage", "coverage"))
 STEP_MODES = {(LEAD, "2a"): "spec", (LEAD, "9"): "approve-pr", (ADVOCATE, "2a"): "spec", (SECURITY, "3"): "plan",
-              (DEV, "4"): "skeleton", (DEV, "6"): "implement", (TESTER, "5"): "tests-first"}
+              (DEV, "4"): "skeleton", (DEV, "6"): "implement", (TESTER, "5"): "tests-first", (TRIAGE, "1"): "batch"}
 DEFAULT_MODES = {LEAD: "plan", ADVOCATE: "plan", SECURITY: "diff", TESTER: "coverage", DEV: "fix",
-                 OFFICER: "code-check", REVIEWER: "review"}
+                 OFFICER: "code-check", REVIEWER: "review", TRIAGE: "follow-up"}
 # The step cell --launch logs a mode under (after step 10: 11).
 MODE_STEPS = {"spec": "2a Spec", "plan": "2 Plan", "revise": "2 Plan revise", "decide": "Decide",
               "approve-pr": "9 PR approval", "skeleton": "4 Skeleton", "tests-first": "5 Tests first",
               "implement": "6 Implement", "coverage": "6 Coverage", "fix": "7 Fix", "review": "8 Review delta",
-              "diff": "8 Security diff", "code-check": "7 Code check"}
+              "diff": "8 Security diff", "code-check": "7 Code check", "batch": "1 Triage batch",
+              "follow-up": "10 Triage"}
 STEP = re.compile(r"^\s*(\d+)([ab])?\b")
 GROUP = re.compile(r"\b(G\d+)\b")
 RESULT = re.compile(r"RESULT:\s*(DONE|NO CHANGE|ESCALATE|DECIDED|NOT APPROVED|APPROVED)", re.I)
@@ -178,7 +183,8 @@ STAMP_TOOL = "python3 .squad/tools/gate-stamp.py"
 SUMMARY = "squad-log.py --summary"
 # What the result cell starts with: the member's verdict line, which this script reads back.
 RESULT_HINTS = {LEAD: "<its RESULT line>, then the result", ADVOCATE: "<its VERDICT line>, then the objections",
-                SECURITY: "<its VERDICT line>, then the findings", REVIEWER: "<its VERDICT line>, then the findings"}
+                SECURITY: "<its VERDICT line>, then the findings", REVIEWER: "<its VERDICT line>, then the findings",
+                TRIAGE: "<its RESULT line>, then the recommendations"}
 # The exact verdict lines this script reads, quoted into every launch's hand-over so the member does not depend on
 # its agent file being current, and named by `squad-log.py` when a logged row carries none.
 VERDICT_FORMATS = {
@@ -189,6 +195,9 @@ VERDICT_FORMATS = {
     SECURITY: "`VERDICT: APPROVED` or `VERDICT: CHANGES_REQUIRED` (mode diff, approved with non-blocking findings: "
               "`VERDICT: APPROVED | NON-BLOCKING <n>`)",
 }
+# Triage's result line per mode (`squad-triage.md`), read back like a verdict.
+TRIAGE_FORMATS = {"follow-up": "`RESULT: MILESTONES <n> same, <m> existing, <k> new`", "batch": "`RESULT: GROUPS <n>`"}
+TRIAGE_RESULT = re.compile(r"RESULT: (?:MILESTONES \d+ same, \d+ existing, \d+ new|GROUPS \d+)\b", re.I)
 DECIDE_FORMAT = ("`RESULT: DECIDED — <option>`; on review findings `FIX: <Dev|Tester|orchestrator|Code Officer> — "
                  "<change>` per `;`-separated item (an item for a reviewing member starts with its name: `Reviewer — "
                  "re-checks AC7`) and `ISSUE: <each linked issue>` after the dash, `FIX:` in capitals whenever it "
@@ -477,6 +486,8 @@ def verdict_format(agent, mode):
     """The exact verdict or result line a launch of `agent` in `mode` reports, or None."""
     if agent == LEAD:
         return DECIDE_FORMAT if mode == "decide" else None
+    if agent == TRIAGE:
+        return TRIAGE_FORMATS.get(mode)
     return VERDICT_FORMATS.get(agent)
 
 
@@ -503,10 +514,12 @@ def verdict_problem(agent, result, step=None):
     problem = row_format_problem(agent, result or "", step)
     if problem:
         return problem
-    checks = {REVIEWER: REVIEW, ADVOCATE: OBJECTIONS, SECURITY: SECURITY_VERDICT, LEAD: RESULT}
+    checks = {REVIEWER: REVIEW, ADVOCATE: OBJECTIONS, SECURITY: SECURITY_VERDICT, LEAD: RESULT, TRIAGE: TRIAGE_RESULT}
     found = checks[agent].search(result or "") if agent in checks else None
     if agent not in checks or (found and not (agent == REVIEWER and partial_review(found, result))):
         return None
+    if agent == TRIAGE:
+        return " or ".join(TRIAGE_FORMATS.values())
     return "a `RESULT:` line (`.claude/agents/squad-lead.md`, *Output format*)" if agent == LEAD else \
         VERDICT_FORMATS[agent]
 
@@ -525,6 +538,13 @@ def partial_review(found, result):
 def orchestrator_log(run, step, result):
     stdin = STDIN if run.after_pr else ""
     return f"  Log: {LOG_TOOL} {run.name} \"{step}\" Orchestrator \"{result}\"{stdin}"
+
+
+# The follow-up issues of a run get a milestone recommendation before the PR opens and in step 12 (.squad/routing.md,
+# *Milestones of follow-up issues*); lesson issues are left out.
+TRIAGE_ROW = re.compile(r"\btriage\b", re.I)
+TRIAGE_DUE = ("  Triage (only for follow-up issues {}, lesson issues left out): run python3 "
+              ".squad/tools/milestone-list.py --issue <n>, then hand its output and the issues to squad-triage")
 
 
 def heading(text):
@@ -2145,7 +2165,7 @@ def approval_verdict(row):
 
 
 def pull_request(run):
-    if run.after_pr or run.of(ORCHESTRATOR, {"10"}):
+    if run.after_pr or [row for row in run.of(ORCHESTRATOR, {"10"}) if not TRIAGE_ROW.search(row.step)]:
         return None
     lines = []
     if run.plan is not None and os.path.isdir(run.folder):
@@ -2156,6 +2176,7 @@ def pull_request(run):
                 run, TESTER, "coverage", "6 Coverage (matrix)", f"the MISSING criteria, {BASE_HANDOVER}")
         lines.append("  Matrix: plan-check.py --matrix passes; fill in each result still to record")
     early = run.of(ORCHESTRATOR, {"7"}, word="draft")
+    lines += [TRIAGE_DUE.format("this run created")] + triage_launch(run, "10 Triage")
     return heading("step 10 — Pull request") + lines + [
         DO + "post the working record (the matrix, plan.md, log.md; a feature also spec.md and tasks.md) as one comment "
         "(a part too long for it as a permalink, the log table then from this row on: squad-issue step 10), "
@@ -2179,10 +2200,18 @@ def after_pr(run):
         orchestrator_log(run, "11 Ready for review", "marked ready for review")] + due
 
 
+def triage_launch(run, step):
+    """Triage's launch for the follow-up issues, or the skip row when `milestone-list.py` says `Milestones ever: no`."""
+    return [f"  Launch: python3 .squad/tools/squad-next.py {run.name} --launch {TRIAGE} follow-up"
+            + (" --stdin" if run.after_pr else "") + " prints it; Milestones ever: no instead: "
+            + orchestrator_log(run, f"{step} skipped", "no milestone ever (milestone-list.py)").strip()]
+
+
 def wrap_up(run):
     if squad_log().lessons_rows(run.raw):
         return None
-    return heading("step 12 — Wrap-up") + [
+    return heading("step 12 — Wrap-up") + [TRIAGE_DUE.format("created since step 10")] + \
+        triage_launch(run, "12 Triage") + [
         DO + "check the log for the lesson candidates (.squad/orchestration.md, *Squad lessons*), file the lessons as "
         "one issue per label, link them from the working record",
         orchestrator_log(run, "12 Wrap-up", "<URL of every lesson issue> | no lessons")]
@@ -2250,7 +2279,9 @@ def launch_only(run, agent, mode):
         step = "3 Plan security delta"
     if agent == ADVOCATE:
         step = "2a Spec challenge" if mode == "spec" else f"{run.plan_step} Plan challenge"
-    if run.after_pr or mode == "decide":
+    if agent == TRIAGE and mode == "follow-up" and run.after_pr:
+        step = "12 Triage"
+    elif run.after_pr or mode == "decide":
         step = f"{'11' if run.after_pr else '<step>'} {step.split(' ', 1)[-1]}"
     return [run_header(run)] + cap_warnings(run) + [f"Launch {agent} in mode {mode}:"] + launch(
         run, agent, mode, step, "only what it needs (squad-issue: the plan or task rows, the test names, the base ref, "

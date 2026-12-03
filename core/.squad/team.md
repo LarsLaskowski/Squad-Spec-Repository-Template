@@ -25,6 +25,7 @@ to this repository lives in two files the members read first:
 | Dev              | [`squad-dev`](../.claude/agents/squad-dev.md)                         | production code, the doc updates the plan lists, after the code  |
 | Code Officer     | [`squad-code-officer`](../.claude/agents/squad-code-officer.md)       | production and test code (format, analyzer and style fixes only); *Analyzer gate* notes in `stack.md` |
 | Reviewer         | [`squad-reviewer`](../.claude/agents/squad-reviewer.md)               | nothing (read-only)                                              |
+| Triage           | [`squad-triage`](../.claude/agents/squad-triage.md)                   | nothing (read-only)                                              |
 | Product Manager  | —                                                                     | answers escalations (the human user)                             |
 
 Each agent file's front matter sets the role's model and effort; the orchestrator may override them for a single

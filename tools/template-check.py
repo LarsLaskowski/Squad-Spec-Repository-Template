@@ -145,8 +145,11 @@ COGNITIVE_LIMIT = 15
 # SonarQube Cloud rules a refresh has tripped, checked on every distributed Python file and on `tools/` (see
 # check_sonar_rules); python:S3776 is checked with complexipy (check_complexity).
 SONAR_RULES = ["python:S1192", "python:S1481", "python:S1940", "python:S3358", "python:S3516", "python:S5843",
-               "python:S5850", "python:S5906", "python:S5869", "python:S6019", "python:S6326", "python:S6395", "python:S7632",
+               "python:S5778", "python:S5850", "python:S5906", "python:S5869", "python:S6019", "python:S6326", "python:S6395",
+               "python:S7632",
                "python:S8786", "python:S8997", "python:S9081", "githubactions:S8233"]
+# python:S5778: an assertRaises block with more than one call that could raise (`tool.main([...], fetch=Fake())`): set
+# the call's arguments up before the block.
 # python:S5906: assertTrue/assertFalse of a comparison or isinstance(), and an equality or identity assertion against
 # None, True, False or round(), have a more specific unittest assertion.
 # python:S1481: a parameter a function only ever augments (`errors += found`) and never reads: Sonar takes the
@@ -210,6 +213,7 @@ RULE_FILES = [
     ".claude/agents/squad-reviewer.md",
     ".claude/agents/squad-security.md",
     ".claude/agents/squad-tester.md",
+    ".claude/agents/squad-triage.md",
     "AGENTS.md",
     "docs/ARCHITECTURE.md",
     "specs/_template/log.md",
@@ -2015,13 +2019,28 @@ def augmented_parameters(tree):
     return found
 
 
+def raising_blocks(tree):
+    """python:S5778: a `with self.assertRaises…(…)` block whose body holds more than one call, so the test cannot tell
+    which of them raised."""
+    return [(node.lineno, "python:S5778", "assertRaises block with more than one call: set the arguments up before it")
+            for node in ast.walk(tree)
+            if isinstance(node, ast.With) and any(raises_item(item) for item in node.items)
+            and sum(isinstance(call, ast.Call) for statement in node.body for call in ast.walk(statement)) > 1]
+
+
+def raises_item(item):
+    """Whether a `with` item is an `assertRaises…` call."""
+    call = item.context_expr
+    return isinstance(call, ast.Call) and getattr(call.func, "attr", "").startswith("assertRaises")
+
+
 def sonar_findings(path, source):
     """The findings of the SonarQube Cloud rules a refresh has tripped before, as (line, rule, message)."""
     tree = ast.parse(source, path)
     findings = nested_conditionals(tree) + anchor_precedence(tree) + multiple_spaces(tree) + invariant_returns(tree) \
         + mock_lambdas(tree) + specific_assertions(tree) + lazy_quantifiers(tree) + suppression_comments(source) \
         + super_linear_regexes(tree) + complex_regexes(source, tree) + unwrapped_groups(tree) \
-        + inverted_comparisons(tree) + augmented_parameters(tree) \
+        + inverted_comparisons(tree) + augmented_parameters(tree) + raising_blocks(tree) \
         + overlap_findings(tree, os.path.basename(path).startswith("test"))
     if not os.path.basename(path).startswith("test"):  # Sonar skips S1192 in test files
         findings += duplicated_literals(source, tree)

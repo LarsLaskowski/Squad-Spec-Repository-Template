@@ -365,6 +365,15 @@ class TestSonarRules(unittest.TestCase):
         for expression in ("not a", "not a < b < c", "not f(a <= b)", "a - b"):
             self.assertEqual(self.rules(f"x = {expression}\n"), [], expression)
 
+    def test_an_assert_raises_block_with_several_calls_is_reported(self):
+        # Squad-Spec-Repository-Template#523: `tool.main([...], fetch=FakeGitHub())` inside assertRaises.
+        flagged = "with self.assertRaises(SystemExit), redirect(x):\n    main(['a'], fetch=Fake())\n"
+        self.assertEqual(self.rules(flagged, "test_tool.py"), ["python:S5778"])
+        for source in ("fake = Fake()\nwith self.assertRaises(SystemExit):\n    main(['a'], fetch=fake)\n",
+                       "with self.assertRaisesRegex(ValueError, 'x'):\n    parse(text)\n",
+                       "with open(a) as f, g(b):\n    f.read()\n    g(c)\n"):
+            self.assertEqual(self.rules(source, "test_tool.py"), [], source)
+
     def test_an_assertion_with_a_more_specific_one_is_reported(self):
         for call in ("self.assertTrue(a == b)", "self.assertFalse(a in b)", "self.assertTrue(a < b)",
                      "self.assertTrue(isinstance(a, int))", "self.assertEqual(a, None)", "self.assertIsNot(None, a)",

@@ -1,0 +1,127 @@
+"""Unit tests for core/.squad/tools/milestone-list.py: run `python3 -m unittest discover tools`."""
+import contextlib
+import importlib.util
+import io
+import os
+import sys
+import unittest
+from unittest import mock
+
+sys.dont_write_bytecode = True
+SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "core", ".squad", "tools", "milestone-list.py")
+_SPEC = importlib.util.spec_from_file_location("milestone_list", SCRIPT)
+tool = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(tool)
+
+REPO = "owner/app"
+
+
+def milestone(title, state="open", description="", opened=0, closed=0):
+    return {"title": title, "state": state, "description": description, "open_issues": opened,
+            "closed_issues": closed, "due_on": "2026-01-01T00:00:00Z"}
+
+
+class FakeGitHub:
+    """A `gh api` stand-in: the milestones in pages, and the issues by number."""
+
+    def __init__(self, found=(), issues=None, fail=False):
+        self.found = list(found)
+        self.issues = issues or {}
+        self.fail = fail
+        self.paths = []
+
+    def __call__(self, path):
+        self.paths.append(path)
+        if self.fail:
+            raise tool.GitHubError("gh api: HTTP 404")
+        if "/milestones?" in path:
+            page = int(path.rsplit("page=", 1)[1])
+            return self.found[(page - 1) * tool.PER_PAGE:page * tool.PER_PAGE]
+        return self.issues[int(path.rsplit("/", 1)[1])]
+
+
+def run(fetch, *argv):
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        code = tool.main(list(argv), fetch=fetch)
+    return code, out.getvalue(), err.getvalue()
+
+
+class TestMilestoneList(unittest.TestCase):
+    def test_a_repository_without_any_milestone_skips_the_mode(self):
+        code, out, _ = run(FakeGitHub(), "--repo", REPO, "--issue", "7")
+        self.assertEqual(code, 0)
+        self.assertIn("Milestones ever: no", out)
+        self.assertIn("log the skip", out)
+        self.assertNotIn("Issue #7", out, "no milestone to read when the repository never had one")
+
+    def test_closed_milestones_count_as_ever_had(self):
+        code, out, _ = run(FakeGitHub([milestone("1.0", state="closed")]), "--repo", REPO)
+        self.assertEqual(code, 0)
+        self.assertIn("Milestones ever: yes (0 open, 1 closed)", out)
+        self.assertIn("Open milestones: none (a new one needs the Product Manager)", out)
+
+    def test_open_milestones_with_description_and_counts_in_version_order(self):
+        found = [milestone("1.10"), milestone("1.4.1", description="Patch:\n  table\nfixes", opened=2, closed=3),
+                 milestone("1.4"), milestone("1.5"), milestone("0.9", state="closed")]
+        code, out, _ = run(FakeGitHub(found), "--repo", REPO)
+        self.assertEqual(code, 0)
+        titles = [line.split("\"")[1] for line in out.splitlines() if line.startswith("- ")]
+        self.assertEqual(titles, ["1.4", "1.4.1", "1.5", "1.10"], f"got {titles}")
+        self.assertIn("- \"1.4.1\" — Patch: table fixes (open 2, closed 3)", out)
+        self.assertIn("- \"1.4\" — no description (open 0, closed 0)", out)
+        self.assertNotIn("2026-01-01", out, "due dates are never printed")
+
+    def test_the_issue_milestone_is_named(self):
+        fake = FakeGitHub([milestone("1.4")], issues={12: {"milestone": {"title": "1.4"}}, 13: {"milestone": None}})
+        self.assertIn("Issue #12: milestone \"1.4\"", run(fake, "--repo", REPO, "--issue", "12")[1])
+        self.assertIn("Issue #13: milestone none", run(fake, "--repo", REPO, "--issue", "13")[1])
+
+    def test_every_page_is_read(self):
+        found = [milestone(f"m{i}") for i in range(tool.PER_PAGE + 1)]
+        fake = FakeGitHub(found)
+        code, out, _ = run(fake, "--repo", REPO)
+        self.assertEqual(code, 0)
+        self.assertIn(f"({tool.PER_PAGE + 1} open, 0 closed)", out)
+        self.assertEqual(len([p for p in fake.paths if "/milestones?" in p]), 2, f"got {fake.paths}")
+        self.assertIn("state=all", fake.paths[0])
+
+    def test_a_failed_call_exits_1(self):
+        code, out, err = run(FakeGitHub(fail=True), "--repo", REPO)
+        self.assertEqual(code, 1)
+        self.assertEqual(out, "")
+        self.assertIn("HTTP 404", err)
+
+    def test_a_bad_repo_argument_is_a_usage_error(self):
+        fake = FakeGitHub()
+        with self.assertRaises(SystemExit) as raised, contextlib.redirect_stderr(io.StringIO()):
+            tool.main(["--repo", "owner/app/extra"], fetch=fake)
+        self.assertEqual(raised.exception.code, 2)
+
+    def test_the_repository_comes_from_the_origin_remote(self):
+        for url, want in (("https://github.com/owner/app.git", REPO), ("git@github.com:owner/app", REPO),
+                          ("http://local_proxy@127.0.0.1:5000/git/owner/app", REPO), ("/srv/repo", None)):
+            self.assertEqual(tool.remote_repository(url), want, url)
+        with mock.patch.object(tool, "origin_repository", return_value=None):
+            code, _, err = run(FakeGitHub(), "--issue", "1")
+        self.assertEqual(code, 1)
+        self.assertIn("--repo owner/name", err)
+        with mock.patch.object(tool, "origin_repository", return_value=REPO):
+            fake = FakeGitHub()
+            self.assertEqual(run(fake)[0], 0)
+        self.assertTrue(fake.paths[0].startswith(f"repos/{REPO}/milestones"), fake.paths)
+
+    def test_gh_reports_a_failure(self):
+        failed = mock.Mock(returncode=1, stderr="HTTP 403", stdout="")
+        with mock.patch.object(tool.subprocess, "run", return_value=failed), \
+                self.assertRaises(tool.GitHubError) as raised:
+            tool.gh("repos/owner/app/milestones")
+        self.assertIn("HTTP 403", str(raised.exception))
+        done = mock.Mock(returncode=0, stdout="[{\"title\": \"1.0\"}]", stderr="")
+        with mock.patch.object(tool.subprocess, "run", return_value=done) as called:
+            self.assertEqual(tool.gh("repos/owner/app/milestones"), [{"title": "1.0"}])
+        self.assertEqual(called.call_args[0][0], ["gh", "api", "--", "repos/owner/app/milestones"])
+
+
+if __name__ == "__main__":
+    unittest.main()

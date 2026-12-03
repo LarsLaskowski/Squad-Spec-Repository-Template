@@ -6,6 +6,9 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
+- [Core] New read-only member `squad-triage`: it recommends a milestone for each follow-up issue a run creates (a new
+  milestone only once the Product Manager agrees) and groups the issues one request names into shared, stacked or
+  separate runs; `milestone-list.py` lists the milestones it judges (#506)
 - [Core] The rule for internal data in supplied material also covers what the Product Manager supplies during the run
   (an answer, a dry run) and the rows of `log.md` (#508)
 - [Core] `docs/CONTRIBUTING.md` points to `.github/release.yml` for the release-note labels instead of naming them (#516)

@@ -29,6 +29,8 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
   notification after a hand-back, or the rest of a launch that stopped twice) as part of the round before it, so
   `squad-log.py --agent-id` logs a fresh launch without `--round 1`; its refusal of an agent with several rounds
   prints the exact `--round 1` command first (#511, #518, #520)
+- [Core] `plan-check.py --matrix` takes the Product Manager's manual result from the last `7 Manual test` row of
+  `log.md` that names the criterion with `PASS` or `FAIL`, and names that row where the result is still to record (#508)
 - [Core] `plan-check.py` warns about a growth count on a line naming `.squad/project.md` or the *Test doubles* that
   stands after another path without belonging to it, and asks for the shape `path (+N words)` (#502)
 - [Core] `plan-check.py` reads a count after *Test doubles* as their growth before one between `docs/UNIT_TESTS.md`

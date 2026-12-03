@@ -89,8 +89,9 @@ in a test file the branch leaves alone is an earlier change's test and counts fo
 whole identifier (`…Name` and `Name…` as its end or start); one that more than `MATRIX_MAX_FILES` test files hold names
 no test of its own and lists none of them, `to record` when no other file is found. No such file makes it
 `MISSING` and the exit code 1. A *Verification without tests* line of another kind than the criterion's *Tests per
-criterion* row is printed as a `CONFLICT` row below it, also exit code 1. Every other kind prints the result still
-to fill in (`squad-issue`, step 10).
+criterion* row is printed as a `CONFLICT` row below it, also exit code 1. The Product Manager's manual test takes its
+result from the last `7 Manual test` row of the folder's `log.md` that names the criterion with `PASS` or `FAIL`, which
+no line of `plan.md` can state. Every other kind prints the result still to fill in (`squad-issue`, step 10).
 
 With `--spec` only `spec.md` is checked: after the Lead's mode `spec`, before the spec challenge. A spec longer
 than `SPEC_BASE_WORDS` plus `SPEC_WORDS_PER_CRITERION` per acceptance criterion, at most `SPEC_MAX_WORDS`
@@ -202,7 +203,8 @@ KIND = re.compile(r"^(CI|manual|after merge|check)\s*:\s*", re.I)
 # The ids a line starts with; the digits in the separators keep a range's end (`AC1-3`).
 LEADING_IDS = re.compile(r"^[\s*-]*(?:\**AC\d+\**[\s,.\u2013\u2014\d-]*)+:?\s*")
 QUOTE_PATHS = "core.quotePath=false"
-RESULTS = {"CI": "pending: the pull request's CI (step 11)", "manual": "to record: the manual test's result",
+RESULTS = {"CI": "pending: the pull request's CI (step 11)",
+           "manual": "to record: the manual test's result (its `7 Manual test` row of log.md, step 10)",
            "check": "to record: the check's result", AFTER_MERGE: f"{AFTER_MERGE}: the linked verification issue",
            "review": "pass: the clean review round", DROPPED: "dropped (*Amendments*)",
            WAIVED: "waived by the Product Manager (*Amendments*)"}
@@ -1276,6 +1278,41 @@ def conflict_row(criterion, row, line):
     return [criterion, line[0], line[1], f"CONFLICT: *Tests per criterion* verifies it as {row[0]}; the Lead keeps one"]
 
 
+# A `7 Manual test` row of log.md (`| <date> | 7 Manual test | <member> | <result> |`) and a criterion's verdict in
+# its result (`AC9 PASS`, `AC9: FAIL – …`, as `squad-next.py` asks for it): the matrix takes the Product Manager's
+# result from the log, which no line of plan.md can state (Vandox#523).
+MANUAL_STEP = re.compile(r"7\b.*\bmanual test\b", re.I)
+CELL_SEPARATOR = re.compile(r"(?<!\\)\|")
+MANUAL_ID = re.compile(r"\bAC\d+\b")
+MANUAL_VERDICT = r"\b{}\b[\s:*`=\u2013\u2014-]*\b(PASS|FAIL)(?:ED|ES|S)?\b"
+
+
+def manual_results(folder):
+    """{criterion: "PASS" or "FAIL"} from the last `7 Manual test` row of the work folder's log.md that names the
+    criterion with a verdict; empty without a log."""
+    path = os.path.join(folder, "log.md")
+    if not os.path.isfile(path):
+        return {}
+    with open(path, encoding="utf-8-sig") as handle:
+        cells = [CELL_SEPARATOR.split(line.strip())[1:-1] for line in handle if line.strip().startswith("|")]
+    rows = [row[3] for row in cells if len(row) >= 4 and MANUAL_STEP.match(row[1].strip())]
+    found = {}
+    for result in rows:
+        for criterion in set(MANUAL_ID.findall(result)):
+            verdict = re.search(MANUAL_VERDICT.format(re.escape(criterion)), result)
+            if verdict:
+                found[criterion] = verdict.group(1)
+    return found
+
+
+def with_manual_result(cells, results):
+    """The row with the Product Manager's manual result from log.md (`manual_results`) in place of `to record`."""
+    if cells[1] == "manual" and cells[3] == RESULTS["manual"] and cells[0] in results:
+        verdict = "pass" if results[cells[0]] == "PASS" else "FAIL"
+        return cells[:3] + [f"{verdict}: the `7 Manual test` row of log.md"]
+    return cells
+
+
 def matrix_table(folder):
     """The verification matrix of the work folder as Markdown lines, the number of MISSING rows and the number of
     CONFLICT rows."""
@@ -1299,8 +1336,10 @@ def matrix_table(folder):
     lines = [f"Verification matrix of {os.path.basename(folder)} on `{head}`", "",
              "| Criterion | Verification | Tests or check | Result |", "| --- | --- | --- | --- |"]
     missing = 0
+    manual = manual_results(folder)
     for criterion in sorted(criteria | set(settled), key=criterion_number):
         cells, absent = matrix_row(criterion, planned, settled, sources, head, changed)
+        cells = with_manual_result(cells, manual)
         missing += absent
         rows = [cells] + [conflict_row(*conflict) for conflict in conflicts if conflict[0] == criterion]
         lines += ["| " + " | ".join(value.replace("|", "\\|") for value in row) + " |" for row in rows]

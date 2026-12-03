@@ -363,6 +363,15 @@ class TestPlanCheck(unittest.TestCase):
                     "| AC5 | check | `git diff` holds no other file. | to record:",
                     "| AC6 | waived | \u2014 | waived by the Product Manager", "| AC7 | dropped | \u2014 | dropped"):
             self.assertIn(row, output)
+        # Vandox#523: the Product Manager's manual result comes from the `7 Manual test` row of log.md.
+        write(os.path.join(folder, "log.md"), "# Log: feature-12-export\n\n| Time | Step | Member | Result |\n"
+              "| - | - | - | - |\n| 2026-12-01 10:00 | 7 Manual test | Product Manager | AC4 FAIL: the file is empty |\n"
+              "| 2026-12-01 12:00 | 7 Manual test | Product Manager | AC4: PASS, AC5 PASS<br>imported fine |\n")
+        _, output = self.matrix(folder)
+        self.assertIn("| AC4 | manual | the PM on the CI artifact | pass: the `7 Manual test` row of log.md |", output)
+        self.assertIn("| AC5 | check | `git diff` holds no other file. | to record:", output, "a check is no manual test")
+        write(os.path.join(folder, "log.md"), "| 2026-12-01 10:00 | 7 Manual test | Product Manager | AC4 FAILED |\n")
+        self.assertIn("| AC4 | manual | the PM on the CI artifact | FAIL: the `7 Manual test` row", self.matrix(folder)[1])
         waived_by_lead = spec.replace("| 8 | Product Manager |", "| 8 | Lead |")
         self.assertTrue(any("did not waive" in e for e in self.errors(self.feature(spec=waived_by_lead))))
         # Vandox#451, Censio#188: a manual check the Reviewer runs takes its result from the review.

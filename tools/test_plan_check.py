@@ -651,6 +651,11 @@ class TestPlanCheck(unittest.TestCase):
                      "- .squad/project.mdx (+250 words)"):
             odd = PLAN + "\n## Documentation updates\n\n" + line + "\n"
             self.assertEqual(len(self.script.check(self.feature(plan=odd))[1]), 1, line)
+        # Template#505: `.mdx` and `.mdc` are no path before the name.
+        for line in ("- old.mdx removed; +150 words in docs/UNIT_TESTS.md Test doubles",
+                     "- .cursor/rules/a.mdc notes; +250 words to .squad/project.md"):
+            mdx = PLAN + "\n## Documentation updates\n\n" + line + "\n"
+            self.assertEqual(len(self.script.check(self.feature(plan=mdx))[1]), 1, line)
         other = PLAN + "\n## Documentation updates\n\n- `docs/areas/storage.md` (+300 words), `.squad/project.md`\n"
         self.assertEqual(self.script.check(self.feature(plan=other))[1], [], "another file's count before it")
         doubles = PLAN + ("\n## Documentation updates\n\n- `docs/UNIT_TESTS.md` *Test doubles*: FakeClock, see "

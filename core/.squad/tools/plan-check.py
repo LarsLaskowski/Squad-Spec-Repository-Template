@@ -899,8 +899,9 @@ def check_area_sizes(plan, warnings):
 
 
 # The end of a path in a line of the plan: a count before the next path states that file's growth (#474); in any case
-# and before any character (`UNIT_TESTS.MD`, `_.squad/project.md_`), so the matched file's own name always ends at one.
-LINE_PATH = re.compile(r"\.md", re.I)
+# and before any character but a letter or digit (`UNIT_TESTS.MD`, `_.squad/project.md_`), so `.mdx` and `.mdc` are no
+# such end (#505).
+LINE_PATH = re.compile(r"\.md(?![a-z\d])", re.I)
 
 
 def growth_warnings(line):

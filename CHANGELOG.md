@@ -6,6 +6,9 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
+- [Core] `squad-next.py` no longer sends a run already past the plan back to append Security's notes, counts a loose
+  `fix now` as a note only beside `non-blocking`, and launches nobody for a Lead decision whose `FIX:` holds only a note
+  for a reviewing member (#522, #509, #515)
 - [Core] New read-only member `squad-triage`: it recommends a milestone for each follow-up issue a run creates (a new
   milestone only once the Product Manager agrees) and groups the issues one request names into shared, stacked or
   separate runs; `milestone-list.py` lists the milestones it judges (#506)

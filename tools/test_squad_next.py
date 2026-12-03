@@ -229,6 +229,27 @@ class TestPlanSteps(NextTest):
                       row("3 Plan security", "Security", "VERDICT: APPROVED | NON-BLOCKING 1", 9000))
         self.assertIn("Next: step 4 — Skeleton", self.next())
 
+    def test_a_plain_approval_that_says_fix_now_in_prose_holds_nothing(self):
+        # Release review of v2026.12: "the fix now rejects …" counted as a note and held the run at step 3.
+        self.repo.write("specs/issue-5/plan.md", plan_text("security", "authentication"))
+        self.repo.log(INTAKE, PLANNED, row("2 Plan challenge", "Devil's Advocate", "VERDICT: NO OBJECTIONS", 9000),
+                      row("3 Plan security", "Security", "VERDICT: APPROVED \u2014 the fix now rejects paths outside "
+                          "the root", 9000))
+        self.assertIn("Next: step 4 — Skeleton", self.next())
+
+    def test_a_run_past_the_plan_is_not_sent_back_for_security_notes(self):
+        # Release review of v2026.12: a run refreshed during steps 4-5 was sent back to the step-3 append.
+        self.repo.write("specs/issue-5/plan.md", plan_text("security", "authentication")
+                        + "\n## Security notes\n\n1. A wording. Recommendation: issue\n2. A log. Recommendation: issue\n")
+        self.repo.log(INTAKE, PLANNED, row("2 Plan challenge", "Devil's Advocate", "VERDICT: NO OBJECTIONS", 9000),
+                      row("3 Plan security", "Security", "VERDICT: CHANGES_REQUIRED \u2014 1 blocking; [NON-BLOCKING] "
+                          "log wording", 9000),
+                      row("2 Plan revise", "Lead", "RESULT: DONE", 9000, continued=True),
+                      row("3 Plan security delta", "Security", "VERDICT: APPROVED | NON-BLOCKING 1", 9000,
+                          continued=True),
+                      row("4 Skeleton", "Dev", "skeleton written", 30000, "sonnet/medium"))
+        self.assertNotIn("append Security's", self.next())
+
     def test_fix_now_notes_of_a_delta_review_after_a_rejection_still_reach_the_lead(self):
         self.repo.write("specs/issue-5/plan.md", plan_text("security", "authentication")
                         + "\n## Security notes\n\n1. A gap. Recommendation: fix now.\n")
@@ -492,6 +513,15 @@ class TestCodeSteps(NextTest):
         self.implemented()
         self.repo.log(row("6 Decide", "Lead", "RESULT: DECIDED \u2014 FIX: orchestrator \u2014 note in .squad/stack.md", 9000))
         self.assertNotIn("the work the Lead's decision orders", self.next())
+
+    def test_a_step_6_decide_with_only_a_reviewer_note_launches_no_member(self):
+        # Release review of v2026.12: `FIX: Reviewer — …` alone launched the Dev for work nobody ordered.
+        self.implemented()
+        self.repo.log(row("6 Decide", "Lead", "RESULT: DECIDED \u2014 keep the test; FIX: Reviewer \u2014 re-checks AC1 "
+                          "in the delta round", 9000))
+        out = self.next()
+        self.assertNotIn("the work the Lead's decision orders", out)
+        self.assertNotIn("Launch: squad-dev", out)
 
     def test_a_tester_fix_of_a_step_6_decide_is_launched_on_tier_tests(self):
         self.repo.write("specs/issue-5/plan.md", plan_text("tests"))

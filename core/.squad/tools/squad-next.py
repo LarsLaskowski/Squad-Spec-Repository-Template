@@ -896,6 +896,7 @@ FIX_NOW_TAG = re.compile(r"\bRecommendation:\s*fix now\b", re.I)
 EMPHASIS = re.compile(r"[*_`]")
 LOOSE_FIX_NOW = re.compile(r"\bfix now\b", re.I)
 RECOMMENDATION = re.compile(r"\bRecommendation:", re.I)
+LOOSE_NONBLOCKING = re.compile(r"\bnon-blocking\b", re.I)
 
 
 def fix_now_asked(notes):
@@ -909,26 +910,29 @@ def fix_now_asked(notes):
 
 def plan_notes_count(row):
     """The non-blocking notes of a Security plan row: the count after its verdict (`APPROVED | NON-BLOCKING 3`), else
-    its `[NON-BLOCKING …]` tags, else 1 when it says `fix now` (`new non-blocking (fix now): …`)."""
+    its `[NON-BLOCKING …]` tags, else 1 when it says both `non-blocking` and `fix now` (`new non-blocking (fix now): …`);
+    a `fix now` in prose alone (`the fix now rejects …`) is no note."""
     found = SECURITY_VERDICT.search(row.result)
     count = re.match(r"[ \t]*(?:\\?\|[ \t]*)?NON-BLOCKING[ \t]+(\d+)", row.result[found.end():], re.I) if found else None
     if count:
         return int(count.group(1))
-    return len(NONBLOCKING_FINDING.findall(row.result)) or int(bool(LOOSE_FIX_NOW.search(row.result)))
+    loose = LOOSE_FIX_NOW.search(row.result) and LOOSE_NONBLOCKING.search(row.result)
+    return len(NONBLOCKING_FINDING.findall(row.result)) or int(bool(loose))
 
 
 def security_notes_due(run, reviews):
     """The append of the notes of Security's last plan approval, before the Lead's `fix now` revision and step 4: the
     `fix now` check reads plan.md, so notes not yet appended let the skeleton start first (Vandox#514). They count as
-    appended once an orchestrator notes row or a Lead row follows the approval, or, when no earlier Security row had
-    notes, once plan.md holds a *Security notes* section."""
+    appended once an orchestrator notes row, a Lead row or a row of step 4 or later follows the approval (a run already
+    past the plan is never sent back), or, when no earlier Security row had notes, once plan.md holds a *Security notes*
+    section."""
     approved = [row for row in reviews if security_verdict(row) == "APPROVED"]
     if not approved or approved[-1] is not reviews[-1] or not plan_notes_count(approved[-1]):
         return None
     last = approved[-1]
     later = [row for row in run.rows if row.index > last.index]
     if any(row.who == LEAD or (row.who == ORCHESTRATOR and NOTES_ROW.search(f"{row.step} {row.result}"))
-           for row in later):
+           or (row.number and int(STEP.match(row.number).group(1)) >= 4) for row in later):
         return None
     earlier = any(plan_notes_count(row) for row in reviews if row.index < last.index)
     if not earlier and not none_text(run.section("Security notes")):
@@ -1389,9 +1393,9 @@ def decided_fix(run, group, tag):
     """The launch of the work a step-6 Lead `decide` of the group orders with `FIX:`, before step 7 and also when the
     Coverage gate passed (DockerUpdateGuard#520): the Dev, then the Tester when `FIX:` names both, each until a row of
     its own follows the decision. A `FIX:` that names only the Tester goes to the Tester, one that names another owner
-    (the orchestrator, the Code Officer) and no Dev gets no launch; a decision with an item that names no owner
-    (`DECIDE_FORMAT`) is corrected while no Dev or Tester row follows it; a decision before the group's
-    implementation waits for it; tier `tests` has no Dev; the decision of a private check has its own route."""
+    (the orchestrator, the Code Officer) and no Dev, or only notes for a reviewing member, gets no launch; a decision
+    with an item that names no owner (`DECIDE_FORMAT`) is corrected while no Dev or Tester row follows it; a decision
+    before the group's implementation waits for it; tier `tests` has no Dev; the decision of a private check has its own route."""
     decisions = decide_rows(run, group)
     if not decisions or not fix_ordered(decisions[-1].result):
         return None
@@ -1401,7 +1405,10 @@ def decided_fix(run, group, tag):
     done = {who: any(row.index > decision.index for row in group_rows(run, who, "6", group)) for who in (DEV, TESTER)}
     if unowned_items(decision.result):
         return None if any(done.values()) else fix_owner_missing(run, decision, tag)
-    dev, tester = fix_owners(";".join(item for item in fix_items(decision.result) if FIX_OWNER.match(item)))
+    owned = [item for item in fix_items(decision.result) if FIX_OWNER.match(item)]
+    if not owned:
+        return None  # only notes for a reviewing member (`Reviewer — re-checks AC7`): no Dev or Tester work
+    dev, tester = fix_owners(";".join(owned))
     dev = dev and run.base_tier != "tests"
     if dev and not done[DEV]:
         who, mode, label = DEV, "implement", "Implement"

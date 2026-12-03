@@ -6,6 +6,8 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
+- [Core] A launch "with the issue text" carries the issue's title, body and scope-changing comments pasted into the
+  prompt, and the Devil's Advocate knows it cannot read GitHub (#512)
 - [Core] The Tester shows each new matcher form can pass on a fixture input, scopes an "absent" assertion to what it
   protects and checks existing tests before adding one (#518)
 - [Core] Staging is the orchestrator's: members list the files they created, deleted or moved instead of running

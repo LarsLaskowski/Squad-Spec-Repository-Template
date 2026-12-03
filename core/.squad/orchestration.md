@@ -89,6 +89,9 @@ on. `squad-next.py` prints the model of every launch, and `squad-log.py` warns w
 At intake `squad-next.py` warns when the orchestrating session itself runs on a model priced above Sonnet: switch the
 model before the first launch, or state in `log.md` why the run continues on it.
 
+A launch "with the issue text" carries the issue's title, body and the comments that change its scope, pasted into the
+prompt, never just its number or link: a read-only member has no `gh` or GitHub tool.
+
 ## Continuing a member
 
 A fix, delta or `revise` round of a member within a run continues that member's last launch (`SendMessage` to its

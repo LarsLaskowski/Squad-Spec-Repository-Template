@@ -739,6 +739,30 @@ class TestCodeSteps(NextTest):
         self.assertIn("Next: step 5 — Tests first (G1)", out)
         self.assertNotIn("First: the skeleton changed none", out)
 
+    def test_task_rows_a_review_decision_adds_run_as_the_round_fixes_not_as_step_4(self):
+        # Vandox#523: the Lead's review decision added group R1; `8 Skeleton fix` and `8 Fix` rows did its work, and
+        # squad-next.py kept printing "Next: step 4 — Skeleton (R1)" from step 9 on.
+        tasks = TASKS + "| 5 | R1 | Skeleton of the fix | src/e.py | AC1 | 4 | Dev | [ ] |\n" \
+                        "| 6 | R1 | fix | src/e.py | AC1 | 5 | Dev | [ ] |\n"
+        self.feature(tasks)
+        for group in ("G1", "G2"):
+            self.repo.log(row(f"4 Skeleton ({group})", "Dev", "done", 9000),
+                          row(f"5 Tests first ({group})", "Tester", "red; Deferred: none", 9000),
+                          row(f"6 Implement ({group})", "Dev", "green", 9000),
+                          row(f"6 Coverage skipped ({group})", "Orchestrator", "the gate passes"))
+        self.repo.log(row("8 Review", "Reviewer", "VERDICT: BLOCKING 1 | NON-BLOCKING 0 on abc1234", 9000),
+                      row("8 Decide (review 1)", "Lead", "RESULT: DECIDED — FIX: Dev — tasks 5-6 added", 9000),
+                      row("8 Skeleton fix", "Dev", "done", 9000), row("8 Fix", "Dev", "done", 9000),
+                      row("8 Review delta", "Reviewer", "VERDICT: APPROVE on abc1234", 9000, continued=True))
+        out = self.next()
+        self.assertNotIn("Skeleton (R1)", out)
+        self.assertNotIn("Next: step 4", out)
+        self.assertNotIn("Next: step 5", out)
+
+    def test_a_group_with_any_name_counts_its_tagged_rows(self):
+        self.assertTrue(self.tool.in_group(self.tool.Row(0, "4 Skeleton (R1)", "4", "squad-dev", "done"), "R1"))
+        self.assertFalse(self.tool.in_group(self.tool.Row(0, "4 Skeleton (R12)", "4", "squad-dev", "done"), "R1"))
+
     def test_a_committed_skeleton_with_a_parenthesized_extension_counts_as_changed(self):
         # DockerUpdateGuard#616: `X.razor(.cs)` was cut at the parenthesis, so a committed skeleton read as unchanged.
         self.feature(TASKS.replace("| 1 | G1 | Skeleton of export | src/e.py |",

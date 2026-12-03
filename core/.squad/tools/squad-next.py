@@ -1151,7 +1151,13 @@ def task_rows(tasks):
 
 def in_group(row, group):
     tag = GROUP.search(row.step)
-    return not group or (tag is not None and tag.group(1) == group)
+    return not group or (tag is not None and tag.group(1) == group) or f"({group})" in row.step
+
+
+def group_logged(run, group):
+    """True when a row of steps 4–6 names the group: its steps ran in the pipeline's order. A group whose rows a review
+    decision added to tasks.md after step 7 has none; its work runs as the review round's fix rows."""
+    return any(in_group(row, group) for row in run.rows if row.number in ("4", "5", "6"))
 
 
 def group_rows(run, who, number, group, word=None):
@@ -1231,7 +1237,11 @@ def code_steps(run):
         return None
     if run.code_free():
         return code_free_steps(run)
+    review_begun = any(row.number and int(STEP.match(row.number).group(1)) >= 8 for row in run.rows)
     for group, skeleton, docs_only in groups(run):
+        if review_begun and group and not group_logged(run, group):
+            # Vandox#523: rows a review decision added to tasks.md run as the round's fix rows (`8 Skeleton fix`).
+            continue
         tag = f" ({group})" if group else ""
         found = decided_fix(run, group, tag) or group_step(run, group, skeleton, docs_only)
         if found:

@@ -38,6 +38,9 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 - [Core] `plan-check.py` no longer reads a `.mdx` or `.mdc` name as a path before `.squad/project.md` or the *Test
   doubles*, so a growth count before their name counts again, as in v2026.11.15 (#505)
 
+- [Core] `squad-next.py` leaves a task group that a review decision added to `tasks.md` to the review round's fix
+  rows once step 8 has begun, instead of asking for its skeleton from step 9 on, and counts a row tagged with a group
+  of any name (`(R1)`) as that group's (#508)
 - [Core] `squad-next.py` has the notes of Security's last plan approval appended (and a `fix now` note revised) before
   step 4, and names how far an agent it continues is from the continuation cap (#509)
 - [Core] A plan without production or test code whose whole change the Lead made in its plan step says `No Dev or

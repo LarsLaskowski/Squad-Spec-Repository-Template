@@ -10,6 +10,7 @@ import tempfile
 import time
 import types
 import unittest
+from unittest import mock
 
 sys.dont_write_bytecode = True
 TOOLS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "core", ".squad", "tools")
@@ -94,15 +95,21 @@ class TestExcludeMatchingNoFile(unittest.TestCase):
                 handle.write("export {};\n")
         self.assertEqual(self.script.production_files("--others", "--exclude-standard"), {"src/new.ts"})
 
-    def test_an_untracked_production_file_fails_the_gate(self):
-        # DockerUpdateGuard#595: an untracked file was left out of both values with a warning only.
-        self.assertIsNone(self.script.refuse_untracked())
+    def test_an_untracked_production_file_is_measured_as_new_code(self):
+        # DockerUpdateGuard#595 left an untracked file out of both values; DockerUpdateGuard#604 and #608: a member
+        # whose `git add` is denied cannot stage it, so the gate measures it as staged instead of refusing to run.
         with open("src/new.ts", "w") as handle:
+            handle.write("export const a = 1;\nexport const b = 2;\n")
+        with mock.patch.object(self.script, "merge_base", return_value="HEAD"):
+            self.assertEqual(self.script.changed_lines()["src/new.ts"], {1, 2})
+        hits = {"src/a.ts": {1: 1}, "src/setup/cookies.ts": {1: 1}, "src/new.ts": {1: 1, 2: 0}}
+        self.assertEqual(self.script.overall_coverage(hits), (3 / 4 * 100, 3, 4))
+
+    def test_an_untracked_test_file_counts_as_changed(self):
+        with open("src/new.test.ts", "w") as handle:
             handle.write("export {};\n")
-        with self.assertRaises(SystemExit) as raised:
-            self.script.refuse_untracked()
-        self.assertIn("src/new.ts", str(raised.exception.code))
-        self.assertIn("git add -A", str(raised.exception.code))
+        with mock.patch.object(self.script, "merge_base", return_value="HEAD"):
+            self.assertIn("src/new.test.ts", self.script.changed_test_files())
 
 
 class TestStaleReport(unittest.TestCase):
@@ -148,14 +155,18 @@ class TestStaleReport(unittest.TestCase):
         self.touch("a_test.go", 20)
         self.assert_refused("a_test.go")
 
-    def test_untracked_and_unmeasured_files_do_not_count(self):
-        for name in ("b.go", "README.md"):
-            with open(name, "w") as handle:
-                handle.write("package a\n")
+    def test_unmeasured_files_do_not_count(self):
+        with open("README.md", "w") as handle:
+            handle.write("package a\n")
         git("add", "README.md")
-        self.touch("b.go", 20)
         self.touch("README.md", 20)
         self.assertIsNone(self.script.refuse_stale_reports())
+
+    def test_untracked_production_file_written_after_the_report_is_refused(self):
+        with open("b.go", "w") as handle:
+            handle.write("package a\n")
+        self.touch("b.go", 20)
+        self.assert_refused("b.go")
 
     def test_oldest_of_several_reports_decides(self):
         with open("lcov.info", "w") as handle:

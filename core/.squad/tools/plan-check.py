@@ -904,28 +904,41 @@ def check_area_sizes(plan, warnings):
 LINE_PATH = re.compile(r"\.md(?![a-z\d])", re.I)
 
 
+# A line that says the *Test doubles* stay as they are ("Test doubles unchanged"): the count of the line is another part's.
+UNCHANGED = re.compile(r"^[`*_)\s]*(?:are\s+|stay\s+|remain\s+)?(?:unchanged|untouched|no change)\b", re.I)
+
+
+def growth_count(line, match):
+    """The words the line says the matched file (or *Test doubles*) gains, or None: the count after its name, before
+    the next path (#474; after *Test doubles* before one between `docs/UNIT_TESTS.md` and the name, #504); none when
+    the line says the name stays unchanged; then a count between the file's `.md` and *Test doubles*; then, without a
+    count before the next path (a pointer that links an area document, then its count), the first count after it; and
+    without one after it, a count before its name when no other path stands before it (`| +250 words |
+    .squad/project.md | pointer to docs/areas/x.md |`; the count after `docs/areas/storage.md (+300 words), ` is that
+    file's)."""
+    after = line[match.end():]
+    following = LINE_PATH.search(after)
+    own = AREA_ADDS.search(after[:following.start()] if following else after)
+    if own:
+        return signed_words(own)
+    if UNCHANGED.match(after):
+        return None
+    name_end = LINE_PATH.search(line, match.start())
+    between = AREA_ADDS.search(line[name_end.end():match.end()]) if name_end and name_end.end() < match.end() else None
+    added = signed_words(between or AREA_ADDS.search(after))
+    before = line[:match.start()]
+    if added is None and LINE_PATH.search(before) is None:
+        added = signed_words(AREA_ADDS.search(before))
+    return added
+
+
 def growth_warnings(line):
     """The warnings for a line of the plan that states `.squad/project.md` or the *Test doubles* of
-    `docs/UNIT_TESTS.md` gain more words than their limit (GROWTH_LIMITS): each file is checked with the count that
-    follows its own name, before the next path on the line, not with the first count of the line (#474); without a
-    count before the next path (a pointer that links an area document, then its count), the first count after it;
-    and without one after it, a count before its name when no other path stands before it (`| +250 words |
-    .squad/project.md | pointer to docs/areas/x.md |`; the count after `docs/areas/storage.md (+300 words), ` is that
-    file's). The file's own name ends at its `.md`, so a count between `docs/UNIT_TESTS.md` and *Test doubles* is its
-    own."""
+    `docs/UNIT_TESTS.md` gain more words than their limit (GROWTH_LIMITS), each read with `growth_count`."""
     found = []
     for pattern, label, name, limit in GROWTH_LIMITS:
         match = pattern.search(line)
-        if match is None:
-            continue
-        name_end = LINE_PATH.search(line, match.start())
-        rest = line[name_end.end() if name_end else match.end():]
-        following = LINE_PATH.search(rest)
-        own = AREA_ADDS.search(rest[:following.start()]) if following else None
-        added = signed_words(own or AREA_ADDS.search(rest))
-        before = line[:match.start()]
-        if added is None and LINE_PATH.search(before) is None:
-            added = signed_words(AREA_ADDS.search(before))
+        added = growth_count(line, match) if match else None
         if added is not None and added > limit:
             found.append(f"plan.md: {label} (+{added} words) passes {name} {limit}: plan the new entries as pointers "
                          "that name the files and link the area document or decision record, within the limit "

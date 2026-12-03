@@ -651,6 +651,12 @@ class TestPlanCheck(unittest.TestCase):
                      "- .squad/project.mdx (+250 words)"):
             odd = PLAN + "\n## Documentation updates\n\n" + line + "\n"
             self.assertEqual(len(self.script.check(self.feature(plan=odd))[1]), 1, line)
+        # Template#504: a count after *Test doubles* is their own, before one between the path and the name.
+        for line, count in (("- docs/UNIT_TESTS.md (+300 words): fixtures section, Test doubles gets one row (+20 words)",
+                             0), ("- docs/UNIT_TESTS.md (+300 words): a new section on fixtures; Test doubles unchanged",
+                                  0), ("- docs/UNIT_TESTS.md (+30 words): Test doubles gets FakeClock (+120 words)", 1)):
+            own = PLAN + "\n## Documentation updates\n\n" + line + "\n"
+            self.assertEqual(len(self.script.check(self.feature(plan=own))[1]), count, line)
         # Template#505: `.mdx` and `.mdc` are no path before the name.
         for line in ("- old.mdx removed; +150 words in docs/UNIT_TESTS.md Test doubles",
                      "- .cursor/rules/a.mdc notes; +250 words to .squad/project.md"):

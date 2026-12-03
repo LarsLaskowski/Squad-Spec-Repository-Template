@@ -29,6 +29,8 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
   notification after a hand-back, or the rest of a launch that stopped twice) as part of the round before it, so
   `squad-log.py --agent-id` logs a fresh launch without `--round 1`; its refusal of an agent with several rounds
   prints the exact `--round 1` command first (#511, #518, #520)
+- [Core] `plan-check.py` reads a count after *Test doubles* as their growth before one between `docs/UNIT_TESTS.md`
+  and the name, and none on a line that says the *Test doubles* stay unchanged (#504)
 - [Core] `plan-check.py` no longer reads a `.mdx` or `.mdc` name as a path before `.squad/project.md` or the *Test
   doubles*, so a growth count before their name counts again, as in v2026.11.15 (#505)
 

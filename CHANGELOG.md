@@ -6,6 +6,8 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
+- [Core] The Tester shows each new matcher form can pass on a fixture input, scopes an "absent" assertion to what it
+  protects and checks existing tests before adding one (#518)
 - [Core] Staging is the orchestrator's: members list the files they created, deleted or moved instead of running
   `git add`, `coverage-check.py` measures an untracked production file as new code instead of refusing it, and a file
   whose `rm` the session denies goes to the report's *To delete* for the orchestrator's `git rm` (#511, #513, #521)

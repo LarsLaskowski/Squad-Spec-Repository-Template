@@ -509,6 +509,31 @@ class TestCodeSteps(NextTest):
         out = self.next()
         self.assertIn("the Tester writes the plan's tests (tier tests: no Dev)", out)
 
+    def test_a_plan_the_lead_already_carried_out_skips_step_6_without_a_member(self):
+        # DockerUpdateGuard#621: the Lead made the record edit in step 2; a `6 Skipped` row still left a Dev launch due.
+        plan = plan_text("trivial", code_free=True,
+                         documentation="- docs/UNIT_TESTS.md: the Tester adds the limit") + \
+            "\n**No Dev or Tester work remains**: the Lead edited record 0083 in step 2.\n"
+        self.repo.write("specs/issue-5/plan.md", plan)
+        self.repo.log(INTAKE, PLANNED, SKIPPED, row("4-5 Skipped", "Orchestrator", "no production or test code"))
+        out = self.next()
+        self.assertIn("step 6 — not due: plan.md says the Lead made the whole change", out)
+        self.assertNotIn("Launch: squad-dev", out)
+        self.assertIn('"6 Skipped" Orchestrator', out)
+        self.repo.log(row("6 Skipped", "Orchestrator", "nothing to build: the Lead made the record edit"))
+        out = self.next()
+        self.assertNotIn("Launch: squad-dev", out)
+        self.assertNotIn("Tester's share", out)
+        self.assertNotIn("step 6", out)
+
+    def test_the_lead_made_change_statement_needs_a_line_of_its_own_outside_comments(self):
+        for plan, expected in (("x\n- No Dev or Tester work remains.\n", True),
+                               ("x\n<!-- No Dev or Tester work remains -->\n", False),
+                               ("x\nThe Dev says No Dev or Tester work remains.\n", False)):
+            with self.subTest(plan=plan):
+                run = types.SimpleNamespace(plan=plan)
+                self.assertEqual(self.tool.lead_made_change(run), expected, plan)
+
     def test_a_plan_without_code_launches_the_tester_for_the_share_the_plan_names(self):
         # Vandox#410: the plan gave the test documentation and a dry-run test to the Tester.
         plan = plan_text("trivial", code_free=True, documentation="- docs/UNIT_TESTS.md: the Tester adds the limit")

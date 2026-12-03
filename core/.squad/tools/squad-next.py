@@ -201,6 +201,8 @@ FIX_NOTE = re.compile(r"^\s*(?:FIX:\s*)?(reviewer|security|lead|devil'?s advocat
 FIX_ORDERED = re.compile(r"\bFIX:")
 # An orchestrator row of steps 4–6 that says it skipped the step (`4 Skeleton skipped`, `6 Implement skipped (G1)`).
 SKIPPED = re.compile(r"\bskip", re.I)
+# The plan's statement that the Lead made the whole change of a plan without production or test code (step 6 skipped).
+LEAD_DONE = re.compile(r"^[ \t]*+(?:[-*][ \t]++)?+No Dev or Tester work remains\b", re.I | re.M)
 # The non-blocking findings of a Reviewer's verdict line that only ask for what the plan already orders
 # (`NON-BLOCKING 2 (1 plan)`): their owner fixes them without a Lead decision (PlexToJellyfinSync#292).
 PLAN_FINDINGS = re.compile(r"NON-BLOCKING\s+\d+\s*\((\d+)\s+plan\b", re.I)
@@ -1186,6 +1188,12 @@ def code_free_steps(run):
         return heading("steps 4–5 — not applicable (*Changes without production or test code*)") + [
             orchestrator_log(run, "4-5 Skipped", "no production or test code: see *Verification without tests*")]
     tester = tester_named(run)
+    if lead_made_change(run) and not run.of(DEV, {"6"}):
+        if run.of(ORCHESTRATOR, {"6"}, word="skip"):
+            return None
+        return heading("step 6 — not due: plan.md says the Lead made the whole change (`No Dev or Tester work "
+                       "remains`)") + [orchestrator_log(run, "6 Skipped", "the Lead made the whole change in step "
+                                                        f"{run.plan_step}: no Dev or Tester work remains")]
     if not run.of(DEV, {"6"}):
         extra = "; then the Tester's share the plan names" if tester else " (no Tester's share in the plan)"
         return heading(f"step 6 — the Dev's edits{extra}; no *Test with coverage*, no *Coverage gate*") + \
@@ -1198,6 +1206,14 @@ def code_free_steps(run):
             "tests*, *Documentation updates*); a dry-run artifact as a patch file outside the working tree, checked with "
             f"git apply --check, its path in the report; {BASE_HANDOVER}")
     return None
+
+
+def lead_made_change(run):
+    """True when plan.md states, on a line of its own outside comments, `No Dev or Tester work remains`: the Lead made
+    the whole change of a plan without production or test code in its plan step (a decision-record edit), so step 6
+    launches no member (DockerUpdateGuard#621)."""
+    text = plan_check().strip_comments(run.plan or "")
+    return bool(LEAD_DONE.search(EMPHASIS.sub("", text)))
 
 
 def tester_named(run):

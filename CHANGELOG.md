@@ -38,6 +38,9 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 - [Core] `plan-check.py` no longer reads a `.mdx` or `.mdc` name as a path before `.squad/project.md` or the *Test
   doubles*, so a growth count before their name counts again, as in v2026.11.15 (#505)
 
+- [Core] A plan without production or test code whose whole change the Lead made in its plan step says `No Dev or
+  Tester work remains` on a line of its own; `squad-next.py` then prints the `6 Skipped` row instead of a Dev launch
+  (#519)
 - [Core] `squad-next.py` reads a task row's file with its extension in parentheses (`X.razor(.cs)`,
   `X.razor(.cs, .css)`) as each file it names, so a committed skeleton of them no longer reads as unchanged (#510)
 - [Core] `squad-next.py` reads a task row's path short of the repository root (`Components/Pages/X.cs`) as the

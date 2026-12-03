@@ -137,8 +137,10 @@ gate* **not applicable**; the tier and its other steps stay. The Lead then names
 in `plan.md` where and by whom each acceptance criterion is verified instead (a workflow step, a PR dry run, an image
 build, a read-only check); `squad-next.py` prints the row that logs the skipped steps. Step 6 is the Dev's
 edits, then, in mode `coverage`, the Tester's share where *Verification without tests* or *Documentation updates*
-names the Tester (test documentation, a dry-run artifact: *Dry-run artifacts*); step 7 runs the gates without the
-*Coverage gate* (`gate-stamp.py`). The Reviewer checks that the section exists and covers every criterion and that
+names the Tester (test documentation, a dry-run artifact: *Dry-run artifacts*); when the Lead made the whole change
+in its plan step (a decision-record edit), `plan.md` says `No Dev or Tester work remains` on a line of its own and
+step 6 launches no member (`squad-next.py` prints the row). Step 7 runs the gates without the *Coverage gate*
+(`gate-stamp.py`). The Reviewer checks that the section exists and covers every criterion and that
 the diff really holds no production or test code; otherwise the skip is blocking. If such code changes after all,
 steps 4–6 apply again.
 

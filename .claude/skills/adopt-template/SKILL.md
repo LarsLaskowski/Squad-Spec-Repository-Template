@@ -228,6 +228,12 @@ Rules that hold throughout:
      *Scope of a fork pull request* a required check of `main` and to require approval for workflow runs of outside
      contributors (repository settings, *Actions*); neither can be set from a PR. A refresh that leaves the file in
      place does not ask again: the settings are made once.
+     In a public target the workflow runs only with an Actions policy that allows `pull_request_target` for it (GitHub
+     blocks that event in public repositories by default since 2026-12-02, and every run then ends in
+     `startup_failure`, a failure mail for each pull request): ask the user for a policy in *Settings*, *Actions*,
+     *Policies*, enforcement *Active*, targeting only the workflow path `.github/workflows/fork-scope.yml`, with
+     *Restrict events* allowing `pull_request_target` alone and *Restrict actors* off. When the target already has
+     the file, ask once as well if its `fork-scope.yml` runs end in `startup_failure`.
    - `.squad/decisions.md`, `.squad/agents/*/history.md` and `.squad/agents/*/charter.md` from older template
      versions are removed by the apply step (the charters now live in `.claude/agents/`; nothing read or wrote
      the other two, process decisions are in `docs/decisions/process.md`). An entry in `decisions.md` that is

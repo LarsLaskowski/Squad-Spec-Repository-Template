@@ -6,6 +6,9 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
+- [Skill] `adopt-template` asks for the Actions policy that lets `fork-scope.yml` run in a public target, where GitHub
+  blocks `pull_request_target` by default and every run ends in `startup_failure`
+
 ## v2026.12.1 — 2026-12-03
 
 - [Core] `squad-next.py` takes a Lead's `FIX:` item that opens with a reviewing member but names the Dev or the Tester

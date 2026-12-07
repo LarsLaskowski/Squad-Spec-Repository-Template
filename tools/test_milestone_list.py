@@ -106,6 +106,15 @@ class TestMilestoneList(unittest.TestCase):
         _, out, _ = run(FakeGitHub(found), "--repo", REPO)
         self.assertIn('- "1.5" — no description (open 2, closed 0) — passed by the finished work of "2.0"', out)
 
+    def test_a_parking_lot_title_with_a_number_passes_no_release(self):
+        # Release review of #542: `M9 – Later` has a number but no version and marked the next release as passed.
+        found = [milestone("M7 \u2013 Companion (v1.0.0)", state="closed", closed=9),
+                 milestone("M8 \u2013 Analysis features (v1.1.0)", opened=4, closed=6),
+                 milestone("M9 \u2013 Later", closed=3)]
+        _, out, _ = run(FakeGitHub(found), "--repo", REPO)
+        self.assertNotIn("passed by", out)
+        self.assertIn('New milestones: only above "M8 \u2013 Analysis features (v1.1.0)"', out)
+
     def test_the_issue_milestone_is_named(self):
         fake = FakeGitHub([milestone("1.4")], issues={12: {"milestone": {"title": "1.4"}}, 13: {"milestone": None}})
         self.assertIn("Issue #12: milestone \"1.4\"", run(fake, "--repo", REPO, "--issue", "12")[1])

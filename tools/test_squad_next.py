@@ -566,6 +566,18 @@ class TestCodeSteps(NextTest):
                 self.setUp()
                 self.assert_fix_corrected(fix)
 
+    def test_reviewer_items_with_an_imperative_or_a_delta_round_are_notes(self):
+        # Release review of #542: v2026.12.1 took these as notes; the narrowed form must too.
+        for item in ("Reviewer \u2014 verify AC7 in the delta round", "Reviewer to re-check AC7 in the delta round",
+                     "Security \u2014 delta round covers the escape", "Reviewer: AC7 in the delta round"):
+            with self.subTest(item=item):
+                self.assertTrue(self.tool.is_fix_note(item), item)
+                self.assertIsNone(self.tool.verdict_problem("squad-lead", "RESULT: DECIDED \u2014 FIX: Dev \u2014 "
+                                                            f"reword the message; {item}"), item)
+        for item in ("Security \u2014 escape the path", "Security finding 2 \u2014 escape the path",
+                     "Reviewer \u2014 rewrite the test"):
+            self.assertFalse(self.tool.is_fix_note(item), item)
+
     def test_a_step_6_decide_item_with_a_verb_of_reviewing_is_a_note(self):
         self.implemented()
         self.repo.log(row("6 Decide", "Lead", "RESULT: DECIDED \u2014 FIX: Security confirms the path is escaped", 9000))

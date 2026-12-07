@@ -12,8 +12,8 @@ the remote sessions, `.squad/team.md`, *Reading GitHub*),
   title with numbers compared as numbers (`1.4` < `1.4.1` < `1.5` < `1.10`), so an intermediate version's place shows;
   a milestone below one, open or closed (released), that already has closed issues is marked as passed by that
   finished work (no recommendation, `.squad/routing.md`, *Milestones of follow-up issues*), and a last line says where
-  a new milestone may go: only above the highest milestone with closed issues. A title without a number (`Backlog`)
-  takes no part in that order.
+  a new milestone may go: only above the highest milestone with closed issues. A title without a dotted version
+  (`Backlog`, `M9 – Later`) takes no part in that order.
   Due dates are left out: milestones are matched by theme, never by date.
 
 The repository is `--repo owner/name`, else the `origin` remote's (a github.com URL or the session proxy's
@@ -88,20 +88,29 @@ def one_line(text):
     return " ".join((text or "").split())
 
 
+VERSION = re.compile(r"\d{1,9}(?:\.\d{1,9})+")
+
+
+def version_key(title):
+    """The dotted version a title holds (`1.4`, `M8 – Analysis (v1.1.0)`) as a tuple of numbers, or None: a title
+    without one (`Backlog`, `M9 – Later`) is a parking lot, not a release."""
+    found = VERSION.search(title or "")
+    return tuple(int(part) for part in found.group(0).split(".")) if found else None
+
+
 def finished_work(found):
-    """The milestones, open or closed, that have closed issues and a number in their title, in version order: a title
-    without a number (`Backlog`, `Next`) has no place among the versions and passes none of them."""
-    done = [m for m in found if m.get("closed_issues", 0) and NUMBER_PART.search(m.get("title", ""))]
-    return sorted(done, key=lambda m: natural_key(m.get("title", "")))
+    """The milestones, open or closed, that have closed issues and a dotted version in their title, in version order: a
+    title without one has no place among the releases and passes none of them."""
+    done = [m for m in found if m.get("closed_issues", 0) and version_key(m.get("title", "")) is not None]
+    return sorted(done, key=lambda m: version_key(m.get("title", "")))
 
 
 def passed_by(milestone, done):
     """The title of the lowest milestone of `done` above `milestone`, or None: finished work has passed it."""
-    title = milestone.get("title", "")
-    if not NUMBER_PART.search(title):
+    key = version_key(milestone.get("title", ""))
+    if key is None:
         return None
-    key = natural_key(title)
-    return next((m.get("title", "") for m in done if natural_key(m.get("title", "")) > key), None)
+    return next((m.get("title", "") for m in done if version_key(m.get("title", "")) > key), None)
 
 
 def new_milestone_floor(done):

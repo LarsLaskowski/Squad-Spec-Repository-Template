@@ -88,14 +88,20 @@ def one_line(text):
     return " ".join((text or "").split())
 
 
-VERSION = re.compile(r"\d{1,9}(?:\.\d{1,9})+")
+# A dotted version counts only where a title names its own release: at its start (`1.4`, `v0.9.0`), in parentheses (`M8 –
+# Analysis features (v1.1.0)`) or after `Release`/`Version`; one elsewhere (`After 1.0`, `Go 1.24 upgrade`, `Post-v1.5
+# ideas`) belongs to a parking lot or a theme.
+VERSION_AT_START = re.compile(r"[^\w(]{0,5}v?(\d{1,9}(?:\.\d{1,9})+)", re.I)
+VERSION_NAMED = re.compile(r"(?:\(\s*|\b(?:release|version)\s+)v?(\d{1,9}(?:\.\d{1,9})+)", re.I)
 
 
 def version_key(title):
-    """The dotted version a title holds (`1.4`, `M8 – Analysis (v1.1.0)`) as a tuple of numbers, or None: a title
-    without one (`Backlog`, `M9 – Later`) is a parking lot, not a release."""
-    found = VERSION.search(title or "")
-    return tuple(int(part) for part in found.group(0).split(".")) if found else None
+    """The dotted version a title names as its own release as a tuple of numbers, or None: a title without one
+    (`Backlog`, `M9 – Later`, `After 1.0`) is a parking lot, not a release."""
+    found = VERSION_AT_START.match(title or "") or VERSION_NAMED.search(title or "")
+    if not found:
+        return None
+    return tuple(int(part) for part in found.group(1).split("."))
 
 
 def finished_work(found):
@@ -117,7 +123,7 @@ def new_milestone_floor(done):
     """The line that says where a new milestone may go: only above the highest milestone, open or closed, that has
     closed issues, since a new one below finished work would ship in a smaller release than that work."""
     if not done:
-        return "New milestones: any place (no milestone has closed issues yet)"
+        return "New milestones: any place (no milestone with a dotted version has closed issues yet)"
     top = done[-1].get("title", "")
     return f"New milestones: only above \"{top}\" (the highest with closed issues); never between two existing ones below it"
 

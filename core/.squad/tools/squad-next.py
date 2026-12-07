@@ -205,12 +205,11 @@ DECIDE_FORMAT = ("`RESULT: DECIDED — <option>`; on review findings `FIX: <Dev|
 FIX_OWNER = re.compile(r"^\s*(?:FIX:\s*)?(dev|tester|orchestrator|code officer)\b", re.I)
 # An item of a `FIX:` line addressed to a member who reviews rather than changes (Censio#45: "Reviewer re-applies AC7
 # in the delta round"): a note for that round, owned by no one.
-# The name is followed by a verb of reviewing, after a dash or colon or directly (`Reviewer — re-checks AC7`, `Reviewer
-# re-applies AC7`): an item that opens with the source of a finding (`Security finding 2 — escape the path`) or names
-# work after the dash (`Security — escape the path`) orders work and needs its owner (#531).
-FIX_NOTE = re.compile(r"^\s*(?:FIX:\s*)?(reviewer|security|lead|devil'?s advocate)\s*(?:[\u2014\u2013:]\s*|-\s+)?"
-                      r"(?:(?:to|should|must|will)\s+)?(?:re-\w+|re(?:appl|check|read|view|run|verif)\w*|confirm\w*|"
-                      r"check\w*|read\w*|verif\w*|review\w*|delta\b|AC\d+\b)", re.I)
+# Any item that opens with a reviewing member's name is a note, as in v2026.12.1, except one that opens with the source of a
+# finding (`Security finding 2 — escape the path`, `Reviewer's R2 — add the test`): it orders work and needs its owner
+# (#531). `Security — escape the path` stays a note, an open case of the heuristic (template issue).
+FIX_NOTE = re.compile(r"^\s*(?:FIX:\s*)?(?:reviewer|security|lead|devil'?s advocate)\b", re.I)
+FINDING_SOURCE = re.compile(r"^\s*(?:FIX:\s*)?\w+(?:'s\b|\s+findings?\b|\s+R\d)", re.I)
 # A member who changes code, named later in an item: an item that opens with a reviewing member but names one of them
 # ("Security finding 2 — the Dev escapes the path") orders work, so it is no note.
 FIX_WORKER = re.compile(r"\b(?:dev|tester)\b", re.I)
@@ -1403,7 +1402,7 @@ def unowned_items(result):
 def is_fix_note(item):
     """Whether an item of a `FIX:` line is a note for a reviewing member (`Reviewer — re-checks AC7`) rather than work
     it orders the Dev or the Tester by naming them later (`Security finding 2 — the Dev escapes the path`)."""
-    return bool(FIX_NOTE.match(item)) and not FIX_WORKER.search(item)
+    return bool(FIX_NOTE.match(item)) and not FINDING_SOURCE.match(item) and not FIX_WORKER.search(item)
 
 
 def fix_owners(fix):

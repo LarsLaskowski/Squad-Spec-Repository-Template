@@ -99,7 +99,8 @@ At intake `squad-next.py` warns when the orchestrating session itself runs on a 
 model before the first launch, or state in `log.md` why the run continues on it.
 
 A launch "with the issue text" carries the issue's title, body and the comments that change its scope, pasted into the
-prompt, never just its number or link: a read-only member has no `gh` or GitHub tool.
+prompt, never just its number or link, so every member works from the same text; a read-only member can read GitHub
+with `gh api` (`.squad/team.md`, *Reading GitHub*), which Triage does when it is given issue numbers only.
 
 ## Continuing a member
 

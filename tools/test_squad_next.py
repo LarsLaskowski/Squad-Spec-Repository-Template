@@ -245,6 +245,17 @@ class TestPlanSteps(NextTest):
                           "rejects paths outside the root", 9000))
         self.assertIn("Next: step 4 — Skeleton", self.next())
 
+    def test_a_negation_a_word_before_non_blocking_holds_nothing(self):
+        # Review of #542: "zero non-blocking" and "no further non-blocking" were still read as a note.
+        for verdict in ("VERDICT: APPROVED \u2014 zero non-blocking findings; the fix now rejects paths outside the root",
+                        "VERDICT: APPROVED \u2014 no further non-blocking findings; the fix now rejects paths"):
+            with self.subTest(verdict=verdict):
+                self.setUp()
+                self.repo.write("specs/issue-5/plan.md", plan_text("security", "authentication"))
+                self.repo.log(INTAKE, PLANNED, row("2 Plan challenge", "Devil's Advocate", "VERDICT: NO OBJECTIONS",
+                                                   9000), row("3 Plan security", "Security", verdict, 9000))
+                self.assertIn("Next: step 4 — Skeleton", self.next())
+
     def test_a_run_past_the_plan_is_not_sent_back_for_security_notes(self):
         # Release review of v2026.12: a run refreshed during steps 4-5 was sent back to the step-3 append.
         self.repo.write("specs/issue-5/plan.md", plan_text("security", "authentication")
@@ -547,6 +558,14 @@ class TestCodeSteps(NextTest):
         self.assert_fix_corrected("Security finding 2 \u2014 escape the path")
         self.assert_fix_corrected("Reviewer's R2 \u2014 add the missing test")
 
+    def test_a_step_6_decide_item_naming_work_after_a_dash_is_corrected(self):
+        # Review of #542: a dash or colon after the name alone made the item a note, and the fix was dropped.
+        for fix in ("Security \u2014 escape the path", "Security: escape the path",
+                    "Security-relevant fix: escape the path"):
+            with self.subTest(fix=fix):
+                self.setUp()
+                self.assert_fix_corrected(fix)
+
     def test_a_step_6_decide_item_with_a_verb_of_reviewing_is_a_note(self):
         self.implemented()
         self.repo.log(row("6 Decide", "Lead", "RESULT: DECIDED \u2014 FIX: Security confirms the path is escaped", 9000))
@@ -603,6 +622,15 @@ class TestCodeSteps(NextTest):
         self.repo.write("specs/issue-5/plan.md", plan_text(signatures=signatures))
         self.repo.log(INTAKE, PLANNED, SKIPPED)
         self.assertIn("Next: step 4 — Skeleton", self.next())
+
+    def test_a_plan_that_says_step_4_is_not_due_gets_no_skeleton(self):
+        # Review of #542: a negated statement turned the skeleton on.
+        for signatures in ("No public API changes; step 4 due: no.", "No public API changes. No step 4 due."):
+            with self.subTest(signatures=signatures):
+                self.setUp()
+                self.repo.write("specs/issue-5/plan.md", plan_text(signatures=signatures))
+                self.repo.log(INTAKE, PLANNED, SKIPPED)
+                self.assertNotIn("Next: step 4", self.next())
 
     def test_documentation_updates_come_after_the_code(self):
         self.implemented(documentation="- README.md: the new flag")
@@ -1538,6 +1566,17 @@ class TestReviewAndAfter(NextTest):
         self.assertIn("Next: step 12 — Wrap-up", out, "a Triage row is no lessons row")
         self.assertNotIn("Triage (only for follow-up issues", out, "a skip row ends the Triage offer in step 12")
 
+    def test_a_pr_row_under_another_name_completes_step_10(self):
+        # Review of #542: an in-flight run that logged `10 PR opened` was sent back to open the PR again.
+        self.implemented()
+        self.stamp()
+        self.repo.log(self.reviewed("8 Review", "VERDICT: APPROVE", 60000),
+                      row("9 PR approval", "Orchestrator", "approved by checklist"),
+                      row("10 Follow-ups", "Orchestrator", "created #7"))
+        self.assertIn("Next: step 10 — Pull request", self.next(), "a follow-up row does not complete step 10")
+        self.repo.log(row("10 PR opened", "Orchestrator", "https://example/pr/9"))
+        self.assertNotIn("Next: step 10", self.next())
+
     def test_triage_result_lines_are_read_back(self):
         problem = self.tool.verdict_problem
         self.assertIsNone(problem("squad-triage", "RESULT: MILESTONES 1 same, 0 existing, 2 new — #12 same"))
@@ -1779,6 +1818,27 @@ class TestReviewFollowUps(NextTest):
         self.assertNotIn("Launch: squad-dev", out)
         self.repo.log(row("8 Fix", "Orchestrator", "PR body reworded"))
         self.assertNotIn("the Lead ordered fixes", self.next(), "an orchestrator fix row closes the step")
+
+    def test_a_verbatim_row_does_not_close_the_other_blocking_findings(self):
+        # Review of #542: `8 Verbatim fix` matched the fix row, and the second blocking finding was never fixed.
+        self.implemented()
+        self.stamp()
+        self.repo.log(self.reviewed("8 Review", "VERDICT: BLOCKING 2 \\| NON-BLOCKING 0", 60000),
+                      row("8 Verbatim fix", "Orchestrator", "verbatim: [BLOCKING, verbatim] README.md line 1"))
+        out = self.next()
+        self.assertIn("Launch: squad-dev, mode fix", out, "one blocking finding is still the Dev's")
+        self.assertNotIn("Next: step 9", out)
+
+    def test_a_decision_of_reviewer_notes_alone_asks_for_no_fix(self):
+        # Review of #542: a notes-only `FIX:` was sent to the orchestrator as work to make.
+        self.implemented()
+        self.stamp()
+        self.repo.log(self.reviewed("8 Review", "VERDICT: BLOCKING 0 \\| NON-BLOCKING 1", 60000),
+                      row("8 Decide", "Lead", "RESULT: DECIDED \u2014 FIX: Reviewer re-checks AC7 in the delta round",
+                          9000))
+        out = self.next()
+        self.assertNotIn("the Lead ordered fixes", out)
+        self.assertIn("Next: step 9 — PR approval", out)
 
     def test_a_decision_without_a_fix_goes_on_to_step_9(self):
         self.implemented()

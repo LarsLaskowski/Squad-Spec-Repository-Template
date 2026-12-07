@@ -943,7 +943,7 @@ ATTACHED = re.compile(r"^[`*_\s]*+(?:[(|][`*_\s]*+)?$")
 
 # A break between two statements of a plan line (`;` or the end of a sentence): a count before it belongs to the path
 # before it, whatever the line goes on to name (#525).
-BREAK = re.compile(r";|[.!?]\s+(?=[A-Z`*_])")
+BREAK = re.compile(r";|[.!?]\s")
 
 
 def unassigned_count(line, match):

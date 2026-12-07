@@ -1128,6 +1128,15 @@ class TestSquadLogTranscripts(unittest.TestCase):
                                             answer("n2", "2026-01-02T16:05:30Z", usage(1, 10, 13_500, 0))])
         sent = reader.agent_rounds(os.path.join(self.session, "subagents", "agent-b2.jsonl"))
         self.assertEqual(len(sent), 2, "a new task after a notification starts a round of its own")
+        # Review of #542: the same task before the notification is a round of its own too.
+        self.agent("b3", "squad-reviewer", [prompt("2026-01-02T16:00:00Z"),
+                                            answer("n3", "2026-01-02T16:02:00Z", usage(1, 10, 13_000, 0)),
+                                            prompt("2026-01-02T16:05:00Z", "Fix: the finding on line 42"),
+                                            prompt("2026-01-02T16:05:02Z",
+                                                   "<task-notification>build finished</task-notification>"),
+                                            answer("n4", "2026-01-02T16:05:30Z", usage(1, 10, 13_500, 0))])
+        before = reader.agent_rounds(os.path.join(self.session, "subagents", "agent-b3.jsonl"))
+        self.assertEqual(len(before), 2, "a new task before a notification starts a round of its own")
         # A tool call other than the handback that got no result does not swallow a continuation.
         self.agent("a6", "squad-lead", [prompt("2026-01-02T12:00:00Z"),
                                         answer("r1", "2026-01-02T12:01:00Z", usage(1, 10, 9_000, 0), tools=["t1"]),

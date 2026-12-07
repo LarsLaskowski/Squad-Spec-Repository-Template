@@ -672,7 +672,8 @@ class TestPlanCheck(unittest.TestCase):
         for line in ("- docs/areas/storage.md gains the retention section (+300 words); .squad/project.md: one pointer",
                      "- `docs/areas/storage.md`: new section *Retention* (about +300 words); `.squad/project.md` gets "
                      "a one-line pointer", "- docs/areas/storage.md gains a section (+300 words). `.squad/project.md` "
-                     "gets a pointer", "- docs/areas/api.md: +400 words for the new endpoint; docs/UNIT_TESTS.md *Test "
+                     "gets a pointer", "- docs/areas/storage.md gains a section (+300 words). .squad/project.md gets a "
+                     "pointer", "- docs/areas/api.md: +400 words for the new endpoint; docs/UNIT_TESTS.md *Test "
                      "doubles* unchanged"):
             closed = PLAN + "\n## Documentation updates\n\n" + line + "\n"
             self.assertEqual(self.script.check(self.feature(plan=closed))[1], [], line)

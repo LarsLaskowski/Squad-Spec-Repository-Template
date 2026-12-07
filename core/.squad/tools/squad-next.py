@@ -2107,17 +2107,11 @@ def review_outcome(run, rows, blocking, nonblocking):
     ordered = bool(decided) and fix_ordered(decided[-1].result)
     if not blocking and not ordered:
         return None
-    fixed = [row for row in run.rows if row.index > last and (row.who in (DEV, TESTER) or (
-        row.who == ORCHESTRATOR and row.number in ("8", "11") and re.search(r"\bfix", row.step, re.I)))]
-    if fixed:
+    if fix_logged(run, last):
         return None
     what = "blocking findings" if blocking else "the fixes the Lead ordered"
     if ordered and not blocking and run.base_tier not in ("docs", "patch") and not owned_by_members(decided[-1]):
-        return heading("step 8 — the Lead ordered fixes for the orchestrator or the Code Officer alone: no Dev or Tester "
-                       "launch") + [
-            DO + "make them yourself (the Code Officer's only through its launch), commit, then log "
-            + orchestrator_log(run, run.step_cell("8", "Fix"), "<what was changed>").strip()
-            + " and run the gate stamp again, then a delta round"]
+        return orchestrator_only_fixes(run)
     if run.base_tier in ("docs", "patch"):
         return heading(f"step 8 — {what} (tiers docs and patch)") + [
             DO + "fix them yourself whichever member the Lead names, commit and run the gate stamp again; then a delta "
@@ -2132,6 +2126,22 @@ def review_outcome(run, rows, blocking, nonblocking):
         purpose="code and documentation") + launch(
         run, TESTER, "coverage", run.step_cell("8", FIX_TESTS), "the blocking findings on tests, the head SHA",
         purpose="tests") + verbatim
+
+
+def fix_logged(run, last):
+    """True when a Dev or Tester row, or an orchestrator `Fix` row of step 8 or 11, follows the review row `last`."""
+    return any(row.index > last and (row.who in (DEV, TESTER) or (
+        row.who == ORCHESTRATOR and row.number in ("8", "11") and re.search(r"\bfix", row.step, re.I)))
+               for row in run.rows)
+
+
+def orchestrator_only_fixes(run):
+    """The step-8 lines for a Lead decision whose fixes are the orchestrator's or the Code Officer's alone (#535)."""
+    return heading("step 8 — the Lead ordered fixes for the orchestrator or the Code Officer alone: no Dev or Tester "
+                   "launch") + [
+        DO + "make them yourself (the Code Officer's only through its launch), commit, then log "
+        + orchestrator_log(run, run.step_cell("8", "Fix"), "<what was changed>").strip()
+        + " and run the gate stamp again, then a delta round"]
 
 
 def owned_by_members(decision):

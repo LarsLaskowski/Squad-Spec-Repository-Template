@@ -413,6 +413,12 @@ def opened_by_notification(record):
     return any(isinstance(text, str) and text.lstrip().startswith("<task-notification>") for text in texts)
 
 
+def note_notification(current, record):
+    """Record on a round without a response whether its latest message is a task notification (#524)."""
+    if current["responses"] == 0 and is_message_to_agent(record):
+        current["notified"] = opened_by_notification(record)
+
+
 def merged_repeats(rounds):
     """The rounds with each one that a task notification opened folded into the previous one: a notification carries
     no new task, so the agent's work after it — a report re-sent after a background wait of its own
@@ -449,8 +455,7 @@ def agent_rounds(path):
         if splitter.starts(record, current is not None and current["responses"] > 0) or current is None:
             current = new_round()
             rounds.append(current)
-        if current["responses"] == 0 and is_message_to_agent(record):
-            current["notified"] = opened_by_notification(record)
+        note_notification(current, record)
         stamp = timestamp(record)
         if stamp is not None:
             current["start"] = current["start"] or stamp

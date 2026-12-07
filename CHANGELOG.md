@@ -8,6 +8,24 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 - [Skill] `adopt-template` asks for the Actions policy that lets `fork-scope.yml` run in a public target, where GitHub
   blocks `pull_request_target` by default and every run ends in `startup_failure`
+- [Core] `session-usage.py` makes a task sent right after a task notification a round of its own (#524)
+- [Core] `plan-check.py` assigns a count that a `;` or a sentence end closes to its own path and warns of none on a line
+  that says the name is unchanged (#525)
+- [Core] `squad-next.py` stops offering Triage once its row or skip row exists and offers a `no follow-up issues` skip
+  (#526); counts neither a negated `no non-blocking` nor an item that opens with a finding's source as a note
+  (#529, #531); closes step 8 for orchestrator-only fixes with an orchestrator row; names step 4 when *Signatures* says
+  it is due; counts only the working-record and PR rows as step 10 (#535, #540); says on tiers `docs` and `patch` that
+  the orchestrator makes every ordered fix (#539)
+- [Core] `squad-log.py` refuses a `7 Manual test` row of another member than the Product Manager (#535)
+- [Core] `milestone-list.py` marks an open milestone that finished work of a higher one has passed, and Triage, the
+  routing and the orchestration rules never recommend or propose one; its last line says a new milestone goes only above
+  the highest one with closed issues (#538)
+- [Core] The Lead's plan states a method's line count against the analyzer limit for a patch edit and a repetition count
+  one Tester launch finishes (#537, #541); the Tester checks wrapper assertions and names each new test's smallest
+  passing change, hands back its full report once, and writes a dry-run artifact as a checked patch file (#536, #535,
+  #540); the Reviewer states a stale comment verbatim on tiers `docs` and `patch` (#539)
+- [Core] Read-only members read GitHub with `gh api`: `orchestration.md` and the Devil's Advocate no longer say they
+  cannot (#533)
 
 ## v2026.12.1 — 2026-12-03
 

@@ -9,7 +9,11 @@ the remote sessions, `.squad/team.md`, *Reading GitHub*),
   mode `follow-up` and logs the skip;
 - the milestone of the run's issue (`--issue N`), or `none`;
 - every open milestone with its title, its description on one line and its open and closed issue counts, ordered by
-  title with numbers compared as numbers (`1.4` < `1.4.1` < `1.5` < `1.10`), so an intermediate version's place shows.
+  title with numbers compared as numbers (`1.4` < `1.4.1` < `1.5` < `1.10`), so an intermediate version's place shows;
+  a milestone below one, open or closed (released), that already has closed issues is marked as passed by that
+  finished work (no recommendation, `.squad/routing.md`, *Milestones of follow-up issues*), and a last line says where
+  a new milestone may go: only above the highest milestone with closed issues. A title without a number (`Backlog`)
+  takes no part in that order.
   Due dates are left out: milestones are matched by theme, never by date.
 
 The repository is `--repo owner/name`, else the `origin` remote's (a github.com URL or the session proxy's
@@ -84,6 +88,31 @@ def one_line(text):
     return " ".join((text or "").split())
 
 
+def finished_work(found):
+    """The milestones, open or closed, that have closed issues and a number in their title, in version order: a title
+    without a number (`Backlog`, `Next`) has no place among the versions and passes none of them."""
+    done = [m for m in found if m.get("closed_issues", 0) and NUMBER_PART.search(m.get("title", ""))]
+    return sorted(done, key=lambda m: natural_key(m.get("title", "")))
+
+
+def passed_by(milestone, done):
+    """The title of the lowest milestone of `done` above `milestone`, or None: finished work has passed it."""
+    title = milestone.get("title", "")
+    if not NUMBER_PART.search(title):
+        return None
+    key = natural_key(title)
+    return next((m.get("title", "") for m in done if natural_key(m.get("title", "")) > key), None)
+
+
+def new_milestone_floor(done):
+    """The line that says where a new milestone may go: only above the highest milestone, open or closed, that has
+    closed issues, since a new one below finished work would ship in a smaller release than that work."""
+    if not done:
+        return "New milestones: any place (no milestone has closed issues yet)"
+    top = done[-1].get("title", "")
+    return f"New milestones: only above \"{top}\" (the highest with closed issues); never between two existing ones below it"
+
+
 def report(repository, found, issue=None, issue_title=None):
     """The lines to print for the milestones `found` and the run's issue."""
     lines = [f"Repository: {repository}"]
@@ -94,11 +123,14 @@ def report(repository, found, issue=None, issue_title=None):
     if issue is not None:
         lines.append(f"Issue #{issue}: milestone " + (f"\"{issue_title}\"" if issue_title else "none"))
     lines.append("Open milestones:" if opened else "Open milestones: none (a new one needs the Product Manager)")
+    done = finished_work(found)
     for milestone in opened:
         description = one_line(milestone.get("description"))
+        passed = passed_by(milestone, done)
+        note = f" — passed by the finished work of \"{passed}\": no recommendation" if passed else ""
         lines.append(f"- \"{milestone.get('title', '')}\" — {description or 'no description'} "
-                     f"(open {milestone.get('open_issues', 0)}, closed {milestone.get('closed_issues', 0)})")
-    return lines
+                     f"(open {milestone.get('open_issues', 0)}, closed {milestone.get('closed_issues', 0)}){note}")
+    return lines + [new_milestone_floor(done)]
 
 
 def main(argv=None, fetch=gh):

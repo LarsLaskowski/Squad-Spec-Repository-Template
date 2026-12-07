@@ -72,6 +72,40 @@ class TestMilestoneList(unittest.TestCase):
         self.assertIn("- \"1.4\" — no description (open 0, closed 0)", out)
         self.assertNotIn("2026-01-01", out, "due dates are never printed")
 
+    def test_a_milestone_below_finished_work_of_a_higher_one_is_marked_passed(self):
+        # Template#538: fixes assigned to it would ship in a smaller release than the finished work of the higher one.
+        found = [milestone("1.0.1", opened=1), milestone("1.1", opened=2, closed=4), milestone("1.2", opened=3)]
+        _, out, _ = run(FakeGitHub(found), "--repo", REPO)
+        lines = {line.split("\"")[1]: line for line in out.splitlines() if line.startswith("- ")}
+        self.assertIn('passed by the finished work of "1.1"', lines["1.0.1"])
+        self.assertNotIn("passed by", lines["1.1"], "the milestone with the finished work is not passed")
+        self.assertNotIn("passed by", lines["1.2"], "a higher milestone without finished work is open")
+
+    def test_a_new_milestone_may_only_go_above_the_highest_one_with_closed_issues(self):
+        # Template#538: closed (released) milestones count too.
+        found = [milestone("1.0", state="closed", closed=5), milestone("1.1", opened=2, closed=1),
+                 milestone("1.2", opened=3)]
+        _, out, _ = run(FakeGitHub(found), "--repo", REPO)
+        self.assertIn('New milestones: only above "1.1"', out)
+        _, out, _ = run(FakeGitHub([milestone("1.0", opened=1)]), "--repo", REPO)
+        self.assertIn("New milestones: any place", out)
+        _, out, _ = run(FakeGitHub([milestone("2.0", state="closed", closed=2), milestone("1.0", opened=1)]),
+                        "--repo", REPO)
+        self.assertIn('New milestones: only above "2.0"', out, "a release above every open milestone")
+
+    def test_a_title_without_a_number_passes_no_version(self):
+        # Review of #542: `Backlog` sorted above every version and marked them all passed.
+        found = [milestone("1.4", opened=1), milestone("Backlog", opened=5, closed=3)]
+        _, out, _ = run(FakeGitHub(found), "--repo", REPO)
+        self.assertNotIn("passed by", out)
+        self.assertIn("New milestones: any place", out)
+
+    def test_a_released_milestone_above_an_open_one_passes_it(self):
+        # Review of #542: only open milestones above were read.
+        found = [milestone("1.5", opened=2), milestone("2.0", state="closed", closed=5)]
+        _, out, _ = run(FakeGitHub(found), "--repo", REPO)
+        self.assertIn('- "1.5" — no description (open 2, closed 0) — passed by the finished work of "2.0"', out)
+
     def test_the_issue_milestone_is_named(self):
         fake = FakeGitHub([milestone("1.4")], issues={12: {"milestone": {"title": "1.4"}}, 13: {"milestone": None}})
         self.assertIn("Issue #12: milestone \"1.4\"", run(fake, "--repo", REPO, "--issue", "12")[1])

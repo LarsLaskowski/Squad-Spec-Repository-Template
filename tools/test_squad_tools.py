@@ -50,13 +50,20 @@ class TestSquadLog(unittest.TestCase):
     def tearDown(self):
         self.dir.cleanup()
 
-    def refused(self, rows, step, result):
+    def refused(self, rows, step, result, member="Orchestrator"):
         root = os.path.join(self.dir.name, "repo")
         path = os.path.join(root, "specs", "feature-7-x", "log.md")
         write(path, "| Date | Step | Member | Result |\n| - | - | - | - |\n" + "".join(
             f"| 2026-01-02 | {cells} |\n" for cells in rows))
-        args = types.SimpleNamespace(member="Orchestrator", step=step, result=result, folder="feature-7-x")
+        args = types.SimpleNamespace(member=member, step=step, result=result, folder="feature-7-x")
         return self.script.refused_row(root, path, args)
+
+    def test_refuses_a_manual_test_row_of_another_member(self):
+        # Template#535: a row logged for `User` could not be replaced and stayed in the log.
+        reason = self.refused([], "7 Manual test", "PASS AC1", member="User")
+        self.assertIn("`Product Manager`", reason)
+        self.assertIsNone(self.refused([], "7 Manual test", "PASS AC1", member="Product Manager"))
+        self.assertIsNone(self.refused([], "7 Manual test skipped", "no manual check", member="Orchestrator"))
 
     def test_refuses_an_untagged_verbatim_row(self):
         # Censio#244: a plain verbatim row counted as one blocking finding, so the Lead's decide stayed due.
@@ -1112,6 +1119,24 @@ class TestSquadLogTranscripts(unittest.TestCase):
         twice = reader.agent_rounds(os.path.join(self.session, "subagents", "agent-b1.jsonl"))
         self.assertEqual([(r["responses"], r["tool_uses"], r["report"]) for r in twice],
                          [(3, 1, "RESULT: DONE full report")], "both stops are one round")
+        # Template #524: a task sent right after a notification, before the agent answers, is a round of its own.
+        self.agent("b2", "squad-reviewer", [prompt("2026-01-02T16:00:00Z"),
+                                            answer("n1", "2026-01-02T16:02:00Z", usage(1, 10, 13_000, 0)),
+                                            prompt("2026-01-02T16:05:00Z",
+                                                   "<task-notification>build finished</task-notification>"),
+                                            prompt("2026-01-02T16:05:03Z", "Fix: the finding on line 42"),
+                                            answer("n2", "2026-01-02T16:05:30Z", usage(1, 10, 13_500, 0))])
+        sent = reader.agent_rounds(os.path.join(self.session, "subagents", "agent-b2.jsonl"))
+        self.assertEqual(len(sent), 2, "a new task after a notification starts a round of its own")
+        # Review of #542: the same task before the notification is a round of its own too.
+        self.agent("b3", "squad-reviewer", [prompt("2026-01-02T16:00:00Z"),
+                                            answer("n3", "2026-01-02T16:02:00Z", usage(1, 10, 13_000, 0)),
+                                            prompt("2026-01-02T16:05:00Z", "Fix: the finding on line 42"),
+                                            prompt("2026-01-02T16:05:02Z",
+                                                   "<task-notification>build finished</task-notification>"),
+                                            answer("n4", "2026-01-02T16:05:30Z", usage(1, 10, 13_500, 0))])
+        before = reader.agent_rounds(os.path.join(self.session, "subagents", "agent-b3.jsonl"))
+        self.assertEqual(len(before), 2, "a new task before a notification starts a round of its own")
         # A tool call other than the handback that got no result does not swallow a continuation.
         self.agent("a6", "squad-lead", [prompt("2026-01-02T12:00:00Z"),
                                         answer("r1", "2026-01-02T12:01:00Z", usage(1, 10, 9_000, 0), tools=["t1"]),

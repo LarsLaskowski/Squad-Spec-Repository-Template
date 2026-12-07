@@ -209,8 +209,8 @@ FIX_OWNER = re.compile(r"^\s*(?:FIX:\s*)?(dev|tester|orchestrator|code officer)\
 # re-applies AC7`): an item that opens with the source of a finding (`Security finding 2 — escape the path`) or names
 # work after the dash (`Security — escape the path`) orders work and needs its owner (#531).
 FIX_NOTE = re.compile(r"^\s*(?:FIX:\s*)?(reviewer|security|lead|devil'?s advocate)\s*(?:[\u2014\u2013:]\s*|-\s+)?"
-                      r"(?:re-\w+|re(?:applies|checks?|reads?|views?|runs?)|confirms?|checks?|reads?|verifies|reviews?)\b",
-                      re.I)
+                      r"(?:(?:to|should|must|will)\s+)?(?:re-\w+|re(?:appl|check|read|view|run|verif)\w*|confirm\w*|"
+                      r"check\w*|read\w*|verif\w*|review\w*|delta\b|AC\d+\b)", re.I)
 # A member who changes code, named later in an item: an item that opens with a reviewing member but names one of them
 # ("Security finding 2 — the Dev escapes the path") orders work, so it is no note.
 FIX_WORKER = re.compile(r"\b(?:dev|tester)\b", re.I)

@@ -419,8 +419,8 @@ orchestrator first runs `python3 .squad/tools/milestone-list.py --issue <number>
 `--issue`) and hands its output with the issues to Triage; when it prints `Milestones ever: no`, Triage is not
 launched and an Orchestrator row logs the skip. The orchestrator assigns each existing milestone Triage recommends and
 creates a new one only once the Product Manager agrees (`orchestration.md`, *New milestones*). A milestone that
-lies below finished work of a higher one (`milestone-list.py` marks it: a higher open milestone already has closed
-issues) is never recommended, never `same` and never proposed new: a fix there would ship in a smaller release than
+lies below finished work of a higher one (`milestone-list.py` marks it: a higher milestone, open or closed,
+already has closed issues) is never recommended, never `same` and never proposed new: a fix there would ship in a smaller release than
 work already done; the issue goes to the next open milestone above the released ones, or to an existing milestone that
 finished work has not passed. The pull request never
 waits for this: an issue stays without a milestone until it is assigned.

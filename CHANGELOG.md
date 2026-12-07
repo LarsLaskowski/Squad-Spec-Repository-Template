@@ -6,6 +6,11 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
+- [Core] `squad-next.py` again reads a reviewer note with an imperative (`Reviewer — verify AC7`), `to re-check`, a
+  criterion id or a delta round as a note, not as an item without an owner; `milestone-list.py` takes only a title with
+  a dotted version into the order of finished work, so a parking-lot milestone such as `M9 – Later` no longer marks the
+  next release as passed; `routing.md` names closed milestones in that rule (#542)
+
 - [Skill] `adopt-template` asks for the Actions policy that lets `fork-scope.yml` run in a public target, where GitHub
   blocks `pull_request_target` by default and every run ends in `startup_failure`
 - [Core] `session-usage.py` makes a task sent right after a task notification a round of its own (#524)

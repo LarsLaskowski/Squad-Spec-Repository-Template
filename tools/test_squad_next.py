@@ -558,25 +558,21 @@ class TestCodeSteps(NextTest):
         self.assert_fix_corrected("Security finding 2 \u2014 escape the path")
         self.assert_fix_corrected("Reviewer's R2 \u2014 add the missing test")
 
-    def test_a_step_6_decide_item_naming_work_after_a_dash_is_corrected(self):
-        # Review of #542: a dash or colon after the name alone made the item a note, and the fix was dropped.
-        for fix in ("Security \u2014 escape the path", "Security: escape the path",
-                    "Security-relevant fix: escape the path"):
-            with self.subTest(fix=fix):
-                self.setUp()
-                self.assert_fix_corrected(fix)
-
-    def test_reviewer_items_with_an_imperative_or_a_delta_round_are_notes(self):
-        # Release review of #542: v2026.12.1 took these as notes; the narrowed form must too.
+    def test_reviewer_items_are_notes_as_in_v2026_12_1(self):
+        # Release review of #543: the conservative form keeps every item that opens with a reviewing member a note.
         for item in ("Reviewer \u2014 verify AC7 in the delta round", "Reviewer to re-check AC7 in the delta round",
-                     "Security \u2014 delta round covers the escape", "Reviewer: AC7 in the delta round"):
+                     "Security \u2014 delta round covers the escape", "Reviewer: AC7 in the delta round",
+                     "Reviewer \u2014 the delta round re-checks AC7", "Reviewer (delta round) re-checks AC7",
+                     "Reviewer \u2014 round 2 re-checks AC7", "Reviewer \u2014 looks at AC7 again",
+                     "Reviewer \u2014 validates AC7"):
             with self.subTest(item=item):
                 self.assertTrue(self.tool.is_fix_note(item), item)
                 self.assertIsNone(self.tool.verdict_problem("squad-lead", "RESULT: DECIDED \u2014 FIX: Dev \u2014 "
                                                             f"reword the message; {item}"), item)
-        for item in ("Security \u2014 escape the path", "Security finding 2 \u2014 escape the path",
-                     "Reviewer \u2014 rewrite the test"):
-            self.assertFalse(self.tool.is_fix_note(item), item)
+        for item in ("Security finding 2 \u2014 escape the path", "Reviewer's R2 \u2014 add the missing test",
+                     "Security findings 1 and 2 \u2014 escape the path", "Reviewer R3 \u2014 add the test"):
+            with self.subTest(item=item):
+                self.assertFalse(self.tool.is_fix_note(item), item)
 
     def test_a_step_6_decide_item_with_a_verb_of_reviewing_is_a_note(self):
         self.implemented()

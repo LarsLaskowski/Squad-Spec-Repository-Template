@@ -115,6 +115,22 @@ class TestMilestoneList(unittest.TestCase):
         self.assertNotIn("passed by", out)
         self.assertIn('New milestones: only above "M8 \u2013 Analysis features (v1.1.0)"', out)
 
+    def test_a_dotted_version_outside_a_release_position_passes_no_release(self):
+        # Release review of #543: `After 1.0` or `Go 1.24 upgrade` are parking lots, not releases.
+        for title in ("After 1.0", "Go 1.24 upgrade", "Post-v1.5 ideas", "Cleanup 2026.03"):
+            with self.subTest(title=title):
+                found = [milestone("1.4", opened=1), milestone(title, opened=2, closed=3)]
+                _, out, _ = run(FakeGitHub(found), "--repo", REPO)
+                self.assertNotIn("passed by", out)
+                self.assertIn("New milestones: any place (no milestone with a dotted version", out)
+
+    def test_a_dotted_version_in_a_release_position_is_a_release(self):
+        for title in ("1.4", "v1.4.0", "M8 \u2013 Analysis (v1.4.0)", "Release 1.4", "Version 1.4.0"):
+            with self.subTest(title=title):
+                found = [milestone("1.3", opened=1), milestone(title, state="closed", closed=2)]
+                _, out, _ = run(FakeGitHub(found), "--repo", REPO)
+                self.assertIn("passed by the finished work of", out)
+
     def test_the_issue_milestone_is_named(self):
         fake = FakeGitHub([milestone("1.4")], issues={12: {"milestone": {"title": "1.4"}}, 13: {"milestone": None}})
         self.assertIn("Issue #12: milestone \"1.4\"", run(fake, "--repo", REPO, "--issue", "12")[1])

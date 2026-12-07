@@ -2193,7 +2193,7 @@ def pull_request(run):
                 run, TESTER, "coverage", "6 Coverage (matrix)", f"the MISSING criteria, {BASE_HANDOVER}")
         lines.append("  Matrix: plan-check.py --matrix passes; fill in each result still to record")
     early = run.of(ORCHESTRATOR, {"7"}, word="draft")
-    lines += [TRIAGE_DUE.format("this run created")] + triage_launch(run, "10 Triage")
+    lines += triage_lines(run, "10 Triage", "this run created")
     return heading("step 10 — Pull request") + lines + [
         DO + "post the working record (the matrix, plan.md, log.md; a feature also spec.md and tasks.md) as one comment "
         "(a part too long for it as a permalink, the log table then from this row on: squad-issue step 10), "
@@ -2217,18 +2217,34 @@ def after_pr(run):
         orchestrator_log(run, "11 Ready for review", "marked ready for review")] + due
 
 
+def triage_done(run, step):
+    """True when the step has a Triage row or an Orchestrator `… Triage skipped` row: its launch is no longer due
+    (#526)."""
+    number = step.split(" ", 1)[0]
+    return bool(run.of(TRIAGE, {number}) or run.of(ORCHESTRATOR, {number}, word=TRIAGE_ROW.pattern))
+
+
+def triage_lines(run, step, created):
+    """The lines that ask for Triage's launch for the follow-up issues of the step, none once `triage_done`."""
+    if triage_done(run, step):
+        return []
+    return [TRIAGE_DUE.format(created)] + triage_launch(run, step)
+
+
 def triage_launch(run, step):
-    """Triage's launch for the follow-up issues, or the skip row when `milestone-list.py` says `Milestones ever: no`."""
+    """Triage's launch for the follow-up issues, or a skip row: when `milestone-list.py` says `Milestones ever: no`,
+    or when the run created no follow-up issues (#526)."""
     return [f"  Launch: python3 .squad/tools/squad-next.py {run.name} --launch {TRIAGE} follow-up"
             + (" --stdin" if run.after_pr else "") + " prints it; Milestones ever: no instead: "
-            + orchestrator_log(run, f"{step} skipped", "no milestone ever (milestone-list.py)").strip()]
+            + orchestrator_log(run, f"{step} skipped", "no milestone ever (milestone-list.py)").strip(),
+            "  No follow-up issues created: "
+            + orchestrator_log(run, f"{step} skipped", "no follow-up issues").strip()]
 
 
 def wrap_up(run):
     if squad_log().lessons_rows(run.raw):
         return None
-    return heading("step 12 — Wrap-up") + [TRIAGE_DUE.format("created since step 10")] + \
-        triage_launch(run, "12 Triage") + [
+    return heading("step 12 — Wrap-up") + triage_lines(run, "12 Triage", "created since step 10") + [
         DO + "check the log for the lesson candidates (.squad/orchestration.md, *Squad lessons*), file the lessons as "
         "one issue per label, link them from the working record",
         orchestrator_log(run, "12 Wrap-up", "<URL of every lesson issue> | no lessons")]

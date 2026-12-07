@@ -1478,9 +1478,13 @@ class TestReviewAndAfter(NextTest):
         self.assertIn("squad-next.py issue-5 --launch squad-triage follow-up prints it", out)
         self.assertIn('"10 Triage skipped" Orchestrator "no milestone ever (milestone-list.py)"', out)
         self.repo.log(row("10 Triage skipped", "Orchestrator", "no milestone ever (milestone-list.py)"))
+        self.assertIn('"10 Triage skipped" Orchestrator "no follow-up issues"', out, "a run without follow-up issues")
         self.assertIn("Next: step 10 — Pull request", self.next(), "a Triage row is not the PR row")
+        # Template#526: once a Triage or skip row exists, the launch is not offered again.
+        self.assertNotIn("milestone-list.py --issue", self.next(), "a skip row ends the Triage offer")
         self.repo.log(row("10 Triage", "Triage", "RESULT: MILESTONES 0 same, 1 existing, 0 new", 9000, "sonnet/medium"))
         self.assertIn("Next: step 10 — Pull request", self.next())
+        self.assertNotIn("milestone-list.py --issue", self.next(), "a Triage row ends the Triage offer")
         out = self.next("--launch", "squad-triage", "follow-up")
         self.assertIn("Launch: squad-triage, mode follow-up\n  Model: sonnet/medium", out)
         self.assertIn("fresh launch", out)
@@ -1501,7 +1505,9 @@ class TestReviewAndAfter(NextTest):
         self.assertIn("Triage (only for follow-up issues created since step 10, lesson issues left out)", out)
         self.assertIn('"12 Triage skipped" Orchestrator', out)
         log += row("12 Triage skipped", "Orchestrator", "no milestone ever (milestone-list.py)")
-        self.assertIn("Next: step 12 — Wrap-up", self.next("--stdin", stdin=log), "a Triage row is no lessons row")
+        out = self.next("--stdin", stdin=log)
+        self.assertIn("Next: step 12 — Wrap-up", out, "a Triage row is no lessons row")
+        self.assertNotIn("Triage (only for follow-up issues", out, "a skip row ends the Triage offer in step 12")
 
     def test_triage_result_lines_are_read_back(self):
         problem = self.tool.verdict_problem

@@ -440,15 +440,17 @@ def agent_rounds(path):
     """The rounds of a subagent's transcript, oldest first (see the module description), each a dict with "usage"
     (a counter of the token kinds), "models" (responses per model), "effort", "tool_uses", "start" and "end"
     (datetimes), "context" (the four kinds of its last response), "responses" and "report" (the text it handed back
-    last); rounds without a response are left out, and a round a task notification opened is part of the one
-    before it (`merged_repeats`)."""
+    last); rounds without a response are left out, and a round whose last message before its first response is a
+    task notification is part of the one before it (`merged_repeats`; template #524: a task that follows the
+    notification before the agent answers makes it a round of its own)."""
     rounds, seen, tools, splitter = [], set(), set(), Rounds()
     current = None
     for record in records(path):
         if splitter.starts(record, current is not None and current["responses"] > 0) or current is None:
             current = new_round()
-            current["notified"] = opened_by_notification(record)
             rounds.append(current)
+        if current["responses"] == 0 and is_message_to_agent(record):
+            current["notified"] = opened_by_notification(record)
         stamp = timestamp(record)
         if stamp is not None:
             current["start"] = current["start"] or stamp

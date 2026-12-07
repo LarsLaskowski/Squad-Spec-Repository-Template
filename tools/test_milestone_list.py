@@ -81,6 +81,18 @@ class TestMilestoneList(unittest.TestCase):
         self.assertNotIn("passed by", lines["1.1"], "the milestone with the finished work is not passed")
         self.assertNotIn("passed by", lines["1.2"], "a higher milestone without finished work is open")
 
+    def test_a_new_milestone_may_only_go_above_the_highest_one_with_closed_issues(self):
+        # Template#538: closed (released) milestones count too.
+        found = [milestone("1.0", state="closed", closed=5), milestone("1.1", opened=2, closed=1),
+                 milestone("1.2", opened=3)]
+        _, out, _ = run(FakeGitHub(found), "--repo", REPO)
+        self.assertIn('New milestones: only above "1.1"', out)
+        _, out, _ = run(FakeGitHub([milestone("1.0", opened=1)]), "--repo", REPO)
+        self.assertIn("New milestones: any place", out)
+        _, out, _ = run(FakeGitHub([milestone("2.0", state="closed", closed=2), milestone("1.0", opened=1)]),
+                        "--repo", REPO)
+        self.assertIn('New milestones: only above "2.0"', out, "a release above every open milestone")
+
     def test_the_issue_milestone_is_named(self):
         fake = FakeGitHub([milestone("1.4")], issues={12: {"milestone": {"title": "1.4"}}, 13: {"milestone": None}})
         self.assertIn("Issue #12: milestone \"1.4\"", run(fake, "--repo", REPO, "--issue", "12")[1])

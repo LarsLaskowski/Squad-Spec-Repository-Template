@@ -18,7 +18,8 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
   the orchestrator makes every ordered fix (#539)
 - [Core] `squad-log.py` refuses a `7 Manual test` row of another member than the Product Manager (#535)
 - [Core] `milestone-list.py` marks an open milestone that finished work of a higher one has passed, and Triage, the
-  routing and the orchestration rules never recommend or propose one (#538)
+  routing and the orchestration rules never recommend or propose one; its last line says a new milestone goes only above
+  the highest one with closed issues (#538)
 - [Core] The Lead's plan states a method's line count against the analyzer limit for a patch edit and a repetition count
   one Tester launch finishes (#537, #541); the Tester checks wrapper assertions and names each new test's smallest
   passing change, hands back its full report once, and writes a dry-run artifact as a checked patch file (#536, #535,

@@ -11,7 +11,8 @@ the remote sessions, `.squad/team.md`, *Reading GitHub*),
 - every open milestone with its title, its description on one line and its open and closed issue counts, ordered by
   title with numbers compared as numbers (`1.4` < `1.4.1` < `1.5` < `1.10`), so an intermediate version's place shows;
   a milestone below one that already has closed issues is marked as passed by that finished work (no recommendation,
-  `.squad/routing.md`, *Milestones of follow-up issues*).
+  `.squad/routing.md`, *Milestones of follow-up issues*), and a last line says where a new milestone may go: only
+  above the highest milestone, open or closed, that has closed issues.
   Due dates are left out: milestones are matched by theme, never by date.
 
 The repository is `--repo owner/name`, else the `origin` remote's (a github.com URL or the session proxy's
@@ -86,6 +87,16 @@ def one_line(text):
     return " ".join((text or "").split())
 
 
+def new_milestone_floor(found):
+    """The line that says where a new milestone may go: only above the highest milestone, open or closed, that has
+    closed issues, since a new one below finished work would ship in a smaller release than that work."""
+    done = [m for m in found if m.get("closed_issues", 0)]
+    if not done:
+        return "New milestones: any place (no milestone has closed issues yet)"
+    top = max(done, key=lambda m: natural_key(m.get("title", ""))).get("title", "")
+    return f"New milestones: only above \"{top}\" (the highest with closed issues); never between two existing ones below it"
+
+
 def report(repository, found, issue=None, issue_title=None):
     """The lines to print for the milestones `found` and the run's issue."""
     lines = [f"Repository: {repository}"]
@@ -102,7 +113,7 @@ def report(repository, found, issue=None, issue_title=None):
         note = f" — passed by the finished work of \"{passed}\": no recommendation" if passed else ""
         lines.append(f"- \"{milestone.get('title', '')}\" — {description or 'no description'} "
                      f"(open {milestone.get('open_issues', 0)}, closed {milestone.get('closed_issues', 0)}){note}")
-    return lines
+    return lines + [new_milestone_floor(found)]
 
 
 def main(argv=None, fetch=gh):

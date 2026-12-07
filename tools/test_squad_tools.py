@@ -50,13 +50,20 @@ class TestSquadLog(unittest.TestCase):
     def tearDown(self):
         self.dir.cleanup()
 
-    def refused(self, rows, step, result):
+    def refused(self, rows, step, result, member="Orchestrator"):
         root = os.path.join(self.dir.name, "repo")
         path = os.path.join(root, "specs", "feature-7-x", "log.md")
         write(path, "| Date | Step | Member | Result |\n| - | - | - | - |\n" + "".join(
             f"| 2026-01-02 | {cells} |\n" for cells in rows))
-        args = types.SimpleNamespace(member="Orchestrator", step=step, result=result, folder="feature-7-x")
+        args = types.SimpleNamespace(member=member, step=step, result=result, folder="feature-7-x")
         return self.script.refused_row(root, path, args)
+
+    def test_refuses_a_manual_test_row_of_another_member(self):
+        # Template#535: a row logged for `User` could not be replaced and stayed in the log.
+        reason = self.refused([], "7 Manual test", "PASS AC1", member="User")
+        self.assertIn("`Product Manager`", reason)
+        self.assertIsNone(self.refused([], "7 Manual test", "PASS AC1", member="Product Manager"))
+        self.assertIsNone(self.refused([], "7 Manual test skipped", "no manual check", member="Orchestrator"))
 
     def test_refuses_an_untagged_verbatim_row(self):
         # Censio#244: a plain verbatim row counted as one blocking finding, so the Lead's decide stayed due.

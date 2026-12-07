@@ -1759,6 +1759,18 @@ class TestReviewFollowUps(NextTest):
         self.stamp()
         self.assertIn("Review, delta round", self.next())
 
+    def test_a_fix_the_lead_orders_for_the_orchestrator_alone_launches_no_member(self):
+        # Template#535: a PR-body wording or an issue comment is the orchestrator's; its row closes the step.
+        self.implemented()
+        self.stamp()
+        self.repo.log(self.reviewed("8 Review", "VERDICT: BLOCKING 0 \\| NON-BLOCKING 1", 60000),
+                      row("8 Decide", "Lead", "RESULT: DECIDED \u2014 FIX: orchestrator \u2014 reword the PR body", 9000))
+        out = self.next()
+        self.assertIn("the Lead ordered fixes for the orchestrator or the Code Officer alone", out)
+        self.assertNotIn("Launch: squad-dev", out)
+        self.repo.log(row("8 Fix", "Orchestrator", "PR body reworded"))
+        self.assertNotIn("the Lead ordered fixes", self.next(), "an orchestrator fix row closes the step")
+
     def test_a_decision_without_a_fix_goes_on_to_step_9(self):
         self.implemented()
         self.stamp()

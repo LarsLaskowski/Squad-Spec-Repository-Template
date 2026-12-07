@@ -2099,13 +2099,21 @@ def review_outcome(run, rows, blocking, nonblocking):
     ordered = bool(decided) and fix_ordered(decided[-1].result)
     if not blocking and not ordered:
         return None
-    fixed = [row for row in run.rows if row.index > last and row.who in (DEV, TESTER)]
+    fixed = [row for row in run.rows if row.index > last and (row.who in (DEV, TESTER) or (
+        row.who == ORCHESTRATOR and row.number in ("8", "11") and re.search(r"\bfix", row.step, re.I)))]
     if fixed:
         return None
     what = "blocking findings" if blocking else "the fixes the Lead ordered"
+    if ordered and not blocking and run.base_tier not in ("docs", "patch") and not owned_by_members(decided[-1]):
+        return heading("step 8 — the Lead ordered fixes for the orchestrator or the Code Officer alone: no Dev or Tester "
+                       "launch") + [
+            DO + "make them yourself (the Code Officer's only through its launch), commit, then log "
+            + orchestrator_log(run, run.step_cell("8", "Fix"), "<what was changed>").strip()
+            + " and run the gate stamp again, then a delta round"]
     if run.base_tier in ("docs", "patch"):
         return heading(f"step 8 — {what} (tiers docs and patch)") + [
-            DO + "fix them yourself, commit and run the gate stamp again; then a delta round"]
+            DO + "fix them yourself whichever member the Lead names, commit and run the gate stamp again; then a delta "
+            "round (.squad/routing.md, *Non-blocking findings*)"]
     verbatim = ["  A fix marked verbatim: apply it yourself (*Verbatim documentation fixes*), then " + verbatim_row(run)]
     if not blocking:
         return heading("step 8 — the Lead ordered fixes: their owner, then steps 6–7 and a mandatory delta round") + \
@@ -2116,6 +2124,14 @@ def review_outcome(run, rows, blocking, nonblocking):
         purpose="code and documentation") + launch(
         run, TESTER, "coverage", run.step_cell("8", FIX_TESTS), "the blocking findings on tests, the head SHA",
         purpose="tests") + verbatim
+
+
+def owned_by_members(decision):
+    """True when the `FIX:` items of a Lead decision name the Dev or the Tester, or no owner at all (the Dev's): the
+    work then goes to a member; only the orchestrator or the Code Officer named means no such launch (#535)."""
+    owned = [item for item in fix_items(decision.result) if FIX_OWNER.match(item)]
+    dev, tester = fix_owners(";".join(owned)) if owned else (False, False)
+    return dev or tester
 
 
 def verbatim_row(run):

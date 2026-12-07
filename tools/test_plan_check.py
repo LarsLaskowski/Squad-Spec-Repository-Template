@@ -668,6 +668,14 @@ class TestPlanCheck(unittest.TestCase):
             self.assertEqual(len(warnings), 1, line)
             self.assertIn("stands after another path", warnings[0], line)
             self.assertIn("`path (+N words)`", warnings[0], line)
+        # Template#525: a count the line closes with a `;` or a sentence end is the earlier path's; an unchanged name has none.
+        for line in ("- docs/areas/storage.md gains the retention section (+300 words); .squad/project.md: one pointer",
+                     "- `docs/areas/storage.md`: new section *Retention* (about +300 words); `.squad/project.md` gets "
+                     "a one-line pointer", "- docs/areas/storage.md gains a section (+300 words). `.squad/project.md` "
+                     "gets a pointer", "- docs/areas/api.md: +400 words for the new endpoint; docs/UNIT_TESTS.md *Test "
+                     "doubles* unchanged"):
+            closed = PLAN + "\n## Documentation updates\n\n" + line + "\n"
+            self.assertEqual(self.script.check(self.feature(plan=closed))[1], [], line)
         table = PLAN + "\n## Documentation updates\n\n| `docs/areas/x.md` | +300 words | `.squad/project.md` |\n"
         self.assertEqual(self.script.check(self.feature(plan=table))[1], [], "a table cell's count is its path's")
         # Template#504: a count after *Test doubles* is their own, before one between the path and the name.

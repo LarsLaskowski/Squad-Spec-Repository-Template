@@ -6,6 +6,8 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
+- [Core] `squad-next.py` no longer reads the apostrophe of `Devil's Advocate` as the possessive of a finding source,
+  so a `Devil's Advocate re-checks …` item is a note again, as in v2026.12.1 (#548)
 - [Core] `squad-next.py` again reads every `FIX:` item that opens with a reviewing member's name as a note, as in
   v2026.12.1, except one that opens with the source of a finding (`Security finding 2 — escape the path`); `milestone-list.py`
   takes a dotted version into the order of finished work only at the start of a title, in parentheses or after

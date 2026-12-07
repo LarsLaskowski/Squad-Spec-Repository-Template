@@ -551,6 +551,9 @@ def orchestrator_log(run, step, result):
 # The follow-up issues of a run get a milestone recommendation before the PR opens and in step 12 (.squad/routing.md,
 # *Milestones of follow-up issues*); lesson issues are left out.
 TRIAGE_ROW = re.compile(r"\btriage\b", re.I)
+# The rows that complete step 10: the working record's comment and the PR; a row for follow-up issues (`10 Follow-ups`)
+# does not (PiMonitor#313).
+PR_ROW = re.compile(r"\b(?:working record|pull request)\b", re.I)
 TRIAGE_DUE = ("  Triage (only for follow-up issues {}, lesson issues left out): run python3 "
               ".squad/tools/milestone-list.py --issue <n>, then hand its output and the issues to squad-triage")
 
@@ -1005,13 +1008,18 @@ def security_verdict(row):
     return found.group(1).upper() if found else None
 
 
+# A *Signatures* section that says step 4 is due although the plan adds no API (a module requirement the Tester's tests
+# need before they compile; PiMonitor#313).
+STEP4_DUE = re.compile(r"\bstep 4 (?:is )?due\b", re.I)
+
+
 def groups(run):
     """[(group, has a skeleton row, documentation rows alone)] of tasks.md in table order, group `PM` left out (steps
     4–6 launch no member for it); one unnamed group for a bug fix."""
     check = plan_check()
     if not run.feature:
-        api = check.signature_names(check.signatures_section(run.plan or ""))
-        return [("", bool(api), False)]
+        signatures = check.signatures_section(run.plan or "")
+        return [("", bool(check.signature_names(signatures) or STEP4_DUE.search(signatures)), False)]
     found, no_code = {}, False
     for name, task, files in task_rows(run.tasks):
         if name == check.NO_CODE_GROUP:
@@ -2203,7 +2211,7 @@ def approval_verdict(row):
 
 
 def pull_request(run):
-    if run.after_pr or [row for row in run.of(ORCHESTRATOR, {"10"}) if not TRIAGE_ROW.search(row.step)]:
+    if run.after_pr or run.of(ORCHESTRATOR, {"10"}, word=PR_ROW.pattern):
         return None
     lines = []
     if run.plan is not None and os.path.isdir(run.folder):

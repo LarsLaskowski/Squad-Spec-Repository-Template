@@ -597,6 +597,13 @@ class TestCodeSteps(NextTest):
         self.assertNotIn("Next: step 4", out)
         self.assertIn("Next: step 5 — Tests first", out)
 
+    def test_a_plan_that_says_step_4_is_due_for_a_dependency_alone_gets_the_skeleton(self):
+        # PiMonitor#313: no API, but the module requirement the Tester's tests need is step 4's.
+        signatures = "No public API changes. Step 4 is due nonetheless, for the module requirement alone."
+        self.repo.write("specs/issue-5/plan.md", plan_text(signatures=signatures))
+        self.repo.log(INTAKE, PLANNED, SKIPPED)
+        self.assertIn("Next: step 4 — Skeleton", self.next())
+
     def test_documentation_updates_come_after_the_code(self):
         self.implemented(documentation="- README.md: the new flag")
         out = self.next()
@@ -1500,6 +1507,8 @@ class TestReviewAndAfter(NextTest):
         self.repo.log(row("10 Triage skipped", "Orchestrator", "no milestone ever (milestone-list.py)"))
         self.assertIn('"10 Triage skipped" Orchestrator "no follow-up issues"', out, "a run without follow-up issues")
         self.assertIn("Next: step 10 — Pull request", self.next(), "a Triage row is not the PR row")
+        self.repo.log(row("10 Follow-ups", "Orchestrator", "created #7"))
+        self.assertIn("Next: step 10 — Pull request", self.next(), "a follow-up row does not complete step 10")
         # Template#526: once a Triage or skip row exists, the launch is not offered again.
         self.assertNotIn("milestone-list.py --issue", self.next(), "a skip row ends the Triage offer")
         self.repo.log(row("10 Triage", "Triage", "RESULT: MILESTONES 0 same, 1 existing, 0 new", 9000, "sonnet/medium"))

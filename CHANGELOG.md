@@ -6,14 +6,15 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
+## v2026.12.2 — 2026-12-07
+
 - [Core] `squad-next.py` no longer reads the apostrophe of `Devil's Advocate` as the possessive of a finding source,
   so a `Devil's Advocate re-checks …` item is a note again, as in v2026.12.1 (#548)
 - [Core] `squad-next.py` again reads every `FIX:` item that opens with a reviewing member's name as a note, as in
   v2026.12.1, except one that opens with the source of a finding (`Security finding 2 — escape the path`); `milestone-list.py`
   takes a dotted version into the order of finished work only at the start of a title, in parentheses or after
   `Release`/`Version`, so `M9 – Later`, `After 1.0` or `Go 1.24 upgrade` no longer mark the next release as passed;
-  `routing.md` names closed milestones in that rule (#542, #543)
-
+  `routing.md` names closed milestones in that rule (#542, #543, #547)
 - [Skill] `adopt-template` asks for the Actions policy that lets `fork-scope.yml` run in a public target, where GitHub
   blocks `pull_request_target` by default and every run ends in `startup_failure`
 - [Core] `session-usage.py` makes a task sent right after a task notification a round of its own (#524)

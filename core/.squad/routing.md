@@ -394,6 +394,11 @@ to the Lead first (*Loop limits*, New scope on the open PR).
 Fixed in the same change or opened as a linked GitHub issue now — never deferred to "a later change".
 
 - A non-blocking finding with a verbatim documentation fix goes the way of *Verbatim documentation fixes*.
+- On tiers `docs` and `patch` the orchestrator makes every fix a finding or the Lead orders, whichever member would own
+  it on another tier: the Lead's `decide` names `orchestrator` as its owner there, and `squad-next.py` prints "fix them
+  yourself" whatever owner a `FIX:` item names. A non-blocking finding there that carries the Reviewer's exact
+  replacement text for a comment (a stale or wrong one, in a test file too) is applied as it stands, logged as a
+  verbatim fix, without a Lead launch.
 - A non-blocking finding that only asks for what the approved plan already orders (the Reviewer quotes the plan's
   sentence and tags it `plan`) goes to the sentence's owner with the round's fixes, without a Lead decision.
 - Every other non-blocking finding — the Reviewer's or Security's, one that touches code, or one the orchestrator

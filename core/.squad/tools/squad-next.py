@@ -209,7 +209,8 @@ FIX_OWNER = re.compile(r"^\s*(?:FIX:\s*)?(dev|tester|orchestrator|code officer)\
 # finding (`Security finding 2 — escape the path`, `Reviewer's R2 — add the test`): it orders work and needs its owner
 # (#531). `Security — escape the path` stays a note, an open case of the heuristic (template issue).
 FIX_NOTE = re.compile(r"^\s*(?:FIX:\s*)?(?:reviewer|security|lead|devil'?s advocate)\b", re.I)
-FINDING_SOURCE = re.compile(r"^\s*(?:FIX:\s*)?\w+(?:'s\b|\s+findings?\b|\s+R\d)", re.I)
+FINDING_SOURCE = re.compile(r"^\s*(?:FIX:\s*)?(?:reviewer|security|lead|devil'?s advocate)(?:'s\b|\s+findings?\b|\s+R\d)",
+                            re.I)
 # A member who changes code, named later in an item: an item that opens with a reviewing member but names one of them
 # ("Security finding 2 — the Dev escapes the path") orders work, so it is no note.
 FIX_WORKER = re.compile(r"\b(?:dev|tester)\b", re.I)

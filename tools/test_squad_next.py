@@ -564,13 +564,15 @@ class TestCodeSteps(NextTest):
                      "Security \u2014 delta round covers the escape", "Reviewer: AC7 in the delta round",
                      "Reviewer \u2014 the delta round re-checks AC7", "Reviewer (delta round) re-checks AC7",
                      "Reviewer \u2014 round 2 re-checks AC7", "Reviewer \u2014 looks at AC7 again",
-                     "Reviewer \u2014 validates AC7"):
+                     "Reviewer \u2014 validates AC7", "Devil's Advocate re-checks challenge 2 in the delta round",
+                     "Devil's Advocate re-reads the spec"):
             with self.subTest(item=item):
                 self.assertTrue(self.tool.is_fix_note(item), item)
                 self.assertIsNone(self.tool.verdict_problem("squad-lead", "RESULT: DECIDED \u2014 FIX: Dev \u2014 "
                                                             f"reword the message; {item}"), item)
         for item in ("Security finding 2 \u2014 escape the path", "Reviewer's R2 \u2014 add the missing test",
-                     "Security findings 1 and 2 \u2014 escape the path", "Reviewer R3 \u2014 add the test"):
+                     "Security findings 1 and 2 \u2014 escape the path", "Reviewer R3 \u2014 add the test",
+                     "Devil's Advocate's challenge 1 \u2014 add the test"):
             with self.subTest(item=item):
                 self.assertFalse(self.tool.is_fix_note(item), item)
 

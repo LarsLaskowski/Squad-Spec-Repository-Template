@@ -10,7 +10,7 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
   v2026.12.1, except one that opens with the source of a finding (`Security finding 2 — escape the path`); `milestone-list.py`
   takes a dotted version into the order of finished work only at the start of a title, in parentheses or after
   `Release`/`Version`, so `M9 – Later`, `After 1.0` or `Go 1.24 upgrade` no longer mark the next release as passed;
-  `routing.md` names closed milestones in that rule (#542, #543)
+  `routing.md` names closed milestones in that rule (#542, #543, #547)
 
 - [Skill] `adopt-template` asks for the Actions policy that lets `fork-scope.yml` run in a public target, where GitHub
   blocks `pull_request_target` by default and every run ends in `startup_failure`

@@ -398,7 +398,8 @@ Fixed in the same change or opened as a linked GitHub issue now — never deferr
   it on another tier: the Lead's `decide` names `orchestrator` as its owner there, and `squad-next.py` prints "fix them
   yourself" whatever owner a `FIX:` item names. A non-blocking finding there that carries the Reviewer's exact
   replacement text for a comment (a stale or wrong one, in a test file too) is applied as it stands, logged as a
-  verbatim fix, without a Lead launch.
+  verbatim row naming its tag, and stamped with the tier's own gates (*Gates of a patch*, not `--verbatim`, which
+  refuses code), without a Lead launch.
 - A non-blocking finding that only asks for what the approved plan already orders (the Reviewer quotes the plan's
   sentence and tags it `plan`) goes to the sentence's owner with the round's fixes, without a Lead decision.
 - Every other non-blocking finding — the Reviewer's or Security's, one that touches code, or one the orchestrator
@@ -417,5 +418,9 @@ out, and an issue the run did not create is never touched: sorting the backlog i
 orchestrator first runs `python3 .squad/tools/milestone-list.py --issue <number>` (a feature without an issue: no
 `--issue`) and hands its output with the issues to Triage; when it prints `Milestones ever: no`, Triage is not
 launched and an Orchestrator row logs the skip. The orchestrator assigns each existing milestone Triage recommends and
-creates a new one only once the Product Manager agrees (`orchestration.md`, *New milestones*). The pull request never
+creates a new one only once the Product Manager agrees (`orchestration.md`, *New milestones*). A milestone that
+lies below finished work of a higher one (`milestone-list.py` marks it: a higher open milestone already has closed
+issues) is never recommended, never `same` and never proposed new: a fix there would ship in a smaller release than
+work already done; the issue goes to the next open milestone above the released ones, or to an existing milestone that
+finished work has not passed. The pull request never
 waits for this: an issue stays without a milestone until it is assigned.

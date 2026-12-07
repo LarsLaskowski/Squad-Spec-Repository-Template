@@ -72,6 +72,15 @@ class TestMilestoneList(unittest.TestCase):
         self.assertIn("- \"1.4\" — no description (open 0, closed 0)", out)
         self.assertNotIn("2026-01-01", out, "due dates are never printed")
 
+    def test_a_milestone_below_finished_work_of_a_higher_one_is_marked_passed(self):
+        # Template#538: fixes assigned to it would ship in a smaller release than the finished work of the higher one.
+        found = [milestone("1.0.1", opened=1), milestone("1.1", opened=2, closed=4), milestone("1.2", opened=3)]
+        _, out, _ = run(FakeGitHub(found), "--repo", REPO)
+        lines = {line.split("\"")[1]: line for line in out.splitlines() if line.startswith("- ")}
+        self.assertIn('passed by the finished work of "1.1"', lines["1.0.1"])
+        self.assertNotIn("passed by", lines["1.1"], "the milestone with the finished work is not passed")
+        self.assertNotIn("passed by", lines["1.2"], "a higher milestone without finished work is open")
+
     def test_the_issue_milestone_is_named(self):
         fake = FakeGitHub([milestone("1.4")], issues={12: {"milestone": {"title": "1.4"}}, 13: {"milestone": None}})
         self.assertIn("Issue #12: milestone \"1.4\"", run(fake, "--repo", REPO, "--issue", "12")[1])

@@ -9,7 +9,9 @@ the remote sessions, `.squad/team.md`, *Reading GitHub*),
   mode `follow-up` and logs the skip;
 - the milestone of the run's issue (`--issue N`), or `none`;
 - every open milestone with its title, its description on one line and its open and closed issue counts, ordered by
-  title with numbers compared as numbers (`1.4` < `1.4.1` < `1.5` < `1.10`), so an intermediate version's place shows.
+  title with numbers compared as numbers (`1.4` < `1.4.1` < `1.5` < `1.10`), so an intermediate version's place shows;
+  a milestone below one that already has closed issues is marked as passed by that finished work (no recommendation,
+  `.squad/routing.md`, *Milestones of follow-up issues*).
   Due dates are left out: milestones are matched by theme, never by date.
 
 The repository is `--repo owner/name`, else the `origin` remote's (a github.com URL or the session proxy's
@@ -94,10 +96,12 @@ def report(repository, found, issue=None, issue_title=None):
     if issue is not None:
         lines.append(f"Issue #{issue}: milestone " + (f"\"{issue_title}\"" if issue_title else "none"))
     lines.append("Open milestones:" if opened else "Open milestones: none (a new one needs the Product Manager)")
-    for milestone in opened:
+    for position, milestone in enumerate(opened):
         description = one_line(milestone.get("description"))
+        passed = next((higher.get("title", "") for higher in opened[position + 1:] if higher.get("closed_issues", 0)), None)
+        note = f" — passed by the finished work of \"{passed}\": no recommendation" if passed else ""
         lines.append(f"- \"{milestone.get('title', '')}\" — {description or 'no description'} "
-                     f"(open {milestone.get('open_issues', 0)}, closed {milestone.get('closed_issues', 0)})")
+                     f"(open {milestone.get('open_issues', 0)}, closed {milestone.get('closed_issues', 0)}){note}")
     return lines
 
 

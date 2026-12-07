@@ -205,7 +205,11 @@ DECIDE_FORMAT = ("`RESULT: DECIDED — <option>`; on review findings `FIX: <Dev|
 FIX_OWNER = re.compile(r"^\s*(?:FIX:\s*)?(dev|tester|orchestrator|code officer)\b", re.I)
 # An item of a `FIX:` line addressed to a member who reviews rather than changes (Censio#45: "Reviewer re-applies AC7
 # in the delta round"): a note for that round, owned by no one.
-FIX_NOTE = re.compile(r"^\s*(?:FIX:\s*)?(reviewer|security|lead|devil'?s advocate)\b", re.I)
+# The name is followed by a dash or colon, or by a verb of reviewing (`Reviewer re-applies AC7`): an item that opens with
+# the source of a finding (`Security finding 2 — escape the path`) orders work and needs its owner (#531).
+FIX_NOTE = re.compile(r"^\s*(?:FIX:\s*)?(reviewer|security|lead|devil'?s advocate)\s*(?:[\u2014\u2013:-]|"
+                      r"(?:re-\w+|re(?:applies|checks?|reads?|views?|runs?)|confirms?|checks?|reads?|verifies|reviews?)\b)",
+                      re.I)
 # A member who changes code, named later in an item: an item that opens with a reviewing member but names one of them
 # ("Security finding 2 — the Dev escapes the path") orders work, so it is no note.
 FIX_WORKER = re.compile(r"\b(?:dev|tester)\b", re.I)
@@ -900,7 +904,8 @@ FIX_NOW_TAG = re.compile(r"\bRecommendation:\s*fix now\b", re.I)
 EMPHASIS = re.compile(r"[*_`]")
 LOOSE_FIX_NOW = re.compile(r"\bfix now\b", re.I)
 RECOMMENDATION = re.compile(r"\bRecommendation:", re.I)
-LOOSE_NONBLOCKING = re.compile(r"\bnon-blocking\b", re.I)
+# A negated `no non-blocking findings` is no note (#529).
+LOOSE_NONBLOCKING = re.compile(r"(?<!\bno )(?<!\bnot )(?<!\bwithout )(?<!\bnone )\bnon-blocking\b", re.I)
 
 
 def fix_now_asked(notes):

@@ -237,6 +237,14 @@ class TestPlanSteps(NextTest):
                           "the root", 9000))
         self.assertIn("Next: step 4 — Skeleton", self.next())
 
+    def test_a_negated_non_blocking_beside_fix_now_in_prose_holds_nothing(self):
+        # Template#529: "no non-blocking findings; the fix now rejects …" is no note.
+        self.repo.write("specs/issue-5/plan.md", plan_text("security", "authentication"))
+        self.repo.log(INTAKE, PLANNED, row("2 Plan challenge", "Devil's Advocate", "VERDICT: NO OBJECTIONS", 9000),
+                      row("3 Plan security", "Security", "VERDICT: APPROVED \u2014 no non-blocking findings; the fix now "
+                          "rejects paths outside the root", 9000))
+        self.assertIn("Next: step 4 — Skeleton", self.next())
+
     def test_a_run_past_the_plan_is_not_sent_back_for_security_notes(self):
         # Release review of v2026.12: a run refreshed during steps 4-5 was sent back to the step-3 append.
         self.repo.write("specs/issue-5/plan.md", plan_text("security", "authentication")
@@ -533,6 +541,18 @@ class TestCodeSteps(NextTest):
     def test_a_step_6_decide_item_naming_a_security_finding_and_the_dev_is_corrected(self):
         # Release review of #527: an item that opens with the finding's source but orders the Dev's work was a note.
         self.assert_fix_corrected("Security finding 2 \u2014 the Dev escapes the path")
+
+    def test_a_step_6_decide_item_opening_with_a_finding_source_and_no_owner_is_corrected(self):
+        # Template#531: `Security finding 2 — escape the path` names no member who changes code, yet is no note.
+        self.assert_fix_corrected("Security finding 2 \u2014 escape the path")
+        self.assert_fix_corrected("Reviewer's R2 \u2014 add the missing test")
+
+    def test_a_step_6_decide_item_with_a_verb_of_reviewing_is_a_note(self):
+        self.implemented()
+        self.repo.log(row("6 Decide", "Lead", "RESULT: DECIDED \u2014 FIX: Security confirms the path is escaped", 9000))
+        out = self.next()
+        self.assertNotIn("orders a change without naming who makes it", out)
+        self.assertNotIn("Launch: squad-dev", out)
 
     def test_a_step_6_decide_item_naming_a_review_finding_and_the_dev_is_corrected(self):
         self.assert_fix_corrected("Reviewer's R2 \u2014 Dev adds the missing test")

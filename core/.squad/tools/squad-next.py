@@ -910,8 +910,10 @@ EMPHASIS = re.compile(r"[*_`]")
 LOOSE_FIX_NOW = re.compile(r"\bfix now\b", re.I)
 RECOMMENDATION = re.compile(r"\bRecommendation:", re.I)
 LOOSE_NONBLOCKING = re.compile(r"\bnon-blocking\b", re.I)
-# A negated `non-blocking` (`no non-blocking findings`, `zero further non-blocking findings`) is no note (#529).
-NEGATED_NONBLOCKING = re.compile(r"\b(?:no|not|none|zero|nothing|without)\b(?:\s+\w+)?\s+non-blocking\b", re.I)
+# A negated `non-blocking` (`no non-blocking findings`, `zero further non-blocking findings`) is no note (#529);
+# `nothing but non-blocking notes` and `none except non-blocking ones` are notes (#545).
+NEGATED_NONBLOCKING = re.compile(r"\b(?:no|not|none|zero|nothing|without)\b(?:\s+(?!(?:but|except)\b)\w+)?"
+                                 r"\s+non-blocking\b", re.I)
 
 
 def fix_now_asked(notes):

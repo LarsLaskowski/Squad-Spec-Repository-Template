@@ -15,6 +15,8 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
   pending rule's findings in a touched file are new SonarQube issues (#553)
 - [Core] `squad-next.py` takes a step-10 row that names its issue (`10 Draft PR for issue #5`) as the pull request
   row again; only Triage and follow-up rows leave step 10 open (#544)
+- [Core] `squad-next.py` counts a Security approval that says `nothing but non-blocking notes` (or `none except …`)
+  as a note again instead of reading it as a negation (#545)
 
 ## v2026.12.2 — 2026-12-07
 

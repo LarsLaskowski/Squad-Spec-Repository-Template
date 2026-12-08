@@ -256,6 +256,18 @@ class TestPlanSteps(NextTest):
                                                    9000), row("3 Plan security", "Security", verdict, 9000))
                 self.assertIn("Next: step 4 — Skeleton", self.next())
 
+    def test_nothing_but_non_blocking_is_a_note(self):
+        # #545: "nothing but non-blocking notes" was read as a negation and the note was lost.
+        tool = self.tool
+        for verdict in ("VERDICT: APPROVED \u2014 nothing but non-blocking notes; fix now: reject paths outside the root",
+                        "VERDICT: APPROVED \u2014 none except non-blocking ones; fix now: reject paths outside the root"):
+            with self.subTest(verdict=verdict):
+                self.assertEqual(tool.plan_notes_count(tool.Row(0, "3 Plan security", "3", "Security", verdict)), 1,
+                                 "a 'but'/'except' after the negation keeps the non-blocking note")
+        negated = "VERDICT: APPROVED \u2014 nothing non-blocking; the fix now rejects paths outside the root"
+        self.assertEqual(tool.plan_notes_count(tool.Row(0, "3 Plan security", "3", "Security", negated)), 0,
+                         "a plain negation is still no note")
+
     def test_a_run_past_the_plan_is_not_sent_back_for_security_notes(self):
         # Release review of v2026.12: a run refreshed during steps 4-5 was sent back to the step-3 append.
         self.repo.write("specs/issue-5/plan.md", plan_text("security", "authentication")

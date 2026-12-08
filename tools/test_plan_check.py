@@ -824,6 +824,9 @@ class TestPlanCheck(unittest.TestCase):
                             ("None of the old members change; new: `Foo()`", ["Foo"]),
                             ("- `def check(value) -> None`", ["check"]),
                             ("- `public void Foo()` (no `API` attribute)", ["Foo", "API"]),
+                            # #555: "is no API" says it of the page change, not of the listed public member.
+                            ("- `public static string GetOption(string? severity)` in `Formatter`.\n\nThe page change is "
+                             "no API; the skeleton holds nothing of it.", ["GetOption", "Formatter"]),
                             ("- `func New() *T`\n- Deleted: `validHost(host string) bool`", ["New"]),
                             ("- `Foo()` is new\n- `Bar(x int)` is removed", ["Foo"]),
                             ("- `purgeExpired(now: Date)` — removes the expired rows\n- `old()` is deleted",

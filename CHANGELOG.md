@@ -23,6 +23,9 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
   work, so an issue closed as a duplicate or as not planned no longer marks the milestones below it as passed (#546)
 - [Core] `milestone-list.py` reads the version of a milestone titled `M3 - v1.2`, `M3: 1.2.0` or `Sprint 4 – 1.3` as its
   release (#550)
+- [Core] `plan-check.py` no longer reads a *Signatures* note that one part of the change "is no API" as a statement
+  that the whole change adds none, so a listed public member gets its skeleton step again; the plan template says that
+  "none" stands only for the whole change (#555)
 
 ## v2026.12.2 — 2026-12-07
 

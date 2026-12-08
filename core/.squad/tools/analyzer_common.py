@@ -99,7 +99,7 @@ def stored_newline(path, text):
     text_attribute = attributes.get("text", "unspecified")
     autocrlf = (_git_lines("config", "core.autocrlf") or ["false"])[0].strip().lower()
     normalized = text_attribute in ("set", "auto") or attributes.get("eol") in ("crlf", "lf") \
-        or (text_attribute == "unspecified" and autocrlf in ("true", "input"))
+        or (text_attribute == "unspecified" and autocrlf in ("true", "yes", "on", "1", "input"))
     majority = None if normalized else _index_majority(path)
     if majority is None:
         return own

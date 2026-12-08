@@ -1462,3 +1462,21 @@ belongs to the launch before it; `squad-log.py` printed `--round 1` only at the 
 Censio#45 (template #515) also logged a Lead `decide` as `RESULT: DECIDED — FIX: orchestrator — regenerate the
 images; Reviewer re-applies AC7 in the delta round`: the second item names the Reviewer, not an owner of a change, so
 the row was refused as a `FIX:` item without an owner, and the warning did not say which item it meant.
+
+## Rule files in the line ending Git stores, and pending rules a build passes with (analyzer_common.py, `stored_newline`; dotnet-rules.py; sonar-rules.py; dotnet_config.py; squad-reviewer.md; orchestration.md, Verbatim documentation fixes; dotnet analyzer-check.py; adopt-template, step 5)
+
+F1-Telemetry#719 (template #552): `.editorconfig` and `.squad/dotnet-rules-pending.globalconfig` were committed with
+CRLF in a repository that stores its text files with LF and has no `* text=auto`; `.editorconfig` had been stored
+with LF before. `dotnet-rules.py` kept the line ending of the working copy, and the pending global config followed
+it. `git diff --check` reported all 843 lines as trailing whitespace, each a `verbatim` finding by the reviewer
+charter. `git -c core.whitespace=cr-at-eol diff --check` reports none of them and still reports spaces before a
+carriage return and a blank line at the end of a file; `gate-stamp.py --verbatim` already kept the carriage return
+as part of the line ending.
+
+F1-Telemetry#719 (template #553): the old `.editorconfig` had switched RH2008, RH2009 and RH2111 off; the baseline
+sets them to `suggestion`, *Build* passed, and the adoption gave them no pending entry until the first review round
+raised it. The *Analyzer gate*'s SARIF logs of the same repository after the merge still held 72 IDE0007 findings
+(`csharp_style_var_*` at `suggestion`) without an entry. SonarQube Cloud counted CA1822 on
+`ChampionshipService.cs:57` as a new issue of the pull request although its diff of that file began at line 257;
+making the private helpers static to clear the first findings turned their callers into CA1822 findings, and
+moving them for RH7103 added 121 lines of new code that dropped the coverage on new code to 71.9 %.

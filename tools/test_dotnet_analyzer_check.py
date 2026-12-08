@@ -52,6 +52,14 @@ class TestDiagnostics(unittest.TestCase):
         self.assertTrue(tool.in_changed_file("src/B.cs", {"src/B.cs"}))
         self.assertTrue(tool.in_changed_file("./", {"Program.cs"}), "a project at the repository root")
 
+    def test_a_broken_rule_without_a_pending_entry_is_named(self):
+        # Squad-Spec-Repository-Template#553: RH2008 at suggestion passes Build but still owes an issue and an entry.
+        tool = load()
+        found = [("a.cs", 1, "RH2008", "note", "x"), ("b.cs", 2, "RH2008", "note", "x"), ("b.cs", 3, "CA1822", "note", "y"),
+                 ("c.cs", 4, "RH2009", "note", "z")]
+        self.assertEqual(tool.unpending_rules(found, {"CA1822": "#7"}), [("RH2008", 2), ("RH2009", 1)])
+        self.assertEqual(tool.unpending_rules(found, {"CA1822": "#7", "RH2008": "#8", "RH2009": "#8"}), [])
+
 
 if __name__ == "__main__":
     unittest.main()

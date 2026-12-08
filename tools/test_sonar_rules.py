@@ -3,6 +3,7 @@ import contextlib
 import importlib.util
 import io
 import os
+import subprocess
 import sys
 import tempfile
 import types
@@ -183,6 +184,16 @@ class SonarRulesTest(unittest.TestCase):
         self.assertIn("\r\n[*.cs]\r\n# squad:sonar-rules begin", text)
         self.assertTrue(text.endswith("# squad:sonar-rules end\r\n"))
         self.assertNotIn("\n\n", text.replace("\r\n", "|"))
+
+    def test_a_crlf_file_in_a_repository_of_lf_files_is_written_with_lf(self):
+        # Squad-Spec-Repository-Template#552: Git stores .editorconfig byte for byte without `* text=auto`.
+        subprocess.run(["git", "init", "-q"], check=True)
+        subprocess.run(["git", "config", "core.autocrlf", "false"], check=True)
+        write("README.md", "# Repository\n")
+        subprocess.run(["git", "add", "README.md"], check=True)
+        write(".editorconfig", "root = true\r\n\r\n[*.md]\r\ntrim_trailing_whitespace = false\r\n", newline="")
+        self.assertEqual(self.run_script()[0], 0)
+        self.assertNotIn("\r", self.read())
 
     def test_without_a_key_or_access_nothing_is_checked(self):
         write(".editorconfig", EDITORCONFIG)

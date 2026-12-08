@@ -3,6 +3,7 @@
 import importlib.util
 import os
 import stat
+import subprocess
 import sys
 import tempfile
 import types
@@ -147,6 +148,58 @@ class TestLinters(unittest.TestCase):
         for bad in (["--lint-only", "x"], ["x"], ["--lint-only=1"], ["--lint-only", "--lint-only"]):
             with self.assertRaises(SystemExit, msg=bad):
                 self.script.lint_only_requested(bad)
+
+
+class TestStoredNewline(unittest.TestCase):
+    """`stored_newline`: a tool writes a file with the line ending Git stores the repository's text files with
+    (Squad-Spec-Repository-Template#552)."""
+
+    def setUp(self):
+        self.script = load_script()
+        self.dir = tempfile.TemporaryDirectory()
+        self.cwd = os.getcwd()
+        os.chdir(self.dir.name)
+
+    def tearDown(self):
+        os.chdir(self.cwd)
+        self.dir.cleanup()
+
+    def repository(self, newline, attributes=None):
+        """A repository whose index holds two text files stored with `newline`."""
+        subprocess.run(["git", "init", "-q"], check=True)
+        subprocess.run(["git", "config", "core.autocrlf", "false"], check=True)
+        for name in ("a.txt", "b.txt"):
+            with open(name, "w", encoding="utf-8", newline="") as handle:
+                handle.write(f"one{newline}two{newline}")
+        if attributes is not None:
+            with open(".gitattributes", "w", encoding="utf-8") as handle:
+                handle.write(attributes)
+        subprocess.run(["git", "add", "-A"], check=True)
+
+    def test_a_file_git_stores_as_written_gets_the_ending_of_the_index(self):
+        self.repository("\n", "*.cs text eol=crlf\n")
+        self.assertEqual(self.script.stored_newline(".editorconfig", "root = true\r\n"), "\n",
+                         "a CRLF working copy in a repository of LF files is written with LF")
+        self.assertEqual(self.script.stored_newline(".editorconfig", ""), "\n", "a new file too")
+
+    def test_a_repository_of_crlf_files_gets_crlf(self):
+        self.repository("\r\n")
+        self.assertEqual(self.script.stored_newline(".editorconfig", "root = true\n"), "\r\n",
+                         "Git stores CRLF files byte for byte: a new one follows them")
+
+    def test_a_file_git_normalizes_keeps_its_working_copy(self):
+        self.repository("\n", "* text=auto eol=crlf\n")
+        self.assertEqual(self.script.stored_newline(".editorconfig", "root = true\r\n"), "\r\n",
+                         "text=auto stores LF whatever the working copy has")
+        self.assertEqual(self.script.stored_newline(".editorconfig", "root = true\n"), "\n")
+
+    def test_a_binary_attribute_stores_it_as_written(self):
+        self.repository("\n", ".editorconfig -text\n")
+        self.assertEqual(self.script.stored_newline(".editorconfig", "root = true\r\n"), "\n")
+
+    def test_outside_a_repository_the_working_copy_decides(self):
+        self.assertEqual(self.script.stored_newline(".editorconfig", "root = true\r\n"), "\r\n")
+        self.assertEqual(self.script.stored_newline(".editorconfig", ""), "\n", "LF for an empty file")
 
 
 if __name__ == "__main__":

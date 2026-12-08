@@ -237,6 +237,18 @@ class DotnetConfigTest(unittest.TestCase):
         write(".squad/dotnet-rules-pending.globalconfig", text.replace("\n", "\r\n"), newline="")
         self.assertEqual(self.findings(), [], "a CRLF checkout of a current file is current")
 
+    def test_a_rule_file_with_another_line_ending_than_the_repository_is_reported(self):
+        # Squad-Spec-Repository-Template#552: without `* text=auto`, Git stores .editorconfig byte for byte.
+        write(".gitattributes", "*.cs text eol=crlf\n")
+        subprocess.run(["git", "config", "core.autocrlf", "false"], check=True)
+        subprocess.run(["git", "add", "-A"], check=True)
+        self.assertEqual(self.findings(), [], "the files of a repository of LF files")
+        with open(".editorconfig", encoding="utf-8", newline="") as handle:
+            text = handle.read()
+        write(".editorconfig", text.replace("\n", "\r\n"), newline="")
+        self.assertFinds(".editorconfig: written with CRLF, but Git stores the repository's text files with LF")
+        self.assertEqual(len(self.findings()), 1, "the pending global config, written with LF, is current")
+
     def test_a_section_of_a_path_after_the_blocks_may_set_rules(self):
         with open(".editorconfig", encoding="utf-8") as handle:
             text = handle.read()

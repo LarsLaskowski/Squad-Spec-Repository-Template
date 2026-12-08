@@ -3,6 +3,7 @@ import contextlib
 import importlib.util
 import io
 import os
+import subprocess
 import sys
 import tempfile
 import types
@@ -267,6 +268,34 @@ class DotnetRulesTest(unittest.TestCase):
             general, paths, _ = tool.wanted(handle.read(), {})
         self.assertIn("dotnet_diagnostic.S1125.severity = none", general, "== false is the binding style")
         self.assertIn("**/*.Tests/**.cs", [glob for glob, _ in paths])
+
+
+class DotnetRulesLineEndingTest(unittest.TestCase):
+    """Both files get the line ending Git stores the repository's text files with, not the working copy's
+    (Squad-Spec-Repository-Template#552: a CRLF .editorconfig in a repository of LF files)."""
+
+    tearDown = DotnetRulesTest.tearDown
+    run_script, read = DotnetRulesTest.run_script, DotnetRulesTest.read
+
+    def setUp(self):
+        DotnetRulesTest.setUp(self)
+        subprocess.run(["git", "init", "-q"], check=True)
+        subprocess.run(["git", "config", "core.autocrlf", "false"], check=True)
+        write(".gitattributes", "*.cs text eol=crlf\n")
+        write("README.md", "# Repository\n")
+        subprocess.run(["git", "add", "-A"], check=True)
+
+    def test_a_crlf_editorconfig_in_a_repository_of_lf_files_is_rewritten_with_lf(self):
+        write(".editorconfig", EDITORCONFIG.replace("\n", "\r\n"), newline="")
+        self.assertEqual(self.run_script()[0], 0)
+        code, out = self.run_script("--check")
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("\r", self.read(), "the blocks and the file's own lines get LF")
+        with open(".squad/dotnet-rules-pending.globalconfig", encoding="utf-8", newline="") as handle:
+            self.assertNotIn("\r", handle.read(), "so does the pending global config")
+        write(".editorconfig", self.read().replace("\n", "\r\n"), newline="")
+        code, out = self.run_script("--check")
+        self.assertEqual(code, 1, "a CRLF working copy is out of date")
 
 
 if __name__ == "__main__":

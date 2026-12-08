@@ -6,6 +6,14 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
+- [Profile] `dotnet-rules.py` and `sonar-rules.py` write `.editorconfig` and the pending global config with the line
+  ending Git stores the repository's text files with, and `dotnet_config.py` reports a rule file written with another
+  one, so a CRLF working copy no longer lands as a carriage return on every line in a repository of LF files; the
+  reviewer's whitespace check is `git -c core.whitespace=cr-at-eol diff --check` (#552)
+- [Profile] The dotnet *Analyzer gate* names every rule the code breaks without a `DOTNET_RULES_PENDING` entry, also
+  one the baseline sets to `suggestion`, and `adopt-template` gives such a rule an issue and an entry and says that a
+  pending rule's findings in a touched file are new SonarQube issues (#553)
+
 ## v2026.12.2 — 2026-12-07
 
 - [Core] `squad-next.py` no longer reads the apostrophe of `Devil's Advocate` as the possessive of a finding source,

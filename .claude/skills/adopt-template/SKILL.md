@@ -149,7 +149,15 @@ Rules that hold throughout:
      items.
    - *Format*, *Build* and the *Analyzer gate* run over the whole code: findings the refresh can fix mechanically are
      fixed in its PR, every other rule gets an issue in the target and a `DOTNET_RULES_PENDING` entry, both named in
-     the PR description (`tools/rollout-check.py --build` lists them per rule before the release).
+     the PR description (`tools/rollout-check.py --build` lists them per rule before the release). That includes a
+     rule *Build* passes with: one the baseline sets to `suggestion` (the Reihitsu size limits RH2008, RH2009 and
+     RH2111, `var` for IDE0007) still fails the *Analyzer gate* of every later change that touches a file breaking it.
+     The gate's run lists every rule the code breaks without an entry.
+   - A pending rule's findings in a file the PR touches are new issues to SonarQube Cloud, also on lines the PR does
+     not change, and keep the PR in draft (step 10) until they are fixed. A mechanical fix, a formatter fix included,
+     in a file with pending findings therefore brings all of them in, and fixing one can make more (a method made
+     static turns its callers into CA1822 findings): fix such a file completely, or leave it to the pending rule's
+     issue when the fix is not needed.
 
    The first refresh to the shared baseline (no `squad:dotnet-rules` block yet) first brings the target onto the
    structure `dotnet_config.py` checks in the gate, before that gate runs; it changes no value of the target framework,

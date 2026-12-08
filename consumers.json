@@ -35,8 +35,7 @@
       "repository": "LarsLaskowski/F1-Telemetry",
       "profiles": ["dotnet"],
       "sonar": "networlddev_f1-telemetry",
-      "status": "legacy",
-      "note": "no .squad/ on main, an older template version with .agents/; refresh or drop is still to be decided"
+      "status": "active"
     },
     {
       "repository": "LarsLaskowski/OpenHabLogViewer",

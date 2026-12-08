@@ -193,6 +193,15 @@ class TestStoredNewline(unittest.TestCase):
                          "text=auto stores LF whatever the working copy has")
         self.assertEqual(self.script.stored_newline(".editorconfig", "root = true\n"), "\n")
 
+    def test_every_true_spelling_of_autocrlf_normalizes(self):
+        # Release review of v2026.12.3: Git reads `yes`, `on` and `1` as true too.
+        for value in ("true", "yes", "on", "1", "input"):
+            with self.subTest(autocrlf=value):
+                self.repository("\n")
+                subprocess.run(["git", "config", "core.autocrlf", value], check=True)
+                self.assertEqual(self.script.stored_newline(".editorconfig", "root = true\r\n"), "\r\n",
+                                 "Git normalizes the file, so the working copy keeps its ending")
+
     def test_a_binary_attribute_stores_it_as_written(self):
         self.repository("\n", ".editorconfig -text\n")
         self.assertEqual(self.script.stored_newline(".editorconfig", "root = true\r\n"), "\n")

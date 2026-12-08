@@ -591,11 +591,15 @@ class TestCodeSteps(NextTest):
     def test_a_finding_source_that_only_re_checks_is_a_note(self):
         # #549: a finding source followed by a verb of reviewing orders no work.
         for item in ("Reviewer R2 re-checks the fix", "Reviewer's delta round re-checks AC7",
-                     "Security findings re-verified next round", "Security finding 2 confirmed in the delta round"):
+                     "Security findings re-verified next round", "Security finding 2 re-checked in the delta round",
+                     "FIX: Reviewer R2 re-checks the fix"):
             with self.subTest(item=item):
                 self.assertTrue(self.tool.is_fix_note(item), item)
+        # Release review of v2026.12.3: a verb in the head that is no re-check orders work.
         for item in ("Security finding 2 \u2014 the fix checks the path", "Reviewer's R2: the test reads the file",
-                     "Reviewer R2 re-checks \u2014 the Dev adds the guard"):
+                     "Reviewer R2 re-checks \u2014 the Dev adds the guard",
+                     "Reviewer finding 3 confirmed, rename the option to MaxRetries",
+                     "Security finding 2 applies to the upload path as well: escape it there"):
             with self.subTest(item=item):
                 self.assertFalse(self.tool.is_fix_note(item), item)
 
@@ -1622,6 +1626,11 @@ class TestReviewAndAfter(NextTest):
                 self.repo.write("specs/issue-5/log.md", log + row(step, "Orchestrator", "https://example/pr/9"))
                 out = self.next()
                 self.assertNotIn("Next: step 10", out, "a PR row that names its issue completes step 10")
+        # Release review of v2026.12.3: a row that names issues and no pull request leaves step 10 open.
+        for step in ("10 Issues filed", "10 Issue for finding 3 opened"):
+            with self.subTest(step=step):
+                self.repo.write("specs/issue-5/log.md", log + row(step, "Orchestrator", "#7"))
+                self.assertIn("Next: step 10", self.next(), "an issues row is no pull request row")
 
     def test_triage_result_lines_are_read_back(self):
         problem = self.tool.verdict_problem

@@ -191,9 +191,6 @@ REMOVED_STATEMENT = re.compile(r"\b(?:is|are|gets?|was|were|be)\s+(?:deleted|rem
 DECLARATION_KEYWORDS = {"func", "def", "fn", "public", "private", "protected", "internal", "static", "const",
                         "readonly", "final", "async", "export", "function", "type", "class", "struct", "record",
                         "interface", "enum", "var", "let", "val", "abstract", "override"}
-# A declaration marked public in its own text (`public static string Get(…)`, `export function f()`, `pub fn f()`): API
-# even beside a statement that the change adds none.
-PUBLIC_DECLARATION = re.compile(r"^\s*(?:public|protected|export|pub)\b")
 TOP_ITEM = re.compile(r"^(?:[-*]|\d+[.)])\s+")
 AMENDMENT_COLUMNS = ("criterion", "change", "reason", "step", "decided by")
 PRODUCT_MANAGER = "product manager"
@@ -568,15 +565,13 @@ def removed_member(prose):
 def signature_names(body):
     """The identifier of every backticked declaration in the plan's *Signatures* section (`Options.Kernel` and the
     Go method `func (o *Options) Kernel() string` give `Kernel`); a section that says "none" or states that the change
-    adds no API gives none, also when it names private members in backticks, but for a declaration marked public
-    (`PUBLIC_DECLARATION`): "the page change is no API" beside a listed `public static string Get(…)` speaks of one part
-    of the change (#555). A line that states its member is deleted or removed is left out."""
+    adds no API gives none, also when it names private members in backticks; a line that states its member is deleted
+    or removed is left out."""
     names, text = [], strip_comments(body or "")
-    no_api = states_no_api(text)
+    if states_no_api(text):
+        return names
     kept = [line for line in text.splitlines() if not removed_member(SPAN.sub(" ", line))]
     for span in SPAN.findall("\n".join(kept)):
-        if no_api and not PUBLIC_DECLARATION.match(span):
-            continue
         span = GO_RECEIVER.sub("", span)
         call = re.search(r"([A-Za-z_]\w*)\s*\(", span)
         words = [w for w in re.findall(r"[A-Za-z_][\w.]*", span) if w not in DECLARATION_KEYWORDS]

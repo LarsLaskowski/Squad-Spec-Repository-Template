@@ -39,7 +39,7 @@ and a correction has the comment drafted again from the revised spec.
 
 ## New milestones
 
-A new milestone is never proposed between two existing ones when a higher one already has closed issues
+A new milestone is never proposed between two existing ones when a higher one already has finished work
 (`routing.md`, *Milestones of follow-up issues*). When Triage recommends a new milestone, the orchestrator asks the
 Product Manager one question for all of that launch's new milestones: per milestone the proposed title, description
 and place among the open ones, the issues it would hold and Triage's reason. Only after the Product Manager agrees does

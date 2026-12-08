@@ -211,6 +211,12 @@ FIX_OWNER = re.compile(r"^\s*(?:FIX:\s*)?(dev|tester|orchestrator|code officer)\
 FIX_NOTE = re.compile(r"^\s*(?:FIX:\s*)?(?:reviewer|security|lead|devil'?s advocate)\b", re.I)
 FINDING_SOURCE = re.compile(r"^\s*(?:FIX:\s*)?(?:reviewer|security|lead|devil'?s advocate)(?:'s\b|\s+findings?\b|\s+R\d)",
                             re.I)
+# A verb of reviewing before an item's first dash or colon: an item that opens with the source of a finding and goes on
+# to say that member re-checks it (`Reviewer R2 re-checks the fix`, `Security findings re-verified next round`) is a
+# note again (#549); the source of a finding followed by the work after a dash (`Security finding 2 — escape the path`)
+# is not.
+REVIEWING_VERB = re.compile(r"\b(?:re-?)?(?:check|verifie|review|read|confirm|appl(?:ie|y)|run)(?:s|d|ed)\b", re.I)
+ITEM_HEAD = re.compile(r"\s[\u2014\u2013-]\s|:")
 # A member who changes code, named later in an item: an item that opens with a reviewing member but names one of them
 # ("Security finding 2 — the Dev escapes the path") orders work, so it is no note.
 FIX_WORKER = re.compile(r"\b(?:dev|tester)\b", re.I)
@@ -553,8 +559,9 @@ def orchestrator_log(run, step, result):
 # *Milestones of follow-up issues*); lesson issues are left out.
 TRIAGE_ROW = re.compile(r"\btriage\b", re.I)
 # Orchestrator rows of step 10 that do not complete it: Triage's and its skip rows, and a row for follow-up issues
-# (`10 Follow-ups`, PiMonitor#313); every other one (`10 Pull request`, `10 PR opened`) does.
-NOT_PR_ROW = re.compile(r"\btriage\b|\bfollow.?ups?\b|\bissues?\b", re.I)
+# (`10 Follow-ups`, PiMonitor#313); every other one (`10 Pull request`, `10 PR opened`, `10 Draft PR for issue #5`)
+# does (#544).
+NOT_PR_ROW = re.compile(r"\btriage\b|\bfollow.?ups?\b", re.I)
 TRIAGE_DUE = ("  Triage (only for follow-up issues {}, lesson issues left out): run python3 "
               ".squad/tools/milestone-list.py --issue <n>, then hand its output and the issues to squad-triage")
 
@@ -909,8 +916,10 @@ EMPHASIS = re.compile(r"[*_`]")
 LOOSE_FIX_NOW = re.compile(r"\bfix now\b", re.I)
 RECOMMENDATION = re.compile(r"\bRecommendation:", re.I)
 LOOSE_NONBLOCKING = re.compile(r"\bnon-blocking\b", re.I)
-# A negated `non-blocking` (`no non-blocking findings`, `zero further non-blocking findings`) is no note (#529).
-NEGATED_NONBLOCKING = re.compile(r"\b(?:no|not|none|zero|nothing|without)\b(?:\s+\w+)?\s+non-blocking\b", re.I)
+# A negated `non-blocking` (`no non-blocking findings`, `zero further non-blocking findings`) is no note (#529);
+# `nothing but non-blocking notes` and `none except non-blocking ones` are notes (#545).
+NEGATED_NONBLOCKING = re.compile(r"\b(?:no|not|none|zero|nothing|without)\b(?:\s+(?!(?:but|except)\b)\w+)?"
+                                 r"\s+non-blocking\b", re.I)
 
 
 def fix_now_asked(notes):
@@ -1403,7 +1412,8 @@ def unowned_items(result):
 def is_fix_note(item):
     """Whether an item of a `FIX:` line is a note for a reviewing member (`Reviewer — re-checks AC7`) rather than work
     it orders the Dev or the Tester by naming them later (`Security finding 2 — the Dev escapes the path`)."""
-    return bool(FIX_NOTE.match(item)) and not FINDING_SOURCE.match(item) and not FIX_WORKER.search(item)
+    sourced = FINDING_SOURCE.match(item) and not REVIEWING_VERB.search(ITEM_HEAD.split(item, maxsplit=1)[0])
+    return bool(FIX_NOTE.match(item)) and not sourced and not FIX_WORKER.search(item)
 
 
 def fix_owners(fix):

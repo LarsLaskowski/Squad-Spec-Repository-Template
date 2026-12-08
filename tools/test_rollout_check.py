@@ -49,7 +49,7 @@ class TestParsing(unittest.TestCase):
     def test_the_active_consumers_come_from_consumers_json(self):
         consumers = tool.active_consumers()
         self.assertIn("LarsLaskowski/Vandox", consumers)
-        self.assertNotIn("LarsLaskowski/F1-Telemetry", consumers, "legacy consumers stay out of the rollout")
+        self.assertNotIn("LarsLaskowski/OpenHabLogViewer", consumers, "legacy consumers stay out of the rollout")
 
     def test_the_release_notes_must_leave_the_squads_pull_requests_out(self):
         seeded = "changelog:\n  exclude:\n    labels:\n      - ignore-for-release\n  categories:\n    - title: Bugs\n"

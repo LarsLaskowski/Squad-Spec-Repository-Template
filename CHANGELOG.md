@@ -13,6 +13,19 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 - [Profile] The dotnet *Analyzer gate* names every rule the code breaks without a `DOTNET_RULES_PENDING` entry, also
   one the baseline sets to `suggestion`, and `adopt-template` gives such a rule an issue and an entry and says that a
   pending rule's findings in a touched file are new SonarQube issues (#553)
+- [Core] `squad-next.py` takes a step-10 row that names its issue (`10 Draft PR for issue #5`) as the pull request
+  row again; only Triage and follow-up rows leave step 10 open (#544)
+- [Core] `squad-next.py` counts a Security approval that says `nothing but non-blocking notes` (or `none except …`)
+  as a note again instead of reading it as a negation (#545)
+- [Core] `squad-next.py` reads a `FIX:` item that opens with a finding's source and goes on with a verb of reviewing
+  (`Reviewer R2 re-checks the fix`, `Security findings re-verified next round`) as a note again, as in v2026.12.1 (#549)
+- [Core] `milestone-list.py` counts only issues closed as completed and merged pull requests as a milestone's finished
+  work, so an issue closed as a duplicate or as not planned no longer marks the milestones below it as passed (#546)
+- [Core] `milestone-list.py` reads the version of a milestone titled `M3 - v1.2`, `M3: 1.2.0` or `Sprint 4 – 1.3` as its
+  release (#550)
+- [Core] `plan-check.py` no longer reads a *Signatures* note that one part of the change "is no API" as a statement
+  that the whole change adds none, so a listed public member gets its skeleton step again; the plan template says that
+  "none" stands only for the whole change (#555)
 
 ## v2026.12.2 — 2026-12-07
 

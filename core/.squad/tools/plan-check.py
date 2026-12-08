@@ -549,12 +549,14 @@ def signatures_section(plan):
 def states_no_api(text):
     """True when the prose of a *Signatures* section (its code spans left out) starts with "none" or says "no API",
     "no new API", "no public API changes", "no skeleton": only API_MODIFIERS may stand between "no" and "API", so "no
-    other API changes" beside a listed member is no such statement."""
+    other API changes" beside a listed member is no such statement. A "no API" after "is" or "are" says it of one part
+    of the change ("the page change is no API" beside a listed public member, #555), not of the change."""
     words = re.findall(r"[a-z]+", SPAN.sub(" ", text).lower())
     if words[:1] == ["none"] and words[1:2] != ["of"]:
         return True
-    return any(word == "no" and next(itertools.dropwhile(API_MODIFIERS.__contains__, words[index + 1:]), "")
-               in NO_API_WORDS for index, word in enumerate(words))
+    return any(word == "no" and words[index - 1:index] not in (["is"], ["are"])
+               and next(itertools.dropwhile(API_MODIFIERS.__contains__, words[index + 1:]), "") in NO_API_WORDS
+               for index, word in enumerate(words))
 
 
 def removed_member(prose):

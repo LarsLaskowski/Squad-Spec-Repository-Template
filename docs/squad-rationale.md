@@ -1480,3 +1480,17 @@ raised it. The *Analyzer gate*'s SARIF logs of the same repository after the mer
 `ChampionshipService.cs:57` as a new issue of the pull request although its diff of that file began at line 257;
 making the private helpers static to clear the first findings turned their callers into CA1822 findings, and
 moving them for RH7103 added 121 lines of new code that dropped the coverage on new code to 71.9 %.
+
+## Release-review leftovers and a skipped skeleton (squad-next.py, `NOT_PR_ROW`, `NEGATED_NONBLOCKING`, `REVIEWING_VERB`; milestone-list.py, `finished_count`, `VERSION_AT_START`; plan-check.py, `states_no_api`; plan template, Signatures; routing.md and orchestration.md, Milestones)
+
+The release reviews after #542 and #547 (template #544, #545, #546, #549, #550) left non-blocking cases of their
+heuristics open: a step-10 row `10 Draft PR for issue #5` kept the run at step 10; `nothing but non-blocking notes`
+counted as a negation and lost the note; `Reviewer R2 re-checks the fix` was an unowned `FIX:` item although it
+orders no work; DockerUpdateGuard v1.6.0 held one issue completed and #14 closed as a duplicate, so a milestone's
+`closed_issues` overstates its finished work; and titles such as `M3 - v1.2` named no version.
+
+DockerUpdateGuard#672 (template #555): the plan of the run for #643 listed
+`public static string GetSeverityFilterOption(string? severity)` under *Signatures* and added "The page change is no
+API; the skeleton holds nothing of it". `states_no_api` read that "no API" as a statement about the whole change, so
+the section listed no signature, `squad-next.py` skipped step 4, and the Tester's helper tests did not compile until a
+later `coverage` launch (one extra launch, 80,573 tokens).

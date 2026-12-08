@@ -256,6 +256,18 @@ class TestPlanSteps(NextTest):
                                                    9000), row("3 Plan security", "Security", verdict, 9000))
                 self.assertIn("Next: step 4 — Skeleton", self.next())
 
+    def test_nothing_but_non_blocking_is_a_note(self):
+        # #545: "nothing but non-blocking notes" was read as a negation and the note was lost.
+        tool = self.tool
+        for verdict in ("VERDICT: APPROVED \u2014 nothing but non-blocking notes; fix now: reject paths outside the root",
+                        "VERDICT: APPROVED \u2014 none except non-blocking ones; fix now: reject paths outside the root"):
+            with self.subTest(verdict=verdict):
+                self.assertEqual(tool.plan_notes_count(tool.Row(0, "3 Plan security", "3", "Security", verdict)), 1,
+                                 "a 'but'/'except' after the negation keeps the non-blocking note")
+        negated = "VERDICT: APPROVED \u2014 nothing non-blocking; the fix now rejects paths outside the root"
+        self.assertEqual(tool.plan_notes_count(tool.Row(0, "3 Plan security", "3", "Security", negated)), 0,
+                         "a plain negation is still no note")
+
     def test_a_run_past_the_plan_is_not_sent_back_for_security_notes(self):
         # Release review of v2026.12: a run refreshed during steps 4-5 was sent back to the step-3 append.
         self.repo.write("specs/issue-5/plan.md", plan_text("security", "authentication")
@@ -573,6 +585,17 @@ class TestCodeSteps(NextTest):
         for item in ("Security finding 2 \u2014 escape the path", "Reviewer's R2 \u2014 add the missing test",
                      "Security findings 1 and 2 \u2014 escape the path", "Reviewer R3 \u2014 add the test",
                      "Devil's Advocate's challenge 1 \u2014 add the test"):
+            with self.subTest(item=item):
+                self.assertFalse(self.tool.is_fix_note(item), item)
+
+    def test_a_finding_source_that_only_re_checks_is_a_note(self):
+        # #549: a finding source followed by a verb of reviewing orders no work.
+        for item in ("Reviewer R2 re-checks the fix", "Reviewer's delta round re-checks AC7",
+                     "Security findings re-verified next round", "Security finding 2 confirmed in the delta round"):
+            with self.subTest(item=item):
+                self.assertTrue(self.tool.is_fix_note(item), item)
+        for item in ("Security finding 2 \u2014 the fix checks the path", "Reviewer's R2: the test reads the file",
+                     "Reviewer R2 re-checks \u2014 the Dev adds the guard"):
             with self.subTest(item=item):
                 self.assertFalse(self.tool.is_fix_note(item), item)
 
@@ -1586,6 +1609,19 @@ class TestReviewAndAfter(NextTest):
         self.assertIn("Next: step 10 — Pull request", self.next(), "a follow-up row does not complete step 10")
         self.repo.log(row("10 PR opened", "Orchestrator", "https://example/pr/9"))
         self.assertNotIn("Next: step 10", self.next())
+
+    def test_a_pr_row_that_names_its_issue_completes_step_10(self):
+        # #544: a PR row naming its issue was read as a follow-up row and sent the run back to step 10.
+        self.implemented()
+        self.stamp()
+        self.repo.log(self.reviewed("8 Review", "VERDICT: APPROVE", 60000),
+                      row("9 PR approval", "Orchestrator", "approved by checklist"))
+        log = self.repo.read("specs/issue-5/log.md")
+        for step in ("10 Pull request (closes issue #5)", "10 Draft PR for issue #5"):
+            with self.subTest(step=step):
+                self.repo.write("specs/issue-5/log.md", log + row(step, "Orchestrator", "https://example/pr/9"))
+                out = self.next()
+                self.assertNotIn("Next: step 10", out, "a PR row that names its issue completes step 10")
 
     def test_triage_result_lines_are_read_back(self):
         problem = self.tool.verdict_problem

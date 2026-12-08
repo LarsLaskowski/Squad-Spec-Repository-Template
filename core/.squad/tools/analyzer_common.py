@@ -2,8 +2,9 @@
 lint pass over changed files no stack analyzer covers — shell scripts (shellcheck), GitHub workflows
 (actionlint) and Dockerfiles (hadolint), plus two SonarQube Cloud shell rules shellcheck does not report
 (`shelldre:S7679`, `shelldre:S7688`), the control-character check `scope-check.py` and `plan-check.py`
-share, and the line ending a tool writes a file with so Git stores it like the repository's other text files. The SessionStart hook installs the three linters
-(`.claude/hooks/install-linters.sh`); a missing one is reported as NOT RUN, never as a pass.
+share, and the line ending a tool writes a file with so Git stores it like the repository's other text files. The
+SessionStart hook installs the three linters (`.claude/hooks/install-linters.sh`); a missing one is reported as NOT
+RUN, never as a pass.
 
 Written by adopt-template. The gates accept one flag, `--lint-only`, and no value: it runs this lint pass alone,
 without the stack's build and analyzers, for a `patch` that touches only scripts, workflows or Dockerfiles

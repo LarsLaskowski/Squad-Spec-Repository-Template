@@ -11,9 +11,10 @@ MSTEST0001) counts for its project, reported with the project folder, when a fil
 run deletes the SARIF logs (`obj/roslyn.sarif`) before its build: one read by hand is current only right after a
 run of this script. It also names, without gating, every rule with a diagnostic anywhere and no `DOTNET_RULES_PENDING`
 entry: a rule the code does not meet, also one the baseline sets to `suggestion` and *Build* passes with, gets an issue
-and a pending entry on adoption and refresh (`adopt-template`, step 5). Before it, `dotnet_major.py` checks that every project, `global.json`
-and every .NET image name the same .NET major, and `dotnet_config.py` the build structure and the template's rules
-(the dotnet-rules blocks current, no rule switched off outside them), also with `--lint-only`.
+and a pending entry on adoption and refresh (`adopt-template`, step 5). Before it, `dotnet_major.py` checks that
+every project, `global.json` and every .NET image name the same .NET major, and `dotnet_config.py` the build
+structure and the template's rules (the dotnet-rules blocks current, no rule switched off outside them), also with
+`--lint-only`.
 
 The build command (solution from `.squad/tools/squad_settings.py`), the base (origin/main) and the log
 location are fixed on purpose: the script accepts one flag, `--lint-only` (the lint pass over changed shell

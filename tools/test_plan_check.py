@@ -816,7 +816,11 @@ class TestPlanCheck(unittest.TestCase):
         for body in ("No public API changes, so no skeleton (step 4): the private `Refresh()` and `Plan.Count` change.",
                      "no public API changes; no skeleton (step 4 skipped) — `RefreshAsync` stays private",
                      "- No new or changed API: `Helper()` is private", "none (only the private `Helper()` changes)",
-                     "- None.", "no new APIs"):
+                     "- None.", "no new APIs",
+                     # Release review of v2026.12.3: "there is/are no API" stands for the whole change.
+                     "There is no new API; the fix stays inside the private `RetryPolicy.ComputeDelay(int attempt)`.",
+                     "There are no API changes: `SessionCache.Evict()` stays private.",
+                     "The change is no API change; it edits `Parser.ReadHeader()` internally."):
             self.assertEqual(self.script.signature_names(body), [], body)
             plan = PLAN + f"\n## Signatures (for the Dev's skeleton)\n\n{body}\n"
             self.assertEqual(self.errors(self.feature(plan=plan)), [], body)
@@ -826,7 +830,9 @@ class TestPlanCheck(unittest.TestCase):
                             ("- `public void Foo()` (no `API` attribute)", ["Foo", "API"]),
                             # #555: "is no API" says it of the page change, not of the listed public member.
                             ("- `public static string GetOption(string? severity)` in `Formatter`.\n\nThe page change is "
-                             "no API; the skeleton holds nothing of it.", ["GetOption", "Formatter"]),
+                             "no API; the skeleton holds nothing of it.", ["GetOption"]),
+                            ("No public API; `export function load(path: string)` is only re-exported here.",
+                             ["load"]),
                             ("- `func New() *T`\n- Deleted: `validHost(host string) bool`", ["New"]),
                             ("- `Foo()` is new\n- `Bar(x int)` is removed", ["Foo"]),
                             ("- `purgeExpired(now: Date)` — removes the expired rows\n- `old()` is deleted",

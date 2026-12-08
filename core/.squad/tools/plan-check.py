@@ -191,6 +191,9 @@ REMOVED_STATEMENT = re.compile(r"\b(?:is|are|gets?|was|were|be)\s+(?:deleted|rem
 DECLARATION_KEYWORDS = {"func", "def", "fn", "public", "private", "protected", "internal", "static", "const",
                         "readonly", "final", "async", "export", "function", "type", "class", "struct", "record",
                         "interface", "enum", "var", "let", "val", "abstract", "override"}
+# A declaration marked public in its own text (`public static string Get(…)`, `export function f()`, `pub fn f()`): API
+# even beside a statement that the change adds none.
+PUBLIC_DECLARATION = re.compile(r"^\s*(?:public|protected|export|pub)\b")
 TOP_ITEM = re.compile(r"^(?:[-*]|\d+[.)])\s+")
 AMENDMENT_COLUMNS = ("criterion", "change", "reason", "step", "decided by")
 PRODUCT_MANAGER = "product manager"
@@ -549,14 +552,12 @@ def signatures_section(plan):
 def states_no_api(text):
     """True when the prose of a *Signatures* section (its code spans left out) starts with "none" or says "no API",
     "no new API", "no public API changes", "no skeleton": only API_MODIFIERS may stand between "no" and "API", so "no
-    other API changes" beside a listed member is no such statement. A "no API" after "is" or "are" says it of one part
-    of the change ("the page change is no API" beside a listed public member, #555), not of the change."""
+    other API changes" beside a listed member is no such statement."""
     words = re.findall(r"[a-z]+", SPAN.sub(" ", text).lower())
     if words[:1] == ["none"] and words[1:2] != ["of"]:
         return True
-    return any(word == "no" and words[index - 1:index] not in (["is"], ["are"])
-               and next(itertools.dropwhile(API_MODIFIERS.__contains__, words[index + 1:]), "") in NO_API_WORDS
-               for index, word in enumerate(words))
+    return any(word == "no" and next(itertools.dropwhile(API_MODIFIERS.__contains__, words[index + 1:]), "")
+               in NO_API_WORDS for index, word in enumerate(words))
 
 
 def removed_member(prose):
@@ -567,13 +568,15 @@ def removed_member(prose):
 def signature_names(body):
     """The identifier of every backticked declaration in the plan's *Signatures* section (`Options.Kernel` and the
     Go method `func (o *Options) Kernel() string` give `Kernel`); a section that says "none" or states that the change
-    adds no API gives none, also when it names private members in backticks; a line that states its member is deleted
-    or removed is left out."""
+    adds no API gives none, also when it names private members in backticks, but for a declaration marked public
+    (`PUBLIC_DECLARATION`): "the page change is no API" beside a listed `public static string Get(…)` speaks of one part
+    of the change (#555). A line that states its member is deleted or removed is left out."""
     names, text = [], strip_comments(body or "")
-    if states_no_api(text):
-        return names
+    no_api = states_no_api(text)
     kept = [line for line in text.splitlines() if not removed_member(SPAN.sub(" ", line))]
     for span in SPAN.findall("\n".join(kept)):
+        if no_api and not PUBLIC_DECLARATION.match(span):
+            continue
         span = GO_RECEIVER.sub("", span)
         call = re.search(r"([A-Za-z_]\w*)\s*\(", span)
         words = [w for w in re.findall(r"[A-Za-z_][\w.]*", span) if w not in DECLARATION_KEYWORDS]

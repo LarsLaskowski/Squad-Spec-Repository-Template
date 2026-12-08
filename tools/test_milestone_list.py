@@ -16,18 +16,23 @@ _SPEC.loader.exec_module(tool)
 REPO = "owner/app"
 
 
-def milestone(title, state="open", description="", opened=0, closed=0):
-    return {"title": title, "state": state, "description": description, "open_issues": opened,
-            "closed_issues": closed, "due_on": "2026-01-01T00:00:00Z"}
+def milestone(title, state="open", description="", opened=0, closed=0, number=None):
+    found = {"title": title, "state": state, "description": description, "open_issues": opened,
+             "closed_issues": closed, "due_on": "2026-01-01T00:00:00Z"}
+    if number is not None:
+        found["number"] = number
+    return found
 
 
 class FakeGitHub:
-    """A `gh api` stand-in: the milestones in pages, and the issues by number."""
+    """A `gh api` stand-in: the milestones in pages, the issues by number, and the closed issues of a milestone by its
+    number (`closed`)."""
 
-    def __init__(self, found=(), issues=None, fail=False):
+    def __init__(self, found=(), issues=None, fail=False, closed=None):
         self.found = list(found)
         self.issues = issues or {}
         self.fail = fail
+        self.closed = closed or {}
         self.paths = []
 
     def __call__(self, path):
@@ -37,6 +42,10 @@ class FakeGitHub:
         if "/milestones?" in path:
             page = int(path.rsplit("page=", 1)[1])
             return self.found[(page - 1) * tool.PER_PAGE:page * tool.PER_PAGE]
+        if "/issues?milestone=" in path:
+            page = int(path.rsplit("page=", 1)[1])
+            number = int(path.split("milestone=", 1)[1].split("&", 1)[0])
+            return self.closed.get(number, [])[(page - 1) * tool.PER_PAGE:page * tool.PER_PAGE]
         return self.issues[int(path.rsplit("/", 1)[1])]
 
 
@@ -130,6 +139,33 @@ class TestMilestoneList(unittest.TestCase):
                 found = [milestone("1.3", opened=1), milestone(title, state="closed", closed=2)]
                 _, out, _ = run(FakeGitHub(found), "--repo", REPO)
                 self.assertIn("passed by the finished work of", out)
+
+    def test_only_issues_closed_as_completed_are_finished_work(self):
+        # #546: DockerUpdateGuard v1.6.0 had one issue completed and one closed as a duplicate.
+        completed, duplicate = {"state_reason": "completed"}, {"state_reason": "duplicate"}
+        not_planned, merged = {"state_reason": "not_planned"}, {"pull_request": {"merged_at": "2026-01-01T00:00:00Z"}}
+        unmerged = {"pull_request": {"merged_at": None}}
+        found = [milestone("1.0", opened=1, number=1), milestone("1.1", opened=1, closed=2, number=2)]
+        fake = FakeGitHub(found, closed={2: [duplicate, not_planned]})
+        _, out, _ = run(fake, "--repo", REPO)
+        self.assertNotIn("passed by", out, "issues closed as duplicate or not planned finished nothing")
+        self.assertIn("New milestones: any place", out)
+        self.assertIn(f"repos/{REPO}/issues?milestone=2&state=closed", " ".join(fake.paths))
+        self.assertFalse([p for p in fake.paths if "milestone=1&" in p], "a milestone without closed issues is not read")
+        for items in ([completed, duplicate], [merged, unmerged]):
+            with self.subTest(items=items):
+                _, out, _ = run(FakeGitHub(found, closed={2: items}), "--repo", REPO)
+                self.assertIn('passed by the finished work of "1.1"', out, "a completed issue or merged PR is finished")
+        _, out, _ = run(FakeGitHub(found, closed={2: [unmerged]}), "--repo", REPO)
+        self.assertNotIn("passed by", out, "a pull request closed unmerged finished nothing")
+
+    def test_every_page_of_closed_issues_is_read(self):
+        found = [milestone("1.0", opened=1, number=1), milestone("1.1", closed=101, number=2)]
+        closed = {2: [{"state_reason": "not_planned"}] * tool.PER_PAGE + [{"state_reason": "completed"}]}
+        fake = FakeGitHub(found, closed=closed)
+        _, out, _ = run(fake, "--repo", REPO)
+        self.assertIn('passed by the finished work of "1.1"', out, "the completed issue is on the second page")
+        self.assertEqual(len([p for p in fake.paths if "/issues?milestone=" in p]), 2, f"got {fake.paths}")
 
     def test_the_issue_milestone_is_named(self):
         fake = FakeGitHub([milestone("1.4")], issues={12: {"milestone": {"title": "1.4"}}, 13: {"milestone": None}})

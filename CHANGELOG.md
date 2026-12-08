@@ -19,6 +19,8 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
   as a note again instead of reading it as a negation (#545)
 - [Core] `squad-next.py` reads a `FIX:` item that opens with a finding's source and goes on with a verb of reviewing
   (`Reviewer R2 re-checks the fix`, `Security findings re-verified next round`) as a note again, as in v2026.12.1 (#549)
+- [Core] `milestone-list.py` counts only issues closed as completed and merged pull requests as a milestone's finished
+  work, so an issue closed as a duplicate or as not planned no longer marks the milestones below it as passed (#546)
 
 ## v2026.12.2 — 2026-12-07
 

@@ -588,6 +588,17 @@ class TestCodeSteps(NextTest):
             with self.subTest(item=item):
                 self.assertFalse(self.tool.is_fix_note(item), item)
 
+    def test_a_finding_source_that_only_re_checks_is_a_note(self):
+        # #549: a finding source followed by a verb of reviewing orders no work.
+        for item in ("Reviewer R2 re-checks the fix", "Reviewer's delta round re-checks AC7",
+                     "Security findings re-verified next round", "Security finding 2 confirmed in the delta round"):
+            with self.subTest(item=item):
+                self.assertTrue(self.tool.is_fix_note(item), item)
+        for item in ("Security finding 2 \u2014 the fix checks the path", "Reviewer's R2: the test reads the file",
+                     "Reviewer R2 re-checks \u2014 the Dev adds the guard"):
+            with self.subTest(item=item):
+                self.assertFalse(self.tool.is_fix_note(item), item)
+
     def test_a_step_6_decide_item_with_a_verb_of_reviewing_is_a_note(self):
         self.implemented()
         self.repo.log(row("6 Decide", "Lead", "RESULT: DECIDED \u2014 FIX: Security confirms the path is escaped", 9000))

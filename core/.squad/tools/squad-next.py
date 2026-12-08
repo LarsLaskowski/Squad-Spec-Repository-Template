@@ -211,6 +211,12 @@ FIX_OWNER = re.compile(r"^\s*(?:FIX:\s*)?(dev|tester|orchestrator|code officer)\
 FIX_NOTE = re.compile(r"^\s*(?:FIX:\s*)?(?:reviewer|security|lead|devil'?s advocate)\b", re.I)
 FINDING_SOURCE = re.compile(r"^\s*(?:FIX:\s*)?(?:reviewer|security|lead|devil'?s advocate)(?:'s\b|\s+findings?\b|\s+R\d)",
                             re.I)
+# A verb of reviewing before an item's first dash or colon: an item that opens with the source of a finding and goes on
+# to say that member re-checks it (`Reviewer R2 re-checks the fix`, `Security findings re-verified next round`) is a
+# note again (#549); the source of a finding followed by the work after a dash (`Security finding 2 — escape the path`)
+# is not.
+REVIEWING_VERB = re.compile(r"\b(?:re-?)?(?:check|verifie|review|read|confirm|appl(?:ie|y)|run)(?:s|d|ed)\b", re.I)
+ITEM_HEAD = re.compile(r"\s[\u2014\u2013-]\s|:")
 # A member who changes code, named later in an item: an item that opens with a reviewing member but names one of them
 # ("Security finding 2 — the Dev escapes the path") orders work, so it is no note.
 FIX_WORKER = re.compile(r"\b(?:dev|tester)\b", re.I)
@@ -1406,7 +1412,8 @@ def unowned_items(result):
 def is_fix_note(item):
     """Whether an item of a `FIX:` line is a note for a reviewing member (`Reviewer — re-checks AC7`) rather than work
     it orders the Dev or the Tester by naming them later (`Security finding 2 — the Dev escapes the path`)."""
-    return bool(FIX_NOTE.match(item)) and not FINDING_SOURCE.match(item) and not FIX_WORKER.search(item)
+    sourced = FINDING_SOURCE.match(item) and not REVIEWING_VERB.search(ITEM_HEAD.split(item, maxsplit=1)[0])
+    return bool(FIX_NOTE.match(item)) and not sourced and not FIX_WORKER.search(item)
 
 
 def fix_owners(fix):

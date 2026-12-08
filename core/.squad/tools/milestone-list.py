@@ -121,10 +121,12 @@ def one_line(text):
     return " ".join((text or "").split())
 
 
-# A dotted version counts only where a title names its own release: at its start (`1.4`, `v0.9.0`), in parentheses (`M8 –
-# Analysis features (v1.1.0)`) or after `Release`/`Version`; one elsewhere (`After 1.0`, `Go 1.24 upgrade`, `Post-v1.5
-# ideas`) belongs to a parking lot or a theme.
-VERSION_AT_START = re.compile(r"[^\w(]{0,5}v?(\d{1,9}(?:\.\d{1,9})+)", re.I)
+# A dotted version counts only where a title names its own release: at its start (`1.4`, `v0.9.0`), after a leading
+# `M<n>` or `Sprint <n>` and a dash or colon (`M3 - v1.2`, `Sprint 4 – 1.3`, #550), in parentheses (`M8 – Analysis
+# features (v1.1.0)`) or after `Release`/`Version`; one elsewhere (`After 1.0`, `Go 1.24 upgrade`, `Post-v1.5 ideas`)
+# belongs to a parking lot or a theme.
+VERSION_AT_START = re.compile(r"[^\w(]{0,5}(?:(?:M|Sprint\s*)\d{1,9}\s*[-\u2013\u2014:]\s*)?v?(\d{1,9}(?:\.\d{1,9})+)",
+                              re.I)
 VERSION_NAMED = re.compile(r"(?:\(\s*|\b(?:release|version)\s+)v?(\d{1,9}(?:\.\d{1,9})+)", re.I)
 
 

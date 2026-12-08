@@ -21,6 +21,8 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
   (`Reviewer R2 re-checks the fix`, `Security findings re-verified next round`) as a note again, as in v2026.12.1 (#549)
 - [Core] `milestone-list.py` counts only issues closed as completed and merged pull requests as a milestone's finished
   work, so an issue closed as a duplicate or as not planned no longer marks the milestones below it as passed (#546)
+- [Core] `milestone-list.py` reads the version of a milestone titled `M3 - v1.2`, `M3: 1.2.0` or `Sprint 4 – 1.3` as its
+  release (#550)
 
 ## v2026.12.2 — 2026-12-07
 

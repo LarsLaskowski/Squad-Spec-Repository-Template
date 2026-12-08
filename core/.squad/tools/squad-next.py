@@ -553,8 +553,9 @@ def orchestrator_log(run, step, result):
 # *Milestones of follow-up issues*); lesson issues are left out.
 TRIAGE_ROW = re.compile(r"\btriage\b", re.I)
 # Orchestrator rows of step 10 that do not complete it: Triage's and its skip rows, and a row for follow-up issues
-# (`10 Follow-ups`, PiMonitor#313); every other one (`10 Pull request`, `10 PR opened`) does.
-NOT_PR_ROW = re.compile(r"\btriage\b|\bfollow.?ups?\b|\bissues?\b", re.I)
+# (`10 Follow-ups`, PiMonitor#313); every other one (`10 Pull request`, `10 PR opened`, `10 Draft PR for issue #5`)
+# does (#544).
+NOT_PR_ROW = re.compile(r"\btriage\b|\bfollow.?ups?\b", re.I)
 TRIAGE_DUE = ("  Triage (only for follow-up issues {}, lesson issues left out): run python3 "
               ".squad/tools/milestone-list.py --issue <n>, then hand its output and the issues to squad-triage")
 

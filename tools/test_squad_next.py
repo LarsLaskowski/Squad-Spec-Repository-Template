@@ -1587,6 +1587,19 @@ class TestReviewAndAfter(NextTest):
         self.repo.log(row("10 PR opened", "Orchestrator", "https://example/pr/9"))
         self.assertNotIn("Next: step 10", self.next())
 
+    def test_a_pr_row_that_names_its_issue_completes_step_10(self):
+        # #544: a PR row naming its issue was read as a follow-up row and sent the run back to step 10.
+        self.implemented()
+        self.stamp()
+        self.repo.log(self.reviewed("8 Review", "VERDICT: APPROVE", 60000),
+                      row("9 PR approval", "Orchestrator", "approved by checklist"))
+        log = self.repo.read("specs/issue-5/log.md")
+        for step in ("10 Pull request (closes issue #5)", "10 Draft PR for issue #5"):
+            with self.subTest(step=step):
+                self.repo.write("specs/issue-5/log.md", log + row(step, "Orchestrator", "https://example/pr/9"))
+                out = self.next()
+                self.assertNotIn("Next: step 10", out, "a PR row that names its issue completes step 10")
+
     def test_triage_result_lines_are_read_back(self):
         problem = self.tool.verdict_problem
         self.assertIsNone(problem("squad-triage", "RESULT: MILESTONES 1 same, 0 existing, 2 new — #12 same"))

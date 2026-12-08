@@ -13,6 +13,8 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 - [Profile] The dotnet *Analyzer gate* names every rule the code breaks without a `DOTNET_RULES_PENDING` entry, also
   one the baseline sets to `suggestion`, and `adopt-template` gives such a rule an issue and an entry and says that a
   pending rule's findings in a touched file are new SonarQube issues (#553)
+- [Core] `squad-next.py` takes a step-10 row that names its issue (`10 Draft PR for issue #5`) as the pull request
+  row again; only Triage and follow-up rows leave step 10 open (#544)
 
 ## v2026.12.2 — 2026-12-07
 

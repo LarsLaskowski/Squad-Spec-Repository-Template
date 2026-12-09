@@ -211,8 +211,8 @@ FIX_OWNER = re.compile(r"^\s*(?:FIX:\s*)?(dev|tester|orchestrator|code officer)\
 FIX_NOTE = re.compile(r"^\s*(?:FIX:\s*)?(?:reviewer|security|lead|devil'?s advocate)\b", re.I)
 FINDING_SOURCE = re.compile(r"^\s*(?:FIX:\s*)?(?:reviewer|security|lead|devil'?s advocate)(?:'s\b|\s+findings?\b|\s+R\d)",
                             re.I)
-# A verb of reviewing before an item's first dash, colon or comma: an item that opens with the source of a finding and
-# goes on to say that member re-checks it (`Reviewer R2 re-checks the fix`, `Security findings re-verified next round`)
+# A verb of reviewing in an item with no dash, colon or comma: an item that opens with the source of a finding and goes
+# on to say that member re-checks it (`Reviewer R2 re-checks the fix`, `Security findings re-verified next round`)
 # is a note again (#549); the source of a finding followed by the work (`Security finding 2 — escape the path`,
 # `Reviewer finding 3 confirmed, rename the option`, `Security finding 2 applies to the upload path`) is not.
 REVIEWING_VERBS = {prefix + verb for prefix in ("re-", "re") for verb in ("reads", "runs", "run", "applies", "applied")} \
@@ -1417,8 +1417,9 @@ def unowned_items(result):
 def is_fix_note(item):
     """Whether an item of a `FIX:` line is a note for a reviewing member (`Reviewer — re-checks AC7`) rather than work
     it orders the Dev or the Tester by naming them later (`Security finding 2 — the Dev escapes the path`)."""
-    head = ITEM_HEAD.split(FIX_PREFIX.sub("", item), maxsplit=1)[0]
-    reviewing = any(word.lower() in REVIEWING_VERBS for word in re.findall(r"[\w-]+", head))
+    parts = ITEM_HEAD.split(FIX_PREFIX.sub("", item), maxsplit=1)
+    # Work after the head (`Security finding 2 verified: escape the path there too`) keeps the item an order.
+    reviewing = len(parts) == 1 and any(word.lower() in REVIEWING_VERBS for word in re.findall(r"[\w-]+", parts[0]))
     sourced = FINDING_SOURCE.match(item) and not reviewing
     return bool(FIX_NOTE.match(item)) and not sourced and not FIX_WORKER.search(item)
 

@@ -599,7 +599,8 @@ class TestCodeSteps(NextTest):
         for item in ("Security finding 2 \u2014 the fix checks the path", "Reviewer's R2: the test reads the file",
                      "Reviewer R2 re-checks \u2014 the Dev adds the guard",
                      "Reviewer finding 3 confirmed, rename the option to MaxRetries",
-                     "Security finding 2 applies to the upload path as well: escape it there"):
+                     "Security finding 2 applies to the upload path as well: escape it there",
+                     "Security finding 2 verified: escape the path there too", "Reviewer R1 reviewed, rename the flag"):
             with self.subTest(item=item):
                 self.assertFalse(self.tool.is_fix_note(item), item)
 

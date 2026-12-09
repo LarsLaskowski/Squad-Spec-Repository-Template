@@ -820,7 +820,15 @@ class TestPlanCheck(unittest.TestCase):
                      # Release review of v2026.12.3: "there is/are no API" stands for the whole change.
                      "There is no new API; the fix stays inside the private `RetryPolicy.ComputeDelay(int attempt)`.",
                      "There are no API changes: `SessionCache.Evict()` stays private.",
-                     "The change is no API change; it edits `Parser.ReadHeader()` internally."):
+                     "The change is no API change; it edits `Parser.ReadHeader()` internally.",
+                     # Re-review: a public member fixed in place is no new API either.
+                     "No API changes; the fix is inside the body of `public async Task<int> CountAsync(CancellationToken "
+                     "token)`.",
+                     "None \u2014 the existing `public Task SaveAsync()` is fixed in place.",
+                     # #555: such a statement covers the whole section; the plan template says to leave it out beside
+                     # a listed member.
+                     "- `public static string GetOption(string? severity)` in `Formatter`.\n\nThe page change is no "
+                     "API."):
             self.assertEqual(self.script.signature_names(body), [], body)
             plan = PLAN + f"\n## Signatures (for the Dev's skeleton)\n\n{body}\n"
             self.assertEqual(self.errors(self.feature(plan=plan)), [], body)
@@ -828,11 +836,6 @@ class TestPlanCheck(unittest.TestCase):
                             ("None of the old members change; new: `Foo()`", ["Foo"]),
                             ("- `def check(value) -> None`", ["check"]),
                             ("- `public void Foo()` (no `API` attribute)", ["Foo", "API"]),
-                            # #555: "is no API" says it of the page change, not of the listed public member.
-                            ("- `public static string GetOption(string? severity)` in `Formatter`.\n\nThe page change is "
-                             "no API; the skeleton holds nothing of it.", ["GetOption"]),
-                            ("No public API; `export function load(path: string)` is only re-exported here.",
-                             ["load"]),
                             ("- `func New() *T`\n- Deleted: `validHost(host string) bool`", ["New"]),
                             ("- `Foo()` is new\n- `Bar(x int)` is removed", ["Foo"]),
                             ("- `purgeExpired(now: Date)` — removes the expired rows\n- `old()` is deleted",

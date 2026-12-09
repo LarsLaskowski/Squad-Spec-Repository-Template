@@ -1481,7 +1481,7 @@ raised it. The *Analyzer gate*'s SARIF logs of the same repository after the mer
 making the private helpers static to clear the first findings turned their callers into CA1822 findings, and
 moving them for RH7103 added 121 lines of new code that dropped the coverage on new code to 71.9 %.
 
-## Release-review leftovers and a skipped skeleton (squad-next.py, `NOT_PR_ROW`, `NEGATED_NONBLOCKING`, `REVIEWING_VERB`; milestone-list.py, `finished_count`, `VERSION_AT_START`; plan-check.py, `states_no_api`; plan template, Signatures; routing.md and orchestration.md, Milestones)
+## Release-review leftovers and a skipped skeleton (squad-next.py, `NOT_PR_ROW`, `NEGATED_NONBLOCKING`, `REVIEWING_VERB`; milestone-list.py, `finished_count`, `VERSION_AT_START`; plan template, Signatures; routing.md and orchestration.md, Milestones)
 
 The release reviews after #542 and #547 (template #544, #545, #546, #549, #550) left non-blocking cases of their
 heuristics open: a step-10 row `10 Draft PR for issue #5` kept the run at step 10; `nothing but non-blocking notes`
@@ -1493,4 +1493,7 @@ DockerUpdateGuard#672 (template #555): the plan of the run for #643 listed
 `public static string GetSeverityFilterOption(string? severity)` under *Signatures* and added "The page change is no
 API; the skeleton holds nothing of it". `states_no_api` read that "no API" as a statement about the whole change, so
 the section listed no signature, `squad-next.py` skipped step 4, and the Tester's helper tests did not compile until a
-later `coverage` launch (one extra launch, 80,573 tokens).
+later `coverage` launch (one extra launch, 80,573 tokens). Reading such a note as partial (after "is", or beside a
+declaration marked `public`) broke realistic sections the release before handled right in both release reviews
+("There are no API changes: `SessionCache.Evict()` stays private", "No API changes; the fix is inside the body of
+`public async Task<int> CountAsync(…)`"), so the rule stays in the plan template.

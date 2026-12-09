@@ -1503,3 +1503,12 @@ later `coverage` launch (one extra launch, 80,573 tokens). Reading such a note a
 declaration marked `public`) broke realistic sections the release before handled right in both release reviews
 ("There are no API changes: `SessionCache.Evict()` stays private", "No API changes; the fix is inside the body of
 `public async Task<int> CountAsync(…)`"), so the rule stays in the plan template.
+
+## Reihitsu 1.7.0 (dotnet seeds `Directory.Packages.props`, `.config/dotnet-tools.json`; `tools/dotnet-baseline/analyzer-ids.txt`)
+
+Template #563: Reihitsu.Analyzer 1.7.0 knows the same 353 rule ids as 1.6.0, so the baseline sets no new severity. Its
+release notes list more reports of RH1001/RH1002, RH7102/RH7103/RH7109/RH7110, RH3002, RH5111 and RH5404, a one-time
+`reihitsu-format` diff and an exit code 2 for files with a comment in a newly joined gap. Applied to every dotnet
+consumer's `origin/main` with the baseline, raised to 1.7.0, formatted and built: Vandox's formatter diff was 2 files
+(+6/−5); Vandox gained 5 RH1003 findings, DockerUpdateGuard and Censio 1 each, PlexToJellyfinSync and F1-Telemetry
+none; no file was refused.

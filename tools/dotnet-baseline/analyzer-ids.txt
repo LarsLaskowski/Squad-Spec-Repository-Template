@@ -1,11 +1,12 @@
 # Rule ids the analyzers in use know; written by tools/dotnet-baseline.py --record-ids from:
 #   MSTest.Analyzers 4.5.3: analyzers/dotnet/cs/MSTest.Analyzers.CodeFixes.dll
 #   MSTest.Analyzers 4.5.3: analyzers/dotnet/cs/MSTest.Analyzers.dll
-#   Reihitsu.Analyzer 1.5.0: analyzers/dotnet/cs/Reihitsu.Analyzer.CodeFixes.dll
-#   Reihitsu.Analyzer 1.5.0: analyzers/dotnet/cs/Reihitsu.Analyzer.dll
 #   Reihitsu.Analyzer 1.6.0: analyzers/dotnet/cs/Reihitsu.Analyzer.CodeFixes.dll
 #   Reihitsu.Analyzer 1.6.0: analyzers/dotnet/cs/Reihitsu.Analyzer.dll
+#   Reihitsu.Analyzer 1.7.0: analyzers/dotnet/cs/Reihitsu.Analyzer.CodeFixes.dll
+#   Reihitsu.Analyzer 1.7.0: analyzers/dotnet/cs/Reihitsu.Analyzer.dll
 #   SonarAnalyzer.CSharp 10.37.0.15768: analyzers/SonarAnalyzer.CSharp.dll
+#   SonarAnalyzer.CSharp 10.38.0.16364: analyzers/SonarAnalyzer.CSharp.dll
 #   sdk/11.0.100/Sdks/Microsoft.NET.Sdk/analyzers/Microsoft.CodeAnalysis.CSharp.NetAnalyzers.dll
 #   sdk/11.0.100/Sdks/Microsoft.NET.Sdk/analyzers/Microsoft.CodeAnalysis.NetAnalyzers.dll
 #   sdk/11.0.100/Sdks/Microsoft.NET.Sdk/analyzers/Microsoft.CodeAnalysis.VisualBasic.NetAnalyzers.dll
@@ -569,841 +570,842 @@ MSTEST0086 MSTest.Analyzers 4.5.3
 MSTEST0087 MSTest.Analyzers 4.5.3
 MSTEST0088 MSTest.Analyzers 4.5.3
 MSTEST0089 MSTest.Analyzers 4.5.3
-RH0001 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH0002 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH1001 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH1002 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH1003 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH2001 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH2002 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH2003 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH2004 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH2005 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH2006 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH2007 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH2008 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH2009 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH2101 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH2102 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH2103 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH2104 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH2105 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH2106 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH2107 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH2108 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH2109 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH2110 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH2111 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH3001 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH3002 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH3003 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH3004 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH3005 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH3006 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH3007 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH3101 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH3102 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH3103 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH3104 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH3105 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH3106 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH3107 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH3201 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH3202 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH3203 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH3204 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH3205 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH3206 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH3207 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH3208 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH3209 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH3210 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4001 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4002 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4003 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4004 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4005 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4006 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4007 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4008 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4009 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4010 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4011 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4012 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4101 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4102 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4103 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4104 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4105 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4106 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4107 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4108 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4109 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4110 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4111 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4112 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4113 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4114 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4115 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4116 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4117 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4118 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4120 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4121 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4122 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4123 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4124 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4125 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4126 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4127 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH4128 Reihitsu.Analyzer 1.6.0
-RH5001 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5002 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5003 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5004 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5005 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5006 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5007 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5008 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5009 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5010 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5011 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5012 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5013 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5014 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5015 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5016 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5017 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5018 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5019 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5020 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5021 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5022 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5023 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5024 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5025 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5026 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5027 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5028 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5029 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5030 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5031 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5032 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5033 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5034 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5035 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5036 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5037 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5038 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5039 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5040 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5041 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5042 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5043 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5044 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5045 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5046 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5047 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5048 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5049 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5101 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5102 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5103 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5104 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5105 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5106 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5107 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5108 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5109 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5110 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5111 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5112 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5113 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5114 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5115 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5116 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5201 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5202 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5203 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5204 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5205 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5206 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5301 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5302 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5303 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5304 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5305 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5306 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5307 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5308 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5401 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5402 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5403 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5404 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5405 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5406 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5407 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5408 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5409 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5410 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5411 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5412 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5413 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5414 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5415 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5416 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5417 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5418 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5419 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5501 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5502 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5503 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5504 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5505 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5506 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5507 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5508 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5509 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5510 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5511 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5512 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5513 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5514 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5515 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5516 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5517 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5518 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5519 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5520 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5521 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5522 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5523 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5524 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5525 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5526 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5527 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5528 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5529 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5530 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5531 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5601 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5602 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5603 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH5604 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH6001 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH6002 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH6003 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH6004 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH6005 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH6006 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH6007 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH6008 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH6009 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH6010 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH6011 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH6012 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH6013 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH6014 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH6015 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH6016 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH6017 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH6018 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH6019 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH6020 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH6021 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH6022 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH6023 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH6024 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7001 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7002 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7003 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7004 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7101 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7102 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7103 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7104 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7105 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7106 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7107 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7108 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7109 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7110 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7201 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7202 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7203 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7204 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7205 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7206 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7207 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7301 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7302 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7303 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7304 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7305 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7306 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7307 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7308 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7309 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7310 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7311 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7401 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7402 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7403 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7404 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7405 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7406 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7407 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7408 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7409 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7410 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7411 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7412 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH7501 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8001 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8002 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8003 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8004 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8005 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8006 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8007 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8008 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8009 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8010 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8011 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8012 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8013 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8014 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8015 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8016 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8017 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8018 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8019 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8020 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8021 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8022 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8023 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8024 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8025 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8026 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8027 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8028 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8029 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8030 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8031 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8032 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8033 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8034 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8035 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8036 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8101 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8102 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8103 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8104 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8105 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8106 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8107 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8108 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8109 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8110 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8111 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8201 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8202 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8203 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8204 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8301 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8302 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8303 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8304 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8305 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8306 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8307 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8308 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8309 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8401 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8402 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-RH8501 Reihitsu.Analyzer 1.5.0, Reihitsu.Analyzer 1.6.0
-S100 SonarAnalyzer.CSharp 10.37.0.15768
-S1006 SonarAnalyzer.CSharp 10.37.0.15768
-S101 SonarAnalyzer.CSharp 10.37.0.15768
-S103 SonarAnalyzer.CSharp 10.37.0.15768
-S104 SonarAnalyzer.CSharp 10.37.0.15768
-S1048 SonarAnalyzer.CSharp 10.37.0.15768
-S105 SonarAnalyzer.CSharp 10.37.0.15768
-S106 SonarAnalyzer.CSharp 10.37.0.15768
-S1066 SonarAnalyzer.CSharp 10.37.0.15768
-S1067 SonarAnalyzer.CSharp 10.37.0.15768
-S107 SonarAnalyzer.CSharp 10.37.0.15768
-S1075 SonarAnalyzer.CSharp 10.37.0.15768
-S108 SonarAnalyzer.CSharp 10.37.0.15768
-S109 SonarAnalyzer.CSharp 10.37.0.15768
-S110 SonarAnalyzer.CSharp 10.37.0.15768
-S1104 SonarAnalyzer.CSharp 10.37.0.15768
-S1109 SonarAnalyzer.CSharp 10.37.0.15768
-S1110 SonarAnalyzer.CSharp 10.37.0.15768
-S1116 SonarAnalyzer.CSharp 10.37.0.15768
-S1117 SonarAnalyzer.CSharp 10.37.0.15768
-S1118 SonarAnalyzer.CSharp 10.37.0.15768
-S112 SonarAnalyzer.CSharp 10.37.0.15768
-S1121 SonarAnalyzer.CSharp 10.37.0.15768
-S1123 SonarAnalyzer.CSharp 10.37.0.15768
-S1125 SonarAnalyzer.CSharp 10.37.0.15768
-S1128 SonarAnalyzer.CSharp 10.37.0.15768
-S113 SonarAnalyzer.CSharp 10.37.0.15768
-S1133 SonarAnalyzer.CSharp 10.37.0.15768
-S1134 SonarAnalyzer.CSharp 10.37.0.15768
-S1135 SonarAnalyzer.CSharp 10.37.0.15768
-S1144 SonarAnalyzer.CSharp 10.37.0.15768
-S1147 SonarAnalyzer.CSharp 10.37.0.15768
-S1151 SonarAnalyzer.CSharp 10.37.0.15768
-S1155 SonarAnalyzer.CSharp 10.37.0.15768
-S1163 SonarAnalyzer.CSharp 10.37.0.15768
-S1168 SonarAnalyzer.CSharp 10.37.0.15768
-S1172 SonarAnalyzer.CSharp 10.37.0.15768
-S1185 SonarAnalyzer.CSharp 10.37.0.15768
-S1186 SonarAnalyzer.CSharp 10.37.0.15768
-S1192 SonarAnalyzer.CSharp 10.37.0.15768
-S1199 SonarAnalyzer.CSharp 10.37.0.15768
-S1200 SonarAnalyzer.CSharp 10.37.0.15768
-S1206 SonarAnalyzer.CSharp 10.37.0.15768
-S121 SonarAnalyzer.CSharp 10.37.0.15768
-S1210 SonarAnalyzer.CSharp 10.37.0.15768
-S1215 SonarAnalyzer.CSharp 10.37.0.15768
-S122 SonarAnalyzer.CSharp 10.37.0.15768
-S1226 SonarAnalyzer.CSharp 10.37.0.15768
-S1227 SonarAnalyzer.CSharp 10.37.0.15768
-S1244 SonarAnalyzer.CSharp 10.37.0.15768
-S125 SonarAnalyzer.CSharp 10.37.0.15768
-S126 SonarAnalyzer.CSharp 10.37.0.15768
-S1264 SonarAnalyzer.CSharp 10.37.0.15768
-S127 SonarAnalyzer.CSharp 10.37.0.15768
-S1301 SonarAnalyzer.CSharp 10.37.0.15768
-S1309 SonarAnalyzer.CSharp 10.37.0.15768
-S131 SonarAnalyzer.CSharp 10.37.0.15768
-S1312 SonarAnalyzer.CSharp 10.37.0.15768
-S1313 SonarAnalyzer.CSharp 10.37.0.15768
-S134 SonarAnalyzer.CSharp 10.37.0.15768
-S138 SonarAnalyzer.CSharp 10.37.0.15768
-S1449 SonarAnalyzer.CSharp 10.37.0.15768
-S1450 SonarAnalyzer.CSharp 10.37.0.15768
-S1451 SonarAnalyzer.CSharp 10.37.0.15768
-S1479 SonarAnalyzer.CSharp 10.37.0.15768
-S1481 SonarAnalyzer.CSharp 10.37.0.15768
-S1541 SonarAnalyzer.CSharp 10.37.0.15768
-S1607 SonarAnalyzer.CSharp 10.37.0.15768
-S1643 SonarAnalyzer.CSharp 10.37.0.15768
-S1656 SonarAnalyzer.CSharp 10.37.0.15768
-S1659 SonarAnalyzer.CSharp 10.37.0.15768
-S1694 SonarAnalyzer.CSharp 10.37.0.15768
-S1696 SonarAnalyzer.CSharp 10.37.0.15768
-S1698 SonarAnalyzer.CSharp 10.37.0.15768
-S1699 SonarAnalyzer.CSharp 10.37.0.15768
-S1751 SonarAnalyzer.CSharp 10.37.0.15768
-S1764 SonarAnalyzer.CSharp 10.37.0.15768
-S1821 SonarAnalyzer.CSharp 10.37.0.15768
-S1848 SonarAnalyzer.CSharp 10.37.0.15768
-S1854 SonarAnalyzer.CSharp 10.37.0.15768
-S1858 SonarAnalyzer.CSharp 10.37.0.15768
-S1862 SonarAnalyzer.CSharp 10.37.0.15768
-S1871 SonarAnalyzer.CSharp 10.37.0.15768
-S1905 SonarAnalyzer.CSharp 10.37.0.15768
-S1939 SonarAnalyzer.CSharp 10.37.0.15768
-S1940 SonarAnalyzer.CSharp 10.37.0.15768
-S1944 SonarAnalyzer.CSharp 10.37.0.15768
-S1994 SonarAnalyzer.CSharp 10.37.0.15768
-S2053 SonarAnalyzer.CSharp 10.37.0.15768
-S2068 SonarAnalyzer.CSharp 10.37.0.15768
-S2077 SonarAnalyzer.CSharp 10.37.0.15768
-S2092 SonarAnalyzer.CSharp 10.37.0.15768
-S2094 SonarAnalyzer.CSharp 10.37.0.15768
-S2114 SonarAnalyzer.CSharp 10.37.0.15768
-S2115 SonarAnalyzer.CSharp 10.37.0.15768
-S2123 SonarAnalyzer.CSharp 10.37.0.15768
-S2139 SonarAnalyzer.CSharp 10.37.0.15768
-S2148 SonarAnalyzer.CSharp 10.37.0.15768
-S2156 SonarAnalyzer.CSharp 10.37.0.15768
-S2166 SonarAnalyzer.CSharp 10.37.0.15768
-S2178 SonarAnalyzer.CSharp 10.37.0.15768
-S2183 SonarAnalyzer.CSharp 10.37.0.15768
-S2184 SonarAnalyzer.CSharp 10.37.0.15768
-S2187 SonarAnalyzer.CSharp 10.37.0.15768
-S2190 SonarAnalyzer.CSharp 10.37.0.15768
-S2197 SonarAnalyzer.CSharp 10.37.0.15768
-S2198 SonarAnalyzer.CSharp 10.37.0.15768
-S2201 SonarAnalyzer.CSharp 10.37.0.15768
-S2219 SonarAnalyzer.CSharp 10.37.0.15768
-S2221 SonarAnalyzer.CSharp 10.37.0.15768
-S2222 SonarAnalyzer.CSharp 10.37.0.15768
-S2223 SonarAnalyzer.CSharp 10.37.0.15768
-S2225 SonarAnalyzer.CSharp 10.37.0.15768
-S2234 SonarAnalyzer.CSharp 10.37.0.15768
-S2245 SonarAnalyzer.CSharp 10.37.0.15768
-S2251 SonarAnalyzer.CSharp 10.37.0.15768
-S2252 SonarAnalyzer.CSharp 10.37.0.15768
-S2257 SonarAnalyzer.CSharp 10.37.0.15768
-S2259 SonarAnalyzer.CSharp 10.37.0.15768
-S2275 SonarAnalyzer.CSharp 10.37.0.15768
-S2290 SonarAnalyzer.CSharp 10.37.0.15768
-S2291 SonarAnalyzer.CSharp 10.37.0.15768
-S2292 SonarAnalyzer.CSharp 10.37.0.15768
-S2302 SonarAnalyzer.CSharp 10.37.0.15768
-S2306 SonarAnalyzer.CSharp 10.37.0.15768
-S2325 SonarAnalyzer.CSharp 10.37.0.15768
-S2326 SonarAnalyzer.CSharp 10.37.0.15768
-S2327 SonarAnalyzer.CSharp 10.37.0.15768
-S2328 SonarAnalyzer.CSharp 10.37.0.15768
-S2330 SonarAnalyzer.CSharp 10.37.0.15768
-S2333 SonarAnalyzer.CSharp 10.37.0.15768
-S2339 SonarAnalyzer.CSharp 10.37.0.15768
-S2342 SonarAnalyzer.CSharp 10.37.0.15768
-S2344 SonarAnalyzer.CSharp 10.37.0.15768
-S2345 SonarAnalyzer.CSharp 10.37.0.15768
-S2346 SonarAnalyzer.CSharp 10.37.0.15768
-S2357 SonarAnalyzer.CSharp 10.37.0.15768
-S2360 SonarAnalyzer.CSharp 10.37.0.15768
-S2365 SonarAnalyzer.CSharp 10.37.0.15768
-S2368 SonarAnalyzer.CSharp 10.37.0.15768
-S2372 SonarAnalyzer.CSharp 10.37.0.15768
-S2376 SonarAnalyzer.CSharp 10.37.0.15768
-S2386 SonarAnalyzer.CSharp 10.37.0.15768
-S2387 SonarAnalyzer.CSharp 10.37.0.15768
-S2436 SonarAnalyzer.CSharp 10.37.0.15768
-S2437 SonarAnalyzer.CSharp 10.37.0.15768
-S2445 SonarAnalyzer.CSharp 10.37.0.15768
-S2479 SonarAnalyzer.CSharp 10.37.0.15768
-S2486 SonarAnalyzer.CSharp 10.37.0.15768
-S2551 SonarAnalyzer.CSharp 10.37.0.15768
-S2583 SonarAnalyzer.CSharp 10.37.0.15768
-S2589 SonarAnalyzer.CSharp 10.37.0.15768
-S2612 SonarAnalyzer.CSharp 10.37.0.15768
-S2629 SonarAnalyzer.CSharp 10.37.0.15768
-S2674 SonarAnalyzer.CSharp 10.37.0.15768
-S2681 SonarAnalyzer.CSharp 10.37.0.15768
-S2688 SonarAnalyzer.CSharp 10.37.0.15768
-S2692 SonarAnalyzer.CSharp 10.37.0.15768
-S2696 SonarAnalyzer.CSharp 10.37.0.15768
-S2699 SonarAnalyzer.CSharp 10.37.0.15768
-S2701 SonarAnalyzer.CSharp 10.37.0.15768
-S2737 SonarAnalyzer.CSharp 10.37.0.15768
-S2743 SonarAnalyzer.CSharp 10.37.0.15768
-S2755 SonarAnalyzer.CSharp 10.37.0.15768
-S2757 SonarAnalyzer.CSharp 10.37.0.15768
-S2760 SonarAnalyzer.CSharp 10.37.0.15768
-S2761 SonarAnalyzer.CSharp 10.37.0.15768
-S2857 SonarAnalyzer.CSharp 10.37.0.15768
-S2925 SonarAnalyzer.CSharp 10.37.0.15768
-S2930 SonarAnalyzer.CSharp 10.37.0.15768
-S2931 SonarAnalyzer.CSharp 10.37.0.15768
-S2933 SonarAnalyzer.CSharp 10.37.0.15768
-S2934 SonarAnalyzer.CSharp 10.37.0.15768
-S2952 SonarAnalyzer.CSharp 10.37.0.15768
-S2953 SonarAnalyzer.CSharp 10.37.0.15768
-S2955 SonarAnalyzer.CSharp 10.37.0.15768
-S2970 SonarAnalyzer.CSharp 10.37.0.15768
-S2971 SonarAnalyzer.CSharp 10.37.0.15768
-S2995 SonarAnalyzer.CSharp 10.37.0.15768
-S2996 SonarAnalyzer.CSharp 10.37.0.15768
-S2997 SonarAnalyzer.CSharp 10.37.0.15768
-S3005 SonarAnalyzer.CSharp 10.37.0.15768
-S3010 SonarAnalyzer.CSharp 10.37.0.15768
-S3011 SonarAnalyzer.CSharp 10.37.0.15768
-S3052 SonarAnalyzer.CSharp 10.37.0.15768
-S3059 SonarAnalyzer.CSharp 10.37.0.15768
-S3060 SonarAnalyzer.CSharp 10.37.0.15768
-S3063 SonarAnalyzer.CSharp 10.37.0.15768
-S3168 SonarAnalyzer.CSharp 10.37.0.15768
-S3169 SonarAnalyzer.CSharp 10.37.0.15768
-S3172 SonarAnalyzer.CSharp 10.37.0.15768
-S3215 SonarAnalyzer.CSharp 10.37.0.15768
-S3216 SonarAnalyzer.CSharp 10.37.0.15768
-S3217 SonarAnalyzer.CSharp 10.37.0.15768
-S3218 SonarAnalyzer.CSharp 10.37.0.15768
-S3220 SonarAnalyzer.CSharp 10.37.0.15768
-S3234 SonarAnalyzer.CSharp 10.37.0.15768
-S3235 SonarAnalyzer.CSharp 10.37.0.15768
-S3236 SonarAnalyzer.CSharp 10.37.0.15768
-S3237 SonarAnalyzer.CSharp 10.37.0.15768
-S3240 SonarAnalyzer.CSharp 10.37.0.15768
-S3241 SonarAnalyzer.CSharp 10.37.0.15768
-S3242 SonarAnalyzer.CSharp 10.37.0.15768
-S3244 SonarAnalyzer.CSharp 10.37.0.15768
-S3246 SonarAnalyzer.CSharp 10.37.0.15768
-S3247 SonarAnalyzer.CSharp 10.37.0.15768
-S3249 SonarAnalyzer.CSharp 10.37.0.15768
-S3251 SonarAnalyzer.CSharp 10.37.0.15768
-S3253 SonarAnalyzer.CSharp 10.37.0.15768
-S3254 SonarAnalyzer.CSharp 10.37.0.15768
-S3256 SonarAnalyzer.CSharp 10.37.0.15768
-S3257 SonarAnalyzer.CSharp 10.37.0.15768
-S3260 SonarAnalyzer.CSharp 10.37.0.15768
-S3261 SonarAnalyzer.CSharp 10.37.0.15768
-S3262 SonarAnalyzer.CSharp 10.37.0.15768
-S3263 SonarAnalyzer.CSharp 10.37.0.15768
-S3264 SonarAnalyzer.CSharp 10.37.0.15768
-S3265 SonarAnalyzer.CSharp 10.37.0.15768
-S3267 SonarAnalyzer.CSharp 10.37.0.15768
-S3329 SonarAnalyzer.CSharp 10.37.0.15768
-S3330 SonarAnalyzer.CSharp 10.37.0.15768
-S3343 SonarAnalyzer.CSharp 10.37.0.15768
-S3346 SonarAnalyzer.CSharp 10.37.0.15768
-S3353 SonarAnalyzer.CSharp 10.37.0.15768
-S3358 SonarAnalyzer.CSharp 10.37.0.15768
-S3363 SonarAnalyzer.CSharp 10.37.0.15768
-S3366 SonarAnalyzer.CSharp 10.37.0.15768
-S3376 SonarAnalyzer.CSharp 10.37.0.15768
-S3397 SonarAnalyzer.CSharp 10.37.0.15768
-S3398 SonarAnalyzer.CSharp 10.37.0.15768
-S3400 SonarAnalyzer.CSharp 10.37.0.15768
-S3415 SonarAnalyzer.CSharp 10.37.0.15768
-S3416 SonarAnalyzer.CSharp 10.37.0.15768
-S3427 SonarAnalyzer.CSharp 10.37.0.15768
-S3431 SonarAnalyzer.CSharp 10.37.0.15768
-S3433 SonarAnalyzer.CSharp 10.37.0.15768
-S3440 SonarAnalyzer.CSharp 10.37.0.15768
-S3441 SonarAnalyzer.CSharp 10.37.0.15768
-S3442 SonarAnalyzer.CSharp 10.37.0.15768
-S3443 SonarAnalyzer.CSharp 10.37.0.15768
-S3444 SonarAnalyzer.CSharp 10.37.0.15768
-S3445 SonarAnalyzer.CSharp 10.37.0.15768
-S3447 SonarAnalyzer.CSharp 10.37.0.15768
-S3449 SonarAnalyzer.CSharp 10.37.0.15768
-S3450 SonarAnalyzer.CSharp 10.37.0.15768
-S3451 SonarAnalyzer.CSharp 10.37.0.15768
-S3453 SonarAnalyzer.CSharp 10.37.0.15768
-S3456 SonarAnalyzer.CSharp 10.37.0.15768
-S3457 SonarAnalyzer.CSharp 10.37.0.15768
-S3458 SonarAnalyzer.CSharp 10.37.0.15768
-S3459 SonarAnalyzer.CSharp 10.37.0.15768
-S3464 SonarAnalyzer.CSharp 10.37.0.15768
-S3466 SonarAnalyzer.CSharp 10.37.0.15768
-S3532 SonarAnalyzer.CSharp 10.37.0.15768
-S3597 SonarAnalyzer.CSharp 10.37.0.15768
-S3598 SonarAnalyzer.CSharp 10.37.0.15768
-S3600 SonarAnalyzer.CSharp 10.37.0.15768
-S3603 SonarAnalyzer.CSharp 10.37.0.15768
-S3604 SonarAnalyzer.CSharp 10.37.0.15768
-S3610 SonarAnalyzer.CSharp 10.37.0.15768
-S3626 SonarAnalyzer.CSharp 10.37.0.15768
-S3655 SonarAnalyzer.CSharp 10.37.0.15768
-S3717 SonarAnalyzer.CSharp 10.37.0.15768
-S3776 SonarAnalyzer.CSharp 10.37.0.15768
-S3869 SonarAnalyzer.CSharp 10.37.0.15768
-S3871 SonarAnalyzer.CSharp 10.37.0.15768
-S3872 SonarAnalyzer.CSharp 10.37.0.15768
-S3874 SonarAnalyzer.CSharp 10.37.0.15768
-S3875 SonarAnalyzer.CSharp 10.37.0.15768
-S3876 SonarAnalyzer.CSharp 10.37.0.15768
-S3877 SonarAnalyzer.CSharp 10.37.0.15768
-S3878 SonarAnalyzer.CSharp 10.37.0.15768
-S3880 SonarAnalyzer.CSharp 10.37.0.15768
-S3881 SonarAnalyzer.CSharp 10.37.0.15768
-S3884 SonarAnalyzer.CSharp 10.37.0.15768
-S3885 SonarAnalyzer.CSharp 10.37.0.15768
-S3887 SonarAnalyzer.CSharp 10.37.0.15768
-S3889 SonarAnalyzer.CSharp 10.37.0.15768
-S3897 SonarAnalyzer.CSharp 10.37.0.15768
-S3898 SonarAnalyzer.CSharp 10.37.0.15768
-S3900 SonarAnalyzer.CSharp 10.37.0.15768
-S3902 SonarAnalyzer.CSharp 10.37.0.15768
-S3903 SonarAnalyzer.CSharp 10.37.0.15768
-S3904 SonarAnalyzer.CSharp 10.37.0.15768
-S3906 SonarAnalyzer.CSharp 10.37.0.15768
-S3908 SonarAnalyzer.CSharp 10.37.0.15768
-S3909 SonarAnalyzer.CSharp 10.37.0.15768
-S3923 SonarAnalyzer.CSharp 10.37.0.15768
-S3925 SonarAnalyzer.CSharp 10.37.0.15768
-S3926 SonarAnalyzer.CSharp 10.37.0.15768
-S3927 SonarAnalyzer.CSharp 10.37.0.15768
-S3928 SonarAnalyzer.CSharp 10.37.0.15768
-S3937 SonarAnalyzer.CSharp 10.37.0.15768
-S3949 SonarAnalyzer.CSharp 10.37.0.15768
-S3956 SonarAnalyzer.CSharp 10.37.0.15768
-S3962 SonarAnalyzer.CSharp 10.37.0.15768
-S3963 SonarAnalyzer.CSharp 10.37.0.15768
-S3966 SonarAnalyzer.CSharp 10.37.0.15768
-S3967 SonarAnalyzer.CSharp 10.37.0.15768
-S3971 SonarAnalyzer.CSharp 10.37.0.15768
-S3972 SonarAnalyzer.CSharp 10.37.0.15768
-S3973 SonarAnalyzer.CSharp 10.37.0.15768
-S3981 SonarAnalyzer.CSharp 10.37.0.15768
-S3984 SonarAnalyzer.CSharp 10.37.0.15768
-S3990 SonarAnalyzer.CSharp 10.37.0.15768
-S3992 SonarAnalyzer.CSharp 10.37.0.15768
-S3993 SonarAnalyzer.CSharp 10.37.0.15768
-S3994 SonarAnalyzer.CSharp 10.37.0.15768
-S3995 SonarAnalyzer.CSharp 10.37.0.15768
-S3996 SonarAnalyzer.CSharp 10.37.0.15768
-S3997 SonarAnalyzer.CSharp 10.37.0.15768
-S3998 SonarAnalyzer.CSharp 10.37.0.15768
-S4000 SonarAnalyzer.CSharp 10.37.0.15768
-S4002 SonarAnalyzer.CSharp 10.37.0.15768
-S4004 SonarAnalyzer.CSharp 10.37.0.15768
-S4005 SonarAnalyzer.CSharp 10.37.0.15768
-S4015 SonarAnalyzer.CSharp 10.37.0.15768
-S4016 SonarAnalyzer.CSharp 10.37.0.15768
-S4017 SonarAnalyzer.CSharp 10.37.0.15768
-S4018 SonarAnalyzer.CSharp 10.37.0.15768
-S4019 SonarAnalyzer.CSharp 10.37.0.15768
-S4022 SonarAnalyzer.CSharp 10.37.0.15768
-S4023 SonarAnalyzer.CSharp 10.37.0.15768
-S4025 SonarAnalyzer.CSharp 10.37.0.15768
-S4026 SonarAnalyzer.CSharp 10.37.0.15768
-S4027 SonarAnalyzer.CSharp 10.37.0.15768
-S4035 SonarAnalyzer.CSharp 10.37.0.15768
-S4036 SonarAnalyzer.CSharp 10.37.0.15768
-S4039 SonarAnalyzer.CSharp 10.37.0.15768
-S4040 SonarAnalyzer.CSharp 10.37.0.15768
-S4041 SonarAnalyzer.CSharp 10.37.0.15768
-S4047 SonarAnalyzer.CSharp 10.37.0.15768
-S4049 SonarAnalyzer.CSharp 10.37.0.15768
-S4050 SonarAnalyzer.CSharp 10.37.0.15768
-S4052 SonarAnalyzer.CSharp 10.37.0.15768
-S4055 SonarAnalyzer.CSharp 10.37.0.15768
-S4056 SonarAnalyzer.CSharp 10.37.0.15768
-S4057 SonarAnalyzer.CSharp 10.37.0.15768
-S4058 SonarAnalyzer.CSharp 10.37.0.15768
-S4059 SonarAnalyzer.CSharp 10.37.0.15768
-S4060 SonarAnalyzer.CSharp 10.37.0.15768
-S4061 SonarAnalyzer.CSharp 10.37.0.15768
-S4069 SonarAnalyzer.CSharp 10.37.0.15768
-S4070 SonarAnalyzer.CSharp 10.37.0.15768
-S4136 SonarAnalyzer.CSharp 10.37.0.15768
-S4143 SonarAnalyzer.CSharp 10.37.0.15768
-S4144 SonarAnalyzer.CSharp 10.37.0.15768
-S4158 SonarAnalyzer.CSharp 10.37.0.15768
-S4159 SonarAnalyzer.CSharp 10.37.0.15768
-S4200 SonarAnalyzer.CSharp 10.37.0.15768
-S4201 SonarAnalyzer.CSharp 10.37.0.15768
-S4210 SonarAnalyzer.CSharp 10.37.0.15768
-S4211 SonarAnalyzer.CSharp 10.37.0.15768
-S4212 SonarAnalyzer.CSharp 10.37.0.15768
-S4214 SonarAnalyzer.CSharp 10.37.0.15768
-S4220 SonarAnalyzer.CSharp 10.37.0.15768
-S4225 SonarAnalyzer.CSharp 10.37.0.15768
-S4226 SonarAnalyzer.CSharp 10.37.0.15768
-S4260 SonarAnalyzer.CSharp 10.37.0.15768
-S4261 SonarAnalyzer.CSharp 10.37.0.15768
-S4275 SonarAnalyzer.CSharp 10.37.0.15768
-S4277 SonarAnalyzer.CSharp 10.37.0.15768
-S4347 SonarAnalyzer.CSharp 10.37.0.15768
-S4423 SonarAnalyzer.CSharp 10.37.0.15768
-S4426 SonarAnalyzer.CSharp 10.37.0.15768
-S4428 SonarAnalyzer.CSharp 10.37.0.15768
-S4433 SonarAnalyzer.CSharp 10.37.0.15768
-S4456 SonarAnalyzer.CSharp 10.37.0.15768
-S4457 SonarAnalyzer.CSharp 10.37.0.15768
-S4462 SonarAnalyzer.CSharp 10.37.0.15768
-S4487 SonarAnalyzer.CSharp 10.37.0.15768
-S4502 SonarAnalyzer.CSharp 10.37.0.15768
-S4507 SonarAnalyzer.CSharp 10.37.0.15768
-S4524 SonarAnalyzer.CSharp 10.37.0.15768
-S4545 SonarAnalyzer.CSharp 10.37.0.15768
-S4581 SonarAnalyzer.CSharp 10.37.0.15768
-S4583 SonarAnalyzer.CSharp 10.37.0.15768
-S4586 SonarAnalyzer.CSharp 10.37.0.15768
-S4635 SonarAnalyzer.CSharp 10.37.0.15768
-S4663 SonarAnalyzer.CSharp 10.37.0.15768
-S4790 SonarAnalyzer.CSharp 10.37.0.15768
-S4830 SonarAnalyzer.CSharp 10.37.0.15768
-S5034 SonarAnalyzer.CSharp 10.37.0.15768
-S5042 SonarAnalyzer.CSharp 10.37.0.15768
-S5122 SonarAnalyzer.CSharp 10.37.0.15768
-S5332 SonarAnalyzer.CSharp 10.37.0.15768
-S5344 SonarAnalyzer.CSharp 10.37.0.15768
-S5443 SonarAnalyzer.CSharp 10.37.0.15768
-S5445 SonarAnalyzer.CSharp 10.37.0.15768
-S5542 SonarAnalyzer.CSharp 10.37.0.15768
-S5547 SonarAnalyzer.CSharp 10.37.0.15768
-S5659 SonarAnalyzer.CSharp 10.37.0.15768
-S5693 SonarAnalyzer.CSharp 10.37.0.15768
-S5753 SonarAnalyzer.CSharp 10.37.0.15768
-S5766 SonarAnalyzer.CSharp 10.37.0.15768
-S5773 SonarAnalyzer.CSharp 10.37.0.15768
-S5856 SonarAnalyzer.CSharp 10.37.0.15768
-S6354 SonarAnalyzer.CSharp 10.37.0.15768
-S6377 SonarAnalyzer.CSharp 10.37.0.15768
-S6418 SonarAnalyzer.CSharp 10.37.0.15768
-S6419 SonarAnalyzer.CSharp 10.37.0.15768
-S6420 SonarAnalyzer.CSharp 10.37.0.15768
-S6421 SonarAnalyzer.CSharp 10.37.0.15768
-S6422 SonarAnalyzer.CSharp 10.37.0.15768
-S6423 SonarAnalyzer.CSharp 10.37.0.15768
-S6424 SonarAnalyzer.CSharp 10.37.0.15768
-S6444 SonarAnalyzer.CSharp 10.37.0.15768
-S6507 SonarAnalyzer.CSharp 10.37.0.15768
-S6513 SonarAnalyzer.CSharp 10.37.0.15768
-S6561 SonarAnalyzer.CSharp 10.37.0.15768
-S6562 SonarAnalyzer.CSharp 10.37.0.15768
-S6563 SonarAnalyzer.CSharp 10.37.0.15768
-S6566 SonarAnalyzer.CSharp 10.37.0.15768
-S6575 SonarAnalyzer.CSharp 10.37.0.15768
-S6580 SonarAnalyzer.CSharp 10.37.0.15768
-S6585 SonarAnalyzer.CSharp 10.37.0.15768
-S6588 SonarAnalyzer.CSharp 10.37.0.15768
-S6602 SonarAnalyzer.CSharp 10.37.0.15768
-S6603 SonarAnalyzer.CSharp 10.37.0.15768
-S6605 SonarAnalyzer.CSharp 10.37.0.15768
-S6607 SonarAnalyzer.CSharp 10.37.0.15768
-S6608 SonarAnalyzer.CSharp 10.37.0.15768
-S6609 SonarAnalyzer.CSharp 10.37.0.15768
-S6610 SonarAnalyzer.CSharp 10.37.0.15768
-S6612 SonarAnalyzer.CSharp 10.37.0.15768
-S6613 SonarAnalyzer.CSharp 10.37.0.15768
-S6617 SonarAnalyzer.CSharp 10.37.0.15768
-S6618 SonarAnalyzer.CSharp 10.37.0.15768
-S6640 SonarAnalyzer.CSharp 10.37.0.15768
-S6664 SonarAnalyzer.CSharp 10.37.0.15768
-S6667 SonarAnalyzer.CSharp 10.37.0.15768
-S6668 SonarAnalyzer.CSharp 10.37.0.15768
-S6669 SonarAnalyzer.CSharp 10.37.0.15768
-S6670 SonarAnalyzer.CSharp 10.37.0.15768
-S6672 SonarAnalyzer.CSharp 10.37.0.15768
-S6673 SonarAnalyzer.CSharp 10.37.0.15768
-S6674 SonarAnalyzer.CSharp 10.37.0.15768
-S6675 SonarAnalyzer.CSharp 10.37.0.15768
-S6677 SonarAnalyzer.CSharp 10.37.0.15768
-S6678 SonarAnalyzer.CSharp 10.37.0.15768
-S6781 SonarAnalyzer.CSharp 10.37.0.15768
-S6797 SonarAnalyzer.CSharp 10.37.0.15768
-S6798 SonarAnalyzer.CSharp 10.37.0.15768
-S6800 SonarAnalyzer.CSharp 10.37.0.15768
-S6802 SonarAnalyzer.CSharp 10.37.0.15768
-S6803 SonarAnalyzer.CSharp 10.37.0.15768
-S6930 SonarAnalyzer.CSharp 10.37.0.15768
-S6931 SonarAnalyzer.CSharp 10.37.0.15768
-S6932 SonarAnalyzer.CSharp 10.37.0.15768
-S6934 SonarAnalyzer.CSharp 10.37.0.15768
-S6960 SonarAnalyzer.CSharp 10.37.0.15768
-S6961 SonarAnalyzer.CSharp 10.37.0.15768
-S6962 SonarAnalyzer.CSharp 10.37.0.15768
-S6964 SonarAnalyzer.CSharp 10.37.0.15768
-S6965 SonarAnalyzer.CSharp 10.37.0.15768
-S6966 SonarAnalyzer.CSharp 10.37.0.15768
-S6967 SonarAnalyzer.CSharp 10.37.0.15768
-S6968 SonarAnalyzer.CSharp 10.37.0.15768
-S7039 SonarAnalyzer.CSharp 10.37.0.15768
-S7130 SonarAnalyzer.CSharp 10.37.0.15768
-S7131 SonarAnalyzer.CSharp 10.37.0.15768
-S7133 SonarAnalyzer.CSharp 10.37.0.15768
-S818 SonarAnalyzer.CSharp 10.37.0.15768
-S8367 SonarAnalyzer.CSharp 10.37.0.15768
-S8368 SonarAnalyzer.CSharp 10.37.0.15768
-S8380 SonarAnalyzer.CSharp 10.37.0.15768
-S8381 SonarAnalyzer.CSharp 10.37.0.15768
-S8717 SonarAnalyzer.CSharp 10.37.0.15768
-S8718 SonarAnalyzer.CSharp 10.37.0.15768
-S8733 SonarAnalyzer.CSharp 10.37.0.15768
-S8747 SonarAnalyzer.CSharp 10.37.0.15768
-S881 SonarAnalyzer.CSharp 10.37.0.15768
-S8949 SonarAnalyzer.CSharp 10.37.0.15768
-S8969 SonarAnalyzer.CSharp 10.37.0.15768
-S8970 SonarAnalyzer.CSharp 10.37.0.15768
-S9022 SonarAnalyzer.CSharp 10.37.0.15768
-S9023 SonarAnalyzer.CSharp 10.37.0.15768
-S907 SonarAnalyzer.CSharp 10.37.0.15768
-S9118 SonarAnalyzer.CSharp 10.37.0.15768
-S9129 SonarAnalyzer.CSharp 10.37.0.15768
-S927 SonarAnalyzer.CSharp 10.37.0.15768
-S9414 SonarAnalyzer.CSharp 10.37.0.15768
-S9415 SonarAnalyzer.CSharp 10.37.0.15768
-S9422 SonarAnalyzer.CSharp 10.37.0.15768
-S9999 SonarAnalyzer.CSharp 10.37.0.15768
+RH0001 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH0002 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH1001 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH1002 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH1003 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH2001 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH2002 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH2003 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH2004 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH2005 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH2006 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH2007 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH2008 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH2009 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH2101 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH2102 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH2103 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH2104 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH2105 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH2106 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH2107 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH2108 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH2109 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH2110 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH2111 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH3001 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH3002 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH3003 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH3004 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH3005 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH3006 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH3007 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH3101 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH3102 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH3103 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH3104 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH3105 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH3106 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH3107 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH3201 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH3202 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH3203 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH3204 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH3205 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH3206 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH3207 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH3208 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH3209 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH3210 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4001 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4002 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4003 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4004 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4005 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4006 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4007 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4008 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4009 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4010 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4011 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4012 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4101 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4102 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4103 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4104 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4105 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4106 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4107 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4108 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4109 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4110 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4111 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4112 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4113 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4114 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4115 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4116 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4117 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4118 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4120 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4121 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4122 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4123 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4124 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4125 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4126 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4127 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH4128 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5001 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5002 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5003 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5004 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5005 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5006 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5007 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5008 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5009 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5010 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5011 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5012 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5013 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5014 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5015 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5016 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5017 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5018 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5019 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5020 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5021 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5022 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5023 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5024 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5025 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5026 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5027 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5028 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5029 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5030 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5031 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5032 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5033 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5034 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5035 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5036 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5037 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5038 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5039 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5040 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5041 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5042 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5043 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5044 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5045 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5046 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5047 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5048 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5049 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5101 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5102 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5103 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5104 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5105 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5106 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5107 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5108 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5109 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5110 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5111 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5112 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5113 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5114 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5115 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5116 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5201 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5202 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5203 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5204 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5205 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5206 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5301 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5302 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5303 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5304 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5305 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5306 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5307 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5308 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5401 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5402 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5403 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5404 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5405 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5406 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5407 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5408 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5409 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5410 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5411 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5412 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5413 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5414 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5415 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5416 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5417 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5418 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5419 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5501 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5502 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5503 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5504 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5505 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5506 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5507 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5508 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5509 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5510 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5511 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5512 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5513 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5514 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5515 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5516 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5517 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5518 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5519 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5520 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5521 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5522 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5523 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5524 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5525 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5526 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5527 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5528 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5529 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5530 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5531 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5601 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5602 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5603 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH5604 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH6001 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH6002 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH6003 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH6004 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH6005 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH6006 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH6007 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH6008 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH6009 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH6010 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH6011 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH6012 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH6013 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH6014 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH6015 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH6016 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH6017 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH6018 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH6019 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH6020 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH6021 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH6022 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH6023 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH6024 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7001 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7002 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7003 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7004 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7101 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7102 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7103 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7104 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7105 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7106 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7107 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7108 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7109 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7110 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7201 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7202 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7203 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7204 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7205 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7206 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7207 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7301 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7302 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7303 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7304 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7305 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7306 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7307 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7308 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7309 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7310 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7311 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7401 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7402 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7403 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7404 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7405 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7406 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7407 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7408 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7409 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7410 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7411 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7412 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH7501 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8001 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8002 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8003 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8004 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8005 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8006 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8007 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8008 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8009 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8010 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8011 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8012 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8013 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8014 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8015 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8016 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8017 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8018 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8019 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8020 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8021 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8022 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8023 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8024 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8025 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8026 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8027 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8028 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8029 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8030 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8031 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8032 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8033 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8034 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8035 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8036 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8101 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8102 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8103 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8104 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8105 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8106 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8107 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8108 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8109 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8110 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8111 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8201 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8202 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8203 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8204 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8301 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8302 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8303 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8304 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8305 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8306 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8307 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8308 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8309 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8401 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8402 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+RH8501 Reihitsu.Analyzer 1.6.0, Reihitsu.Analyzer 1.7.0
+S100 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1006 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S101 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S103 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S104 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1048 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S105 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S106 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1066 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1067 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S107 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1075 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S108 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S109 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S110 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1104 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1109 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1110 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1116 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1117 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1118 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S112 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1121 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1123 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1125 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1128 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S113 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1133 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1134 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1135 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1144 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1147 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1151 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1155 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1163 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1168 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1172 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1185 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1186 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1192 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1199 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1200 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1206 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S121 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1210 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1215 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S122 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1226 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1227 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1244 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S125 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S126 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1264 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S127 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1301 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1309 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S131 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1312 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1313 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S134 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S138 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1449 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1450 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1451 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1479 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1481 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1541 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1607 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1643 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1656 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1659 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1694 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1696 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1698 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1699 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1751 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1764 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1821 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1848 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1854 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1858 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1862 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1871 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1905 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1939 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1940 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1944 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S1994 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2053 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2068 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2077 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2092 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2094 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2114 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2115 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2123 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2139 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2148 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2156 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2166 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2178 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2183 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2184 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2187 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2190 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2197 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2198 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2201 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2219 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2221 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2222 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2223 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2225 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2234 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2245 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2251 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2252 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2257 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2259 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2275 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2290 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2291 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2292 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2302 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2306 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2325 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2326 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2327 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2328 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2330 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2333 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2339 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2342 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2344 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2345 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2346 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2357 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2360 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2365 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2368 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2372 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2376 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2386 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2387 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2436 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2437 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2445 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2479 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2486 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2551 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2583 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2589 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2612 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2629 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2674 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2681 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2688 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2692 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2696 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2699 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2701 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2737 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2743 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2755 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2757 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2760 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2761 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2857 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2925 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2930 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2931 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2933 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2934 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2952 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2953 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2955 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2970 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2971 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2995 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2996 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S2997 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3005 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3010 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3011 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3052 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3059 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3060 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3063 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3168 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3169 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3172 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3215 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3216 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3217 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3218 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3220 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3234 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3235 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3236 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3237 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3240 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3241 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3242 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3244 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3246 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3247 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3249 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3251 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3253 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3254 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3256 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3257 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3260 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3261 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3262 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3263 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3264 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3265 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3267 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3329 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3330 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3343 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3346 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3353 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3358 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3363 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3366 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3376 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3397 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3398 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3400 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3415 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3416 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3427 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3431 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3433 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3440 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3441 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3442 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3443 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3444 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3445 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3447 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3449 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3450 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3451 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3453 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3456 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3457 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3458 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3459 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3464 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3466 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3532 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3597 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3598 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3600 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3603 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3604 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3610 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3626 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3655 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3717 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3776 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3869 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3871 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3872 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3874 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3875 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3876 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3877 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3878 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3880 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3881 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3884 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3885 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3887 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3889 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3897 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3898 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3900 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3902 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3903 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3904 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3906 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3908 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3909 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3923 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3925 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3926 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3927 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3928 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3937 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3949 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3956 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3962 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3963 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3966 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3967 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3971 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3972 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3973 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3981 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3984 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3990 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3992 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3993 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3994 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3995 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3996 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3997 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S3998 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4000 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4002 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4004 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4005 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4015 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4016 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4017 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4018 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4019 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4022 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4023 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4025 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4026 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4027 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4035 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4036 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4039 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4040 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4041 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4047 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4049 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4050 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4052 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4055 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4056 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4057 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4058 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4059 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4060 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4061 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4069 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4070 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4136 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4143 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4144 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4158 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4159 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4200 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4201 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4210 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4211 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4212 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4214 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4220 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4225 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4226 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4260 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4261 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4275 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4277 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4347 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4423 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4426 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4428 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4433 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4456 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4457 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4462 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4487 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4502 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4507 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4524 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4545 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4581 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4583 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4586 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4635 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4663 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4790 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S4830 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S5034 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S5042 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S5122 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S5332 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S5344 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S5443 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S5445 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S5542 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S5547 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S5659 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S5693 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S5753 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S5766 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S5773 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S5856 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6354 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6377 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6418 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6419 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6420 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6421 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6422 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6423 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6424 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6444 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6507 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6513 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6561 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6562 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6563 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6566 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6575 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6580 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6585 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6588 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6602 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6603 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6605 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6607 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6608 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6609 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6610 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6612 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6613 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6617 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6618 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6640 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6664 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6667 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6668 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6669 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6670 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6672 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6673 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6674 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6675 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6677 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6678 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6781 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6797 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6798 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6800 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6802 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6803 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6930 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6931 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6932 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6934 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6960 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6961 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6962 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6964 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6965 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6966 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6967 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S6968 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S7039 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S7130 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S7131 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S7133 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S818 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S8367 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S8368 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S8380 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S8381 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S8717 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S8718 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S8733 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S8747 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S881 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S8949 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S8969 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S8970 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S9022 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S9023 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S907 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S9118 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S9129 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S927 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S9414 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S9415 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S9422 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364
+S9426 SonarAnalyzer.CSharp 10.38.0.16364
+S9999 SonarAnalyzer.CSharp 10.37.0.15768, SonarAnalyzer.CSharp 10.38.0.16364

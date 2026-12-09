@@ -1481,13 +1481,19 @@ raised it. The *Analyzer gate*'s SARIF logs of the same repository after the mer
 making the private helpers static to clear the first findings turned their callers into CA1822 findings, and
 moving them for RH7103 added 121 lines of new code that dropped the coverage on new code to 71.9 %.
 
-## Release-review leftovers and a skipped skeleton (squad-next.py, `NOT_PR_ROW`, `NEGATED_NONBLOCKING`, `REVIEWING_VERB`; milestone-list.py, `finished_count`, `VERSION_AT_START`; plan template, Signatures; routing.md and orchestration.md, Milestones)
+## Release-review leftovers and a skipped skeleton (squad-next.py, `NOT_PR_ROW`, `NEGATED_NONBLOCKING`, `is_fix_note`; milestone-list.py, `finished_count`, `VERSION_AT_START`; plan template, Signatures; routing.md and orchestration.md, Milestones)
 
 The release reviews after #542 and #547 (template #544, #545, #546, #549, #550) left non-blocking cases of their
 heuristics open: a step-10 row `10 Draft PR for issue #5` kept the run at step 10; `nothing but non-blocking notes`
 counted as a negation and lost the note; `Reviewer R2 re-checks the fix` was an unowned `FIX:` item although it
 orders no work; DockerUpdateGuard v1.6.0 held one issue completed and #14 closed as a duplicate, so a milestone's
 `closed_issues` overstates its finished work; and titles such as `M3 - v1.2` named no version.
+
+Reading a `FIX:` item that opens with a finding's source and a verb of reviewing as a note (#549) dropped work in
+the release reviews of v2026.12.3 whatever the item's head was taken to be: `Reviewer finding 3 confirmed, rename the
+option`, `Security finding 2 verified. Escape the path there too`, `Reviewer finding 3 verified—rename the option`.
+A wrong unowned item costs the Lead one correction, a wrong note loses the work unseen, so such an item stays unowned
+and the Lead writes a note as `Reviewer — re-checks AC7` (`DECIDE_FORMAT`).
 
 DockerUpdateGuard#672 (template #555): the plan of the run for #643 listed
 `public static string GetSeverityFilterOption(string? severity)` under *Signatures* and added "The page change is no

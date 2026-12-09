@@ -6,6 +6,8 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
+## v2026.12.3 — 2026-12-09
+
 - [Profile] The seeded `Directory.Packages.props` and tool manifest pin `Reihitsu.Analyzer` and `reihitsu.cli` 1.7.0;
   seeded, so a refresh raises the target's own copies, commits the one-time `reihitsu-format` diff on its own and fixes
   the RH1003 findings 1.7.0 adds (#563)
@@ -21,9 +23,6 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
   #557)
 - [Core] `squad-next.py` counts a Security approval that says `nothing but non-blocking notes` (or `none except …`)
   as a note again instead of reading it as a negation (#545)
-- [Core] `squad-next.py` keeps asking for the owner of a `FIX:` item that opens with a finding's source, also when a
-  verb of reviewing follows (`Reviewer R2 re-checks the fix`); a note for a reviewing member is written
-  `Reviewer — re-checks AC7` (#549, #561)
 - [Core] `milestone-list.py` counts only issues closed as completed and merged pull requests as a milestone's finished
   work, so an issue closed as a duplicate or as not planned no longer marks the milestones below it as passed (#546)
 - [Core] `milestone-list.py` reads the version of a milestone titled `M3 - v1.2`, `M3: 1.2.0` or `Sprint 4 – 1.3` as its
@@ -31,6 +30,7 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 - [Core] The plan template says that "none" or "no API" in *Signatures* stands only for the whole change and is left
   out beside a listed member, since `plan-check.py` then lists nothing for the skeleton and step 4 is skipped (#555,
   #557, #559)
+- [Seed] Seeded files changed; existing targets keep their own copy, so the refresh carries these changes over by hand: `profiles/dotnet/seed/.config/dotnet-tools.json`, `profiles/dotnet/seed/Directory.Packages.props`
 
 ## v2026.12.2 — 2026-12-07
 

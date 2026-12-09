@@ -18,9 +18,9 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
   #557)
 - [Core] `squad-next.py` counts a Security approval that says `nothing but non-blocking notes` (or `none except …`)
   as a note again instead of reading it as a negation (#545)
-- [Core] `squad-next.py` reads a `FIX:` item that opens with a finding's source and goes on with a verb of reviewing
-  (`Reviewer R2 re-checks the fix`, `Security findings re-verified next round`) as a note again, as in v2026.12.1,
-  unless work follows it after a dash, colon or comma (#549, #557, #559)
+- [Core] `squad-next.py` keeps asking for the owner of a `FIX:` item that opens with a finding's source, also when a
+  verb of reviewing follows (`Reviewer R2 re-checks the fix`); a note for a reviewing member is written
+  `Reviewer — re-checks AC7` (#549, #561)
 - [Core] `milestone-list.py` counts only issues closed as completed and merged pull requests as a milestone's finished
   work, so an issue closed as a duplicate or as not planned no longer marks the milestones below it as passed (#546)
 - [Core] `milestone-list.py` reads the version of a milestone titled `M3 - v1.2`, `M3: 1.2.0` or `Sprint 4 – 1.3` as its

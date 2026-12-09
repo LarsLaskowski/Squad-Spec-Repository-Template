@@ -6,6 +6,9 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
+- [Profile] The seeded `Directory.Packages.props` and tool manifest pin `Reihitsu.Analyzer` and `reihitsu.cli` 1.7.0;
+  seeded, so a refresh raises the target's own copies, commits the one-time `reihitsu-format` diff on its own and fixes
+  the RH1003 findings 1.7.0 adds (#563)
 - [Profile] `dotnet-rules.py` and `sonar-rules.py` write `.editorconfig` and the pending global config with the line
   ending Git stores the repository's text files with, and `dotnet_config.py` reports a rule file written with another
   one, so a CRLF working copy no longer lands as a carriage return on every line in a repository of LF files; the

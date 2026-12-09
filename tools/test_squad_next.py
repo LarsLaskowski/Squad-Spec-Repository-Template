@@ -588,19 +588,13 @@ class TestCodeSteps(NextTest):
             with self.subTest(item=item):
                 self.assertFalse(self.tool.is_fix_note(item), item)
 
-    def test_a_finding_source_that_only_re_checks_is_a_note(self):
-        # #549: a finding source followed by a verb of reviewing orders no work.
-        for item in ("Reviewer R2 re-checks the fix", "Reviewer's delta round re-checks AC7",
-                     "Security findings re-verified next round", "Security finding 2 re-checked in the delta round",
-                     "FIX: Reviewer R2 re-checks the fix"):
-            with self.subTest(item=item):
-                self.assertTrue(self.tool.is_fix_note(item), item)
-        # Release review of v2026.12.3: a verb in the head that is no re-check orders work.
-        for item in ("Security finding 2 \u2014 the fix checks the path", "Reviewer's R2: the test reads the file",
-                     "Reviewer R2 re-checks \u2014 the Dev adds the guard",
+    def test_an_item_that_opens_with_a_finding_source_is_never_a_note(self):
+        # #549 and the release reviews of v2026.12.3: a reading that took some of them as notes dropped the work of
+        # others ("Security finding 2 verified. Escape the path there too"); the Lead names the owner instead.
+        for item in ("Reviewer R2 re-checks the fix", "Security findings re-verified next round",
                      "Reviewer finding 3 confirmed, rename the option to MaxRetries",
-                     "Security finding 2 applies to the upload path as well: escape it there",
-                     "Security finding 2 verified: escape the path there too", "Reviewer R1 reviewed, rename the flag"):
+                     "Security finding 2 verified. Escape the path there too",
+                     "Reviewer finding 3 verified\u2014rename the option", "Reviewer R1 reviewed (rename the flag)"):
             with self.subTest(item=item):
                 self.assertFalse(self.tool.is_fix_note(item), item)
 

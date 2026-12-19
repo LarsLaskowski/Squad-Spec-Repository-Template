@@ -395,6 +395,14 @@ class TestPlanCheck(unittest.TestCase):
         self.assertFalse(any("`manual:` check names" in e for e in self.errors(folder_private)))
         self.assertIn("| AC4 | manual | the Tester replays the private recording, never committed | to record: the "
                       "Tester's row of step 6 over the private input |", self.matrix(folder_private)[1])
+        # F1-Telemetry#780: a scratch copy that is not committed is no private input; the plan names no review member.
+        self.assertFalse(self.script.tester_private_check("the Tester mutates a scratch copy of the repository, not "
+                                                          "committed, outside the repository"))
+        scratch = plan.replace("manual: the PM on the CI artifact",
+                               "manual: the Tester mutates a scratch copy of the repository, not committed")
+        self.assertIn("plan.md: AC4: the `manual:` check names Tester, which reviews no diff on this tier (Reviewer "
+                      "does): name a member of the review round or the Product Manager",
+                      self.errors(self.feature(spec=spec, plan=scratch, tasks=tasks)))
         on_security = by_security.replace("Tier: standard", "Tier: security")
         self.assertFalse(any("`manual:` check names" in e for e in
                              self.errors(self.feature(spec=spec, plan=on_security, tasks=tasks))))

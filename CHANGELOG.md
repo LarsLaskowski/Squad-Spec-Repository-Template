@@ -6,6 +6,8 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
+## v2026.12.4 — 2026-12-19
+
 - [Core] `figure-check.py` reads a hunk with very many values once instead of once per value and skips a source file
   whose diff is longer than a million characters with a note, so a generated recording no longer stalls the stamp
   (#570)
@@ -23,6 +25,7 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
   patch and a deleted file as "delete the file"; the Code Officer rewrites no line the change does not touch before
   the Lead has decided; the Tester reports a failure it cannot reproduce with its name and message (#566, #569, #572,
   #573, #576, #577)
+- [Seed] Seeded files changed; existing targets keep their own copy, so the refresh carries these changes over by hand: `profiles/dotnet/seed/.squad/stack.md`
 
 ## v2026.12.3 — 2026-12-09
 

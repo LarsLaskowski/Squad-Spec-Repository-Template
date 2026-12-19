@@ -42,7 +42,7 @@ profile and owned by this repository: keep it true when the build changes.
 
 | Name | Command |
 | ---- | ------- |
-| *Restore* | `dotnet restore {{TODO: Solution}}.slnx` |
+| *Restore* | `dotnet restore {{TODO: Solution}}.slnx && dotnet tool restore` |
 | *Format* (in the squad: by the member that changed the files, `.squad/team.md`) | `dotnet tool run reihitsu-format --force ./` |
 | *Format check* | `dotnet tool run reihitsu-format --check ./` |
 | *Build* | `dotnet build {{TODO: Solution}}.slnx -c Release --no-restore` |

@@ -1108,7 +1108,8 @@ def cell_paths(text):
 def literal_brace_paths(text):
     """The words of a *Files* cell that hold a brace group, as written: a C# file such as
     `RepositoryBase{TQueryable,TEntity}.cs` is named with its braces (F1-Telemetry#776)."""
-    return [word.strip(".,;:()'\"") for word in re.findall(r"[^\s`]*\{[^}\s]*\}[^\s`]*", (text or "").replace("`", " "))]
+    words = [word.strip(".,;:()'\"") for word in (text or "").replace("`", " ").split()]
+    return [word for word in words if 0 <= word.find("{") < word.find("}")]
 
 
 def skeleton_gaps(run, group):

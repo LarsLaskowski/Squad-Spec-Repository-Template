@@ -223,7 +223,8 @@ Rules that hold throughout:
      is missing.
    - The file guard lets the Tester write only the test paths (`COVERAGE_TEST_PATHSPECS` in `squad_settings.py`, by
      default its `COVERAGE_EXCLUDES`) and `docs/UNIT_TESTS.md`: when the target keeps test files elsewhere (fixtures,
-     test data, a test project file), set `COVERAGE_TEST_PATHSPECS` to every test location, the default's patterns
+     test data, a test project file) or tests a second stack (a web app's `*.spec.ts` beside a .NET backend: find
+     them with `git ls-files`), set `COVERAGE_TEST_PATHSPECS` to every test location, the default's patterns
      included, and name the guard and that setting in the PR description.
    - CI: an existing workflow is kept. Add only what the template's decisions need — e.g. excluding
      `.squad/**` and `.claude/**` from the coverage measure of the code analysis — and the seed's `decision-records`

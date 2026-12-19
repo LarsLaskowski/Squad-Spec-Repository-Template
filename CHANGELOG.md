@@ -6,6 +6,24 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
+- [Core] `figure-check.py` reads a hunk with very many values once instead of once per value and skips a source file
+  whose diff is longer than a million characters with a note, so a generated recording no longer stalls the stamp
+  (#570)
+- [Core] `plan-check.py` reads a Tester's `manual:` check as a private-input check only when it says `private`, so a
+  scratch copy that is "not committed" no longer launches a private check; `squad-next.py` counts a file named with
+  braces (`RepositoryBase{TQueryable,TEntity}.cs`) as the skeleton's change when that file changed (#569, #575)
+- [Core] `gate-stamp.py` runs the *Restore* row of `stack.md` once and runs a gate again when the gate failed with the
+  mark of a missing restore (`NETSDK1004`, `project.assets.json`, `node_modules`), so a fresh container's first stamp
+  records no FAIL for it; the dotnet seed's *Restore* row also runs `dotnet tool restore` (#567)
+- [Core] `milestone-list.py --issue N` prints an `Intake:` line when the issue's milestone lies above an open one with
+  open issues; `squad-issue` and `squad-spec` run it at intake and ask the Product Manager once
+  (`.squad/routing.md`, step 1), and step 10 of `squad-issue` commits `log.md` before the working record is built
+  (#568, #569)
+- [Core] The Lead's plan names the diagnostics an edited file already carries, the `--check` for a non-code file of a
+  patch and a deleted file as "delete the file"; the Code Officer rewrites no line the change does not touch before
+  the Lead has decided; the Tester reports a failure it cannot reproduce with its name and message (#566, #569, #572,
+  #573, #576, #577)
+
 ## v2026.12.3 — 2026-12-09
 
 - [Profile] The seeded `Directory.Packages.props` and tool manifest pin `Reihitsu.Analyzer` and `reihitsu.cli` 1.7.0;

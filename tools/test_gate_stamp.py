@@ -377,6 +377,32 @@ class TestGateStamp(RepoTest):
         self.assertEqual(code, 1)
         self.assertIn("the last gate stamp failed", out)
 
+    def test_a_gate_that_fails_for_a_missing_restore_runs_the_restore_row_once_and_again(self):
+        # F1-Telemetry#807: NETSDK1004 in a fresh container is no defect of the change.
+        marker = os.path.join(tempfile.mkdtemp(), "restored")
+        check = f"test -f {marker} || {{ echo 'NETSDK1004: project.assets.json not found'; false; }}"
+        text = STACK.replace("`echo format-check`", f"`{check}`").replace(
+            "## Commands\n\n| Name | Command |\n| ---- | ------- |\n",
+            f"## Commands\n\n| Name | Command |\n| ---- | ------- |\n| *Restore* | `touch {marker}` |\n")
+        self.repo.write(".squad/stack.md", text)
+        self.repo.commit("restore row")
+        code, out, _ = self.stamp()
+        self.assertEqual(code, 0, out)
+        self.assertIn("The output points at a missing restore", out)
+        self.assertEqual(out.count(f"$ touch {marker}"), 1)
+        self.assertIn("Format check pass", self.repo.read("specs/issue-5/log.md"))
+
+    def test_a_failure_without_the_mark_of_a_missing_restore_runs_no_restore(self):
+        marker = os.path.join(tempfile.mkdtemp(), "restored")
+        text = STACK.replace("`echo test-coverage`", "`false`").replace(
+            "| *Format* (", f"| *Restore* | `touch {marker}` |\n| *Format* (")
+        self.repo.write(".squad/stack.md", text)
+        self.repo.commit("failing tests")
+        code, out, _ = self.stamp()
+        self.assertEqual(code, 1, out)
+        self.assertNotIn("missing restore", out)
+        self.assertFalse(os.path.exists(marker))
+
     def test_the_session_sees_a_summary_and_the_full_output_goes_to_a_file(self):
         # Squad-Spec-Repository-Template#313: a long test log is not carried in the orchestrator's context.
         noisy = "`for i in $(seq 1 200); do echo line-$i; done; false`"

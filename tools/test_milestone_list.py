@@ -90,6 +90,17 @@ class TestMilestoneList(unittest.TestCase):
         self.assertNotIn("passed by", lines["1.1"], "the milestone with the finished work is not passed")
         self.assertNotIn("passed by", lines["1.2"], "a higher milestone without finished work is open")
 
+    def test_an_issue_of_a_later_milestone_asks_for_the_product_manager_while_an_earlier_one_has_open_issues(self):
+        # F1-Telemetry#788: an issue of a later milestone is run by mistake while an earlier one is still open.
+        found = [milestone("1.19.2", opened=3), milestone("1.20", opened=2), milestone("1.18", opened=0)]
+        issues = {5: {"milestone": {"title": "1.20"}}, 6: {"milestone": {"title": "1.19.2"}}, 7: {"milestone": None}}
+        _, out, _ = run(FakeGitHub(found, issues), "--repo", REPO, "--issue", "5")
+        self.assertIn('Intake: issue #5 is in "1.20", above the open milestone "1.19.2" (3 open issues): ask the '
+                      "Product Manager once", out)
+        for number in (6, 7):
+            _, out, _ = run(FakeGitHub(found, issues), "--repo", REPO, "--issue", str(number))
+            self.assertNotIn("Intake:", out, f"issue {number}: the lowest milestone, or none")
+
     def test_a_new_milestone_may_only_go_above_the_highest_one_with_closed_issues(self):
         # Template#538: closed (released) milestones count too.
         found = [milestone("1.0", state="closed", closed=5), milestone("1.1", opened=2, closed=1),

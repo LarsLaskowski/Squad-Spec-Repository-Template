@@ -934,6 +934,18 @@ class TestCodeSteps(NextTest):
         self.assertEqual(self.tool.cell_paths("`src/UI/Dash{A, B}Data.cs`, docs/x.md"),
                          ["src/UI/DashAData.cs", "src/UI/DashBData.cs", "docs/x.md"])
 
+    def test_a_file_named_with_braces_counts_as_changed_when_that_file_changed(self):
+        # F1-Telemetry#776: `RepositoryBase{TQueryable,TEntity}.cs` is one file, not a choice of two.
+        self.feature(TASKS.replace("| 1 | G1 | Skeleton of export | src/e.py |",
+                                   "| 1 | G1 | Skeleton of export | src/RepositoryBase{TQueryable,TEntity}.cs, src/g.py |"))
+        self.repo.log(row("4 Skeleton (G1)", "Dev", "done", 9000))
+        self.repo.write("src/RepositoryBase{TQueryable,TEntity}.cs", "// skeleton\n")
+        self.repo.commit("skeleton braces")
+        self.assertIn("First: the skeleton changed none of src/g.py, which its task rows name", self.next())
+        self.repo.write("src/g.py", "def g():\n    raise NotImplementedError\n")
+        self.repo.commit("skeleton")
+        self.assertNotIn("First: the skeleton changed none", self.next())
+
     def test_every_brace_group_of_a_path_expands(self):
         # Template#494: a second group on the same path, and a group inside a group.
         self.assertEqual(self.tool.cell_paths("src/{a,b}/{c,d}.go"),

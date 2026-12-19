@@ -271,5 +271,25 @@ class TestRun(unittest.TestCase):
         self.assertIn(b"WARNING: README.md:1: states 512", result.stdout)
 
 
+class TestLargeDiff(unittest.TestCase):
+    def setUp(self):
+        self.script = load_script()
+
+    def test_one_huge_line_is_read_in_linear_time(self):
+        removed = " ".join(str(1000 + number) for number in range(60_000))
+        hunk = self.script.Hunk("data.json", 1, [removed], ["[]"])
+        changes = self.script.old_values([hunk])
+        self.assertEqual(len(changes), 60_000)
+        self.assertEqual(changes["1000"][0].line, 1)
+
+    def test_a_file_with_a_diff_over_the_limit_is_skipped(self):
+        self.script.MAX_FILE_DIFF = 50
+        big = self.script.Hunk("recording.json", 1, ["x" * 40], ["y" * 40])
+        small = self.script.Hunk("a.py", 1, ["A = 512"], ["A = 1024"])
+        kept, skipped = self.script.split_large([big, small])
+        self.assertEqual(skipped, ["recording.json"])
+        self.assertEqual(kept, [small])
+
+
 if __name__ == "__main__":
     unittest.main()

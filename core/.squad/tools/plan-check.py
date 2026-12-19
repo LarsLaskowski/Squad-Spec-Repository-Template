@@ -190,7 +190,7 @@ REMOVED_LABEL = re.compile(r"^\s*(?:[-*]\s+)?(?:deleted|removed|dropped)\b", re.
 REMOVED_STATEMENT = re.compile(r"\b(?:is|are|gets?|was|were|be)\s+(?:deleted|removed|dropped)\b", re.I)
 DECLARATION_KEYWORDS = {"func", "def", "fn", "public", "private", "protected", "internal", "static", "const",
                         "readonly", "final", "async", "export", "function", "type", "class", "struct", "record",
-                        "interface", "enum", "var", "let", "val", "abstract", "override"}
+                        "interface", "enum", "var", "let", "val", "abstract", "override", "sealed", "partial", "virtual"}
 TOP_ITEM = re.compile(r"^(?:[-*]|\d+[.)])\s+")
 AMENDMENT_COLUMNS = ("criterion", "change", "reason", "step", "decided by")
 PRODUCT_MANAGER = "product manager"

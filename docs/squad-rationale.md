@@ -1512,3 +1512,34 @@ release notes list more reports of RH1001/RH1002, RH7102/RH7103/RH7109/RH7110, R
 consumer's `origin/main` with the baseline, raised to 1.7.0, formatted and built: Vandox's formatter diff was 2 files
 (+6/−5); Vandox gained 5 RH1003 findings, DockerUpdateGuard and Censio 1 each, PlexToJellyfinSync and F1-Telemetry
 none; no file was refused.
+
+## The prompt-cache TTL stays at five minutes for every member, and the orchestrator's cost is its start context (session-usage.py; squad-report.py; #476, #507)
+
+Measured in the working records of the 97 squad pull requests merged in the active consumers between 2026-12-03 and
+2026-12-19 (`python3 tools/squad-report.py --since 2026-12-03`; 96 of them printed the cache-expiry figures, 97 the
+orchestrator's context).
+
+**Cache TTL (#507).** The orchestrator's cache writes were one-hour writes in all 96 runs (14.0 M tokens, none with a
+five-minute TTL), so the subscription's one-hour default holds in the cloud sessions. The members' launches ran 69 gaps
+of 5 to 60 minutes between two responses in 34 of the 96 runs, with 6.3 M cache-write tokens after them. A one-hour TTL
+for every launch would have cost 396.1 M weighted instead of the 334.3 M as run (+18.5 %) and was cheaper in none of the
+96 runs. Per member type, the weighted figure with a one-hour TTL against the one as run: Lead 1.188, Tester 1.161,
+Dev 1.135 (the most gaps: 23, 2.2 M tokens), Reviewer 1.171, Security 1.246, Devil's Advocate 1.278 (no gap), Code
+Officer 1.292, Triage 1.434. None is near 1.0, so no charter sets `cacheTtl: 1h`; a member's gaps are too few for the
+2× write price to pay (the break-even stands at rewrites of about 65 % of the member's other writes; a ratio above 1.0
+means a member is below it). Measure again only if the launches' mix changes (longer waits between a member's turns), with the same command.
+
+**Where the cost is (#476).** The members' launches weigh 334.3 M in these runs: Lead 38 %, Tester 25 %, Dev 11.5 %,
+Reviewer 11 %, Devil's Advocate 8 %, Security 5 %, the rest 1 %. The orchestrator's share of a run (the run's weighted
+figure minus its launches') is 28 % overall, as before the measurement (29 %), and by tier (median) patch 64 % (72 %
+before), trivial 58 % (53 %), tests 37 %, standard 35 % (34 %), security 23 % (20 %): nothing has been reduced yet. The
+orchestrator's context starts at 84 k tokens (median; 81 k to 91 k in every run), grows 1.2 k per turn to 161 k at the
+last turn, and the start context is 70 % of the context every turn re-reads. Its turns: patch 39, tests 50, trivial 55,
+standard 69, security 122 (median). Its tool results are small against that: 9.4 M characters in the 97 runs, about 97 k
+characters (some 24 k tokens) a run: other commands 38 %, work-folder reads 16 %, rule-file reads 12 %, gate runs 12 %,
+member hand-backs 10 %, `git` 8 %, `gh` 4 %.
+
+**Decision.** Shorter tool output and hand-backs are not worth a rule: halving all of it saves about 12 k of the 161 k
+end context. The two levers are the number of turns (every turn re-reads the start context) and the start context
+itself (the system prompt, the instruction files and the skill text the session starts with, which cannot be split
+further from these figures); the follow-up issue holds them with this data. The one-week condition of #476 is met.

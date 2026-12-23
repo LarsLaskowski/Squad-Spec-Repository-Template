@@ -1207,7 +1207,8 @@ def added_text(path, text):
 def carriers(criterion, verification, sources, changed):
     """The test files that carry the criterion: the ones that name one of its tests; when none does, the files its row
     names that carry its id (not as part of a longer word or number); when none of those does either, the files the
-    branch changes that carry it. When the row names tests and none exists, the id counts only in lines the branch adds. The id alone is the last resort: an earlier feature's tests in a file the branch
+    branch changes that carry it. When the row names tests and none exists, the id counts only in
+    lines the branch adds. The id alone is the last resort: an earlier feature's tests in a file the branch
     touches carry the same `AC4` (Censio#137, Censio#140), and the id in a file the branch leaves alone belongs to the
     test of an earlier change."""
     _, _, names, files = verification

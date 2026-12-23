@@ -28,7 +28,7 @@ Rules that hold throughout:
    off `origin/main`. Read its `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `README.md`, `docs/`, `SECURITY.md`, `.claude/`, `.agents/`, `.github/` and its build
    files before changing anything.
    If `.squad/template.json` exists, this is a **refresh**: note its `tag`, `commit` and `profile`/`profiles` (older
-   records without `repository` or `tag` get them on this run), move the target's open `squad-upstream` issues here
+   records without `repository` or `tag` get them on this run), for a target listed in `consumers.json`, move its open `squad-upstream` issues here
    (*Updating the template itself*) and continue with step 3. Seeded files are not
    refreshed, so on a refresh compare the target's `.squad/stack.md`, `.squad/project.md` and `squad_settings.py`
    with the seeds (`git -C <template> diff <old commit>..<tag> -- seed profiles/<profile>/seed`; the `[Seed]` line of
@@ -281,7 +281,8 @@ lessons in their own repository) and is moved here as a `squad` issue: `python3 
 lists the open ones of every active consumer in `consumers.json` (or of the `--repo` given), `--move` moves them in one batch (a new issue here with the title, the
 body and a link back; the original gets a comment linking it and is closed). It also lists the open `squad` issues that
 name a managed file: show them to the user, who decides for each whether it moves here (the same way, by hand) or stays
-local; `--move` never moves them. Without `gh` write access, move each the
+local; `--move` never moves them. An issue of a repository `consumers.json` does not list is never moved, by hand
+either (README, *Using the template from outside*). Without `gh` write access, move each the
 same way with the GitHub tools. A lesson is fixed here: change `core/` or the profile, run
 `python3 tools/template-check.py`, open a PR here with its `CHANGELOG.md` line, and once a release contains it refresh
 every active target of `consumers.json` with this skill (README, *Rolling out a change*).

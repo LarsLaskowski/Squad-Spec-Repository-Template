@@ -190,6 +190,25 @@ and the two `.squad` files, replaces old skills (`fix-issue`, `publish-pr`, `rer
 reviewers, the skill copies of older template versions), verifies every gate and opens a pull request in the target. A refresh works the same way and keeps
 everything project-specific.
 
+## Using the template from outside
+
+A repository the template's owner does not maintain, such as one at an employer, adopts and refreshes it the same way:
+run `adopt-template` from a checkout of the latest release tag of this repository. It needs GitHub and Claude Code
+(*What depends on Claude Code* above). What differs:
+
+- **Not listed in `consumers.json`.** The file is public and drives the owner's rollout and report.
+- **Lessons are not moved.** A `squad-upstream` issue stays in the repository that filed it: its title and text may
+  hold internal knowledge, and this repository is public. `squad-report.py --upstream --move` refuses a repository
+  that `consumers.json` does not list. A lesson worth sharing is written anew as an issue here, without names, code or
+  other internals, by someone allowed to publish it.
+- **Updates are pulled.** Watch the releases here and refresh when wanted.
+- **Licence.** The files are MIT-licensed ([`LICENSE`](LICENSE)) and carry no notice of their own; keep a copy of it
+  with them.
+- **Before the first run**, check that the organization allows its code to be processed by Claude Code.
+
+A company that wants to keep and fix lessons internally works from a fork. A fork has its own `consumers.json`, and
+`TEMPLATE_REPOSITORY` in `tools/apply-template.py` and `tools/squad-report.py` names it.
+
 ## Changing the template
 
 A squad run files its lessons in its own repository, labelled by where they can be fixed

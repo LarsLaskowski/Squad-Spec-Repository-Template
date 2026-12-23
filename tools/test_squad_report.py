@@ -291,7 +291,8 @@ class TestUpstream(unittest.TestCase):
         def fake_write(method, path, fields):
             writes.append((method, path, fields))
             return {"number": 300, "html_url": "https://github.com/t/t/issues/300"} if path == "repos/t/t/issues" else {}
-        with mock.patch.object(report, "gh_list", return_value=[self.ISSUE]), \
+        listed = mock.patch.object(report, "foreign_repos", return_value=[])
+        with listed, mock.patch.object(report, "gh_list", return_value=[self.ISSUE]), \
                 mock.patch.object(report, "gh_write", fake_write), contextlib.redirect_stdout(io.StringIO()) as out:
             code = report.main(["--upstream", "--move", "--template", "t/t", "--repo", "o/r"])
         self.assertEqual(code, 0)
@@ -303,6 +304,22 @@ class TestUpstream(unittest.TestCase):
         self.assertIn("https://github.com/t/t/issues/300", comment["body"])
         self.assertEqual((close_method, close_path, closed["state"]), ("PATCH", "repos/o/r/issues/7", "closed"))
         self.assertIn("o/r#7 -> https://github.com/t/t/issues/300", out.getvalue())
+
+    def test_move_refuses_a_repository_consumers_json_does_not_list(self):
+        stderr = io.StringIO()
+        with mock.patch.object(report, "upstream_command") as command, contextlib.redirect_stderr(stderr):
+            code = report.main(["--upstream", "--move", "--repo", "LarsLaskowski/Vandox", "--repo", "work/private"])
+        self.assertEqual(code, 1)
+        command.assert_not_called()
+        self.assertIn("work/private is not in consumers.json", stderr.getvalue())
+        self.assertNotIn("Vandox", stderr.getvalue())
+
+    def test_every_listed_repository_counts_whatever_its_status_and_case(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "consumers.json")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write('{"consumers": [{"repository": "O/Old", "status": "legacy"}]}')
+            self.assertEqual(report.foreign_repos(["o/old", "o/new"], path), ["o/new"])
 
     def test_move_needs_upstream_and_the_report_needs_since(self):
         with contextlib.redirect_stderr(io.StringIO()):

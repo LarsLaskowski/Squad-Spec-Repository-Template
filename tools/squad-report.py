@@ -42,7 +42,9 @@ project key); legacy entries are left out.
 With `--upstream` it instead lists the open issues labelled `squad-upstream` of the repositories: the squad lessons
 a run filed in its own repository because they concern a template-managed file (`core/.squad/orchestration.md`, *Squad
 lessons*). `--move` moves them here in one batch: each becomes an issue labelled `squad` in the template repository
-with its title, its body and a link back, and the original gets a comment linking the new issue and is closed. Below
+with its title, its body and a link back, and the original gets a comment linking the new issue and is closed. It moves
+only from repositories `consumers.json` lists, and refuses the whole call otherwise: any other repository's issue text
+may be private. Below
 them it lists the open issues labelled `squad` alone whose title or body names a template-managed file (by path, or by
 a file name only one managed file has; `lesson-label.py` decides what is managed): lessons that probably carry the
 wrong label, for a decision — move here, or keep as local — never moved by `--move`.
@@ -233,6 +235,13 @@ def consumer_repos(path=CONSUMERS):
         data = json.load(handle)
     return [entry["repository"] + (f"={entry['sonar']}" if entry.get("sonar") else "")
             for entry in data.get("consumers", []) if entry.get("status") == "active"]
+
+
+def foreign_repos(repos, path=CONSUMERS):
+    """The repositories consumers.json does not list, whatever their status (GitHub names ignore case)."""
+    with open(path, encoding="utf-8") as handle:
+        listed = {entry["repository"].casefold() for entry in json.load(handle).get("consumers", [])}
+    return [repo for repo in repos if repo.casefold() not in listed]
 
 
 def linked_issues(body):
@@ -606,7 +615,14 @@ def main(argv=None):
     args = parse_args(argv)
     try:
         if args.upstream:
-            upstream_command([entry.partition("=")[0] for entry in args.repo], args.template, args.move)
+            repos = [entry.partition("=")[0] for entry in args.repo]
+            foreign = foreign_repos(repos) if args.move else []
+            if foreign:
+                print(f"--move refused, nothing was moved: {', '.join(foreign)} is not in consumers.json. Moving "
+                      "copies an issue's title and text into the template repository (README.md, *Using the template "
+                      "from outside*).", file=sys.stderr)
+                return 1
+            upstream_command(repos, args.template, args.move)
             return 0
         rows = report_rows(args)
     except subprocess.CalledProcessError as error:

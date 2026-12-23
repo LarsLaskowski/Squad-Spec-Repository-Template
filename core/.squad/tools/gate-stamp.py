@@ -68,7 +68,7 @@ the same terms. A review round belongs to the full stamp before it, so a verbati
 Each gate's whole output goes to a file outside the repository (`<temp>/squad-gates/<folder>-<sha>.log`, named at the
 end); the session sees each command with `pass`, or with `FAIL` and the last `GATE_TAIL_LINES` lines of its output,
 so a long test log is not carried in the orchestrator's context for the rest of the run. A gate that fails with the
-mark of a missing restore (`NETSDK1004`, `project.assets.json`, `node_modules`, the word `restore`) runs the *Restore*
+mark of a missing restore (`NETSDK1004`, `project.assets.json`, `node_modules`, `dotnet tool restore`) runs the *Restore*
 row of `stack.md` once per stamp and then runs again, so a fresh container's first stamp records no FAIL for it.
 
 `--dry-run` prints the gates and their commands without running them. `--stdin` reads the log from standard input
@@ -435,7 +435,7 @@ def output_path(name, sha):
 # What a gate prints when the packages it needs were never restored (a fresh container): the stamp then runs the
 # stack's *Restore* once and runs that gate again (F1-Telemetry#807), so a FAIL row stays a defect of the change.
 RESTORE = "Restore"
-RESTORE_HINT = re.compile(r"NETSDK1004|project\.assets\.json|\brestore\b|node_modules|Cannot find module|"
+RESTORE_HINT = re.compile(r"NETSDK1004|project\.assets\.json|dotnet tool restore|node_modules|Cannot find module|"
                           r"updates to go\.(?:mod|sum)|missing go\.sum", re.I)
 
 

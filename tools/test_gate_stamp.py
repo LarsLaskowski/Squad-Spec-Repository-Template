@@ -403,6 +403,17 @@ class TestGateStamp(RepoTest):
         self.assertNotIn("missing restore", out)
         self.assertFalse(os.path.exists(marker))
 
+    def test_a_failing_test_that_only_prints_the_word_restore_runs_no_restore(self):
+        marker = os.path.join(tempfile.mkdtemp(), "restored")
+        text = STACK.replace("`echo test-coverage`", "`echo RestoreBackup_fails: restore returned null; false`").replace(
+            "| *Format* (", f"| *Restore* | `touch {marker}` |\n| *Format* (")
+        self.repo.write(".squad/stack.md", text)
+        self.repo.commit("failing restore test")
+        code, out, _ = self.stamp()
+        self.assertEqual(code, 1, out)
+        self.assertNotIn("missing restore", out)
+        self.assertFalse(os.path.exists(marker))
+
     def test_the_session_sees_a_summary_and_the_full_output_goes_to_a_file(self):
         # Squad-Spec-Repository-Template#313: a long test log is not carried in the orchestrator's context.
         noisy = "`for i in $(seq 1 200); do echo line-$i; done; false`"

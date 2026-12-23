@@ -1534,6 +1534,20 @@ class TestReviewAndAfter(NextTest):
         out = self.next()
         self.assertIn("Next: step 9 — PR approval", out)
 
+    def test_a_verbatim_fix_of_another_finding_does_not_cover_an_ordered_one(self):
+        self.implemented()
+        self.stamp()
+        self.repo.log(self.reviewed("8 Review", "VERDICT: BLOCKING 0 \\| NON-BLOCKING 2", 60000),
+                      row("8 Decide", "Lead", "RESULT: DECIDED — FIX: orchestrator — add the missing row (finding 2)",
+                          9000, "opus/high"),
+                      row("8 Verbatim fix", "Orchestrator", "verbatim: [NON-BLOCKING, verbatim] README.md:1"))
+        self.repo.write("README.md", "Readme, fixed\n")
+        self.repo.commit("verbatim fix of finding 1")
+        self.stamp("--verbatim")
+        out = self.next()
+        self.assertIn("make them yourself", out)
+        self.assertNotIn("Next: step 9", out)
+
     def test_failed_gates_go_to_their_owner(self):
         self.implemented()
         head = self.repo.git("rev-parse", "HEAD")

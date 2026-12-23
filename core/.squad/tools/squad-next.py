@@ -2159,7 +2159,7 @@ def review_outcome(run, rows, blocking, nonblocking):
     ordered = bool(decided) and fix_ordered(decided[-1].result) and orders_work(decided[-1])
     if not blocking and not ordered:
         return None
-    if fix_logged(run, last) or (ordered and not blocking and verbatim_covers(run, decided[-1])):
+    if fix_logged(run, last) or (ordered and not blocking and not nonblocking and verbatim_covers(run, decided[-1])):
         return None
     what = "blocking findings" if blocking else "the fixes the Lead ordered"
     if ordered and not blocking and run.base_tier not in ("docs", "patch") and orchestrator_only(decided[-1]):
@@ -2201,7 +2201,8 @@ def orchestrator_only_fixes(run):
 def verbatim_covers(run, decision):
     """True when verbatim rows after the Lead decision name a finding for every item its `FIX:` gives the
     orchestrator, and it gives no one else work: those need no `8 Fix` row and no delta round
-    (DockerUpdateGuard#711)."""
+    (DockerUpdateGuard#711). The count does not say which findings the rows name, so the caller asks only when the
+    round has no non-blocking finding left open."""
     if not orchestrator_only(decision):
         return False
     items = [item for item in fix_items(decision.result) if FIX_OWNER.match(item)]

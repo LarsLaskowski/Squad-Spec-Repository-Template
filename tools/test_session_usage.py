@@ -1,4 +1,5 @@
 """Unit tests for core/.squad/tools/session-usage.py: run `python3 -m unittest discover tools`."""
+import importlib.util
 import json
 import os
 import subprocess
@@ -174,6 +175,20 @@ class TestSessionUsage(unittest.TestCase):
         self.assertIn("Cache expiry: 2 gaps, 1,600 cache-write tokens after them, 10,350 weighted as run, 10,260 with "
                       "a one-hour TTL.", out)
         self.assertIn("Orchestrator cache writes: 300 tokens with a one-hour TTL, 50 with a five-minute TTL.", out)
+
+    def test_an_older_attachment_does_not_stretch_a_round(self):
+        # DockerUpdateGuard#702: a launch of 30 s was logged with 1415 s.
+        spec = importlib.util.spec_from_file_location("session_usage", SCRIPT)
+        usage = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(usage)
+        answered = response("m1", "claude-opus-5-5", 1, 2, 0, 300)
+        answered["timestamp"] = "2026-12-01T11:00:30Z"
+        path = os.path.join(self.dir.name, "agent.jsonl")
+        write_jsonl(path, [{"type": "attachment", "timestamp": "2026-12-01T10:00:00Z"},
+                           {"type": "user", "timestamp": "2026-12-01T11:00:00Z", "message": {"content": "task"}},
+                           answered, {"type": "attachment", "timestamp": "2026-12-01T11:20:00Z"}])
+        entry = usage.agent_rounds(path)[0]
+        self.assertEqual((entry["end"] - entry["start"]).total_seconds(), 30)
 
     def test_no_transcript_is_not_provided(self):
         self.write_session()

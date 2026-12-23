@@ -1148,6 +1148,9 @@ class TestSquadLogTranscripts(unittest.TestCase):
             handle.write(json.dumps(prompt("2026-01-02T10:50:00Z", "a decide question")) + "\n")
             handle.write(json.dumps(answer("h3", "2026-01-02T10:50:30Z", usage(1, 10, 12_000, 0))) + "\n")
         self.assertEqual(len(reader.agent_rounds(handed)), 2, "a continuation after the final reply is a new round")
+        merged = reader.agent_rounds(handed, one_launch=True)
+        self.assertEqual([(r["responses"], r["context"]) for r in merged], [(3, 12_011)],
+                         "--one-launch: a launch that was sent no further task is one round")
 
     def test_weighted_counts_every_kind_at_its_price(self):
         reader = load_script("session-usage")

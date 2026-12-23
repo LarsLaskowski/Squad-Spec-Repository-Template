@@ -25,7 +25,8 @@ mechanics out of the orchestrator's hands:
   than one round was continued: its latest round is logged with `--continued` or `--continued-from`, a single
   round without them. A round logged late, after the agent was already continued (a Lead's `ESCALATE` answered by
   a continuation before its row was written), is logged with `--round N`, its N-th round: round 1 as the fresh
-  launch, a later one with `--continued`;
+  launch, a later one with `--continued`. When the agent was sent no further task and its transcript still shows
+  several rounds, `--one-launch` logs them as the one launch they are;
 - outside Claude Code (no transcript), the notification path: `--agent squad-<role>` (model and effort read from
   `.claude/agents/squad-<role>.md`, so nothing is typed from memory) or `--launch MODEL/EFFORT` (a launch that
   overrode the agent file; a default override of *Launch model* is refused with `--agent`), with
@@ -923,6 +924,9 @@ def build_parser():
     parser.add_argument("--round", type=int, metavar="N", help="with --agent-id: log the agent's N-th round instead "
                         "of its latest (a round logged late, after the agent was continued; round 1 is the fresh "
                         "launch, a later one is logged with --continued)")
+    parser.add_argument("--one-launch", action="store_true",
+                        help="with --agent-id: the agent was sent no further task, so all its rounds are one launch (it "
+                             "paused for its own background work and reported afterwards)")
     parser.add_argument("--session", metavar="SESSION", help="the Claude Code session whose transcripts --agent-id "
                         "and --summary read (default: CLAUDE_CODE_SESSION_ID)")
     parser.add_argument("--agent", metavar="squad-ROLE", help="the launched agent; model and effort come from its file")
@@ -1028,7 +1032,7 @@ def transcript_launch(parser, root, args, path):
     reader = transcripts()
     session = session_transcript(args.session)
     found = reader.subagent_transcript(session, args.agent_id) if session else None
-    rounds = reader.agent_rounds(found) if found else []
+    rounds = reader.agent_rounds(found, args.one_launch) if found else []
     if not rounds:
         sys.exit(f"No transcript of agent '{args.agent_id}' with a response in this session (CLAUDE_CODE_SESSION_ID "
                  "or --session): outside Claude Code, log the launch from its task notification (--agent with "
@@ -1076,7 +1080,8 @@ def check_rounds(parser, args, count):
         parser.error(f"agent '{args.agent_id}' ran {count} rounds. When no round of it is logged yet, log round 1 "
                      f"first with --round 1:\n  {round_one_command(args)}\nthen its latest with --continued; when "
                      "its earlier round is logged, log this one with --continued, or --continued-from \"<step>\" "
-                     "when it is not the member's last fresh launch")
+                     "when it is not the member's last fresh launch. When you sent it no further task (it paused for "
+                     "its own background work, or handed back and was then notified), add --one-launch instead")
     if count == 1 and continued:
         parser.error(f"agent '{args.agent_id}' ran one round: a fresh launch, logged without --continued or "
                      "--continued-from")
@@ -1483,6 +1488,8 @@ def main():
     args.replace_last = canonical_member(args.replace_last)
     if args.round is not None and not args.agent_id:
         parser.error("--round names a round of the transcript --agent-id reads")
+    if args.one_launch and (not args.agent_id or args.round is not None or args.continued or args.continued_from):
+        parser.error("--one-launch goes with --agent-id alone: a launch that was not continued")
     toplevel = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=False)
     root = toplevel.stdout.strip() if toplevel.returncode == 0 else os.getcwd()
     if args.stdin:

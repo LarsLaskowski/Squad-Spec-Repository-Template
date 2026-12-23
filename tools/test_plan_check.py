@@ -452,18 +452,23 @@ class TestPlanCheck(unittest.TestCase):
         code, output = self.matrix(folder)
         self.assertEqual(code, 1, output)
         self.assertIn("| AC1 | unit | ExportWritesOneRowPerItem | MISSING:", output, "an earlier change's test carries AC1")
-        self.assertRegex(output, r"\| AC2 \| unit \| [^|]+ \| pass on `\w+`: tests/ExportTests.cs \|", "the file AC2's row names")
+        self.assertIn("| AC2 | unit | ExportEmptyLibraryWritesHeader, ExportQuotesCommas | MISSING:", output,
+                      "a file the row names holds only an earlier change's AC2 while the named tests are missing")
         self.assertNotIn("OldTests", output, "a test file the branch leaves alone")
         self.assertNotIn("no merge base", output)
         write("tests/NewTests.cs", 'it("AC1 writes one row per item")\n')
         self.assertRegex(self.matrix(folder)[1], r"\| AC1 \| unit \| ExportWritesOneRowPerItem \| pass on `\w+`: "
                          r"tests/NewTests.cs \|", "an untracked test file is a change of the branch")
+        with open("tests/ExportTests.cs", "a", encoding="utf-8") as handle:
+            handle.write('it("AC2 writes the header of an empty library")\n')
+        self.assertRegex(self.matrix(folder)[1], r"\| AC2 \| unit \| [^|]+ \| pass on `\w+`: tests/ExportTests.cs \|",
+                         "a line the branch adds carries the id")
         git("add", "-A")
         git("commit", "-q", "-m", "the tests")
         write("tests/OldTests.cs", 'it("AC1 retries the outbox")\nit("AC2 drops a stale row")\nit("AC3")\n')
         code, output = self.matrix(folder)
         self.assertEqual(code, 0, output)
-        self.assertIn("tests/NewTests.cs, tests/OldTests.cs |", output, "committed and uncommitted changes count")
+        self.assertNotIn("OldTests", output, "a line the branch leaves unchanged counts in no file")
 
     def test_a_criterion_verified_two_ways_or_by_a_pointer_cell_is_reported(self):
         git("init", "-q", "-b", "main")

@@ -416,6 +416,22 @@ class TestSquadLog(unittest.TestCase):
         pending = run("6 Implement docs", "Dev", "done", "--continued-from", "4 Skeleton", "--agent", "squad-dev")
         self.assertEqual(pending.returncode, 0, pending.stderr)
         self.assertIn("WARNING: '6 Implement docs' continues Dev's launch of step '4 Skeleton'", pending.stdout)
+        # Censio#320: a step-11 review continues the step-8 Reviewer in the same mode.
+        write(os.path.join(root, ".claude", "agents", "squad-reviewer.md"), "---\nmodel: opus\neffort: high\n---\n")
+        reviewer = ["--agent", "squad-reviewer", "--tokens", "90000", "--tool-uses", "5", "--seconds", "60"]
+        self.assertEqual(run("8 Review", "Reviewer", "VERDICT: APPROVE on " + "a" * 40, *reviewer).returncode, 0)
+        late = run("11 Review delta", "Reviewer", "VERDICT: APPROVE on " + "a" * 40, "--continued", *reviewer)
+        self.assertNotIn("another mode", late.stdout + late.stderr)
+        self.assertNotIn("WARNING: '11 Review delta' continues", late.stdout)
+
+    def test_next_prints_the_following_step_after_the_row(self):
+        root = os.path.join(self.dir.name, "nextrepo")
+        write(os.path.join(root, "specs", "issue-1", "log.md"), "| Date |\n")
+        done = subprocess.run([sys.executable, os.path.join(TOOLS, "squad-log.py"), "issue-1", "1 Intake",
+                               "Orchestrator", "bug", "--next"], cwd=root, capture_output=True, text=True, check=False)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("Run issue-1", done.stdout)
+        self.assertIn("Next: step 2", done.stdout)
 
     def test_continuation_past_the_cap_warns_and_shows_in_the_summary(self):
         root = os.path.join(self.dir.name, "repo")
@@ -1148,6 +1164,9 @@ class TestSquadLogTranscripts(unittest.TestCase):
             handle.write(json.dumps(prompt("2026-01-02T10:50:00Z", "a decide question")) + "\n")
             handle.write(json.dumps(answer("h3", "2026-01-02T10:50:30Z", usage(1, 10, 12_000, 0))) + "\n")
         self.assertEqual(len(reader.agent_rounds(handed)), 2, "a continuation after the final reply is a new round")
+        merged = reader.agent_rounds(handed, one_launch=True)
+        self.assertEqual([(r["responses"], r["context"]) for r in merged], [(3, 12_011)],
+                         "--one-launch: a launch that was sent no further task is one round")
 
     def test_weighted_counts_every_kind_at_its_price(self):
         reader = load_script("session-usage")

@@ -869,7 +869,7 @@ class TestCodeSteps(NextTest):
         self.repo.log(row("4 Skeleton (G2)", "Dev", "done", 9000, "sonnet/medium", continued="4 Skeleton (G1)"))
         out = self.next()
         self.assertIn("Next: step 5 — Tests first (G2)", out)
-        self.assertIn('"5 Tests first (G2)" "Tester" "<the result>" --agent-id <id> --continued\n', out)
+        self.assertIn('"5 Tests first (G2)" "Tester" "<the result>" --agent-id <id> --continued --next\n', out)
 
     def test_a_planned_file_the_skeleton_left_unchanged_goes_back_to_the_dev(self):
         # Censio#193: the skeleton report named a function its file did not hold.
@@ -943,6 +943,15 @@ class TestCodeSteps(NextTest):
         self.repo.commit("skeleton braces")
         self.assertIn("First: the skeleton changed none of src/g.py, which its task rows name", self.next())
         self.repo.write("src/g.py", "def g():\n    raise NotImplementedError\n")
+        self.repo.commit("skeleton")
+        self.assertNotIn("First: the skeleton changed none", self.next())
+
+    def test_a_generic_type_file_counts_for_its_planned_plain_name(self):
+        # Censio#320: the plan named `Field.razor.cs`, RH4001 requires `Field{TKey}.razor.cs`.
+        self.feature(TASKS.replace("| 1 | G1 | Skeleton of export | src/e.py |",
+                                   "| 1 | G1 | Skeleton of export | src/Field.razor.cs |"))
+        self.repo.log(row("4 Skeleton (G1)", "Dev", "done", 9000))
+        self.repo.write("src/Field{TKey}.razor.cs", "// skeleton\n")
         self.repo.commit("skeleton")
         self.assertNotIn("First: the skeleton changed none", self.next())
 
@@ -1492,6 +1501,39 @@ class TestReviewAndAfter(NextTest):
         self.repo.commit("fix")
         self.assertNotIn("is logged first", self.next())
 
+    def test_the_manual_test_of_a_stand_in_orchestrator_is_logged_under_the_orchestrator(self):
+        # DockerUpdateGuard#702: the plan named the orchestrator, the command the Product Manager.
+        self.implemented(test="manual: the Product Manager's check, run by the orchestrator as stand-in")
+        self.stamp()
+        self.assertIn('"7 Manual test" "Orchestrator"', self.next())
+
+    def test_an_ordered_fix_round_comes_before_a_stamp_of_a_verbatim_fix(self):
+        # Censio#319: the printed step was a new stamp, although the Tester's fix round was still open.
+        self.implemented()
+        self.stamp()
+        self.repo.log(self.reviewed("8 Review", "VERDICT: BLOCKING 1 \\| NON-BLOCKING 0", 60000),
+                      row("8 Decide", "Lead", "RESULT: DECIDED — FIX: Tester — pin the guard", 9000, "opus/high"))
+        self.repo.write("README.md", "Readme, fixed\n")
+        self.repo.commit("verbatim fix")
+        out = self.next()
+        self.assertIn("blocking findings to their owner", out)
+        self.assertNotIn("Code check:", out)
+
+    def test_ordered_orchestrator_fixes_already_made_verbatim_need_no_fix_row(self):
+        # DockerUpdateGuard#711: the verbatim rows covered the items, yet an `8 Fix` row and a delta round were asked.
+        self.implemented()
+        self.stamp()
+        self.repo.log(self.reviewed("8 Review", "VERDICT: BLOCKING 0 \\| NON-BLOCKING 2", 60000),
+                      row("8 Decide", "Lead", "RESULT: DECIDED — FIX: orchestrator — line 1; orchestrator — line 2",
+                          9000, "opus/high"),
+                      row("8 Verbatim fix", "Orchestrator", "verbatim: [NON-BLOCKING, verbatim] README.md:1; "
+                          "[NON-BLOCKING, verbatim] README.md:2"))
+        self.repo.write("README.md", "Readme, fixed\nand more\n")
+        self.repo.commit("verbatim fixes")
+        self.stamp("--verbatim")
+        out = self.next()
+        self.assertIn("Next: step 9 — PR approval", out)
+
     def test_failed_gates_go_to_their_owner(self):
         self.implemented()
         head = self.repo.git("rev-parse", "HEAD")
@@ -2000,7 +2042,7 @@ class TestLaunches(NextTest):
         out = self.next("--launch", "squad-dev", "fix")
         self.assertIn('the agent of "6 Implement" was continued 5 time(s) at 75,000 tokens', out)
         self.assertIn("short: the plan or task group", out)
-        self.assertIn('"7 Fix" "Dev" "<the result>" --agent-id <id>\n', out, "logged without --continued")
+        self.assertIn('"7 Fix" "Dev" "<the result>" --agent-id <id> --next\n', out, "logged without --continued")
         out = self.next("--launch", "squad-reviewer", "review")
         self.assertIn('ran on sonnet/medium, not opus/medium: never continued', out)
         self.assertEqual(run_main(self.tool, ["issue-5", "--launch", "squad-dev", "dance"])[0], 2)

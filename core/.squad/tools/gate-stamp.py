@@ -801,6 +801,8 @@ def build_parser():
                         "passing stamp: Format check, decision-check.py and scope-check.py")
     parser.add_argument("--verify", action="store_true", help="exit 0 only when the head carries a passing stamp")
     parser.add_argument("--dry-run", action="store_true", help="print the gates and their commands, run nothing")
+    parser.add_argument("--next", action="store_true", help="after the stamp, print the next step as squad-next.py "
+                        "does (not with --stdin)")
     parser.add_argument("--stdin", action="store_true", help="read the log from standard input (after step 10)")
     return parser
 
@@ -830,6 +832,8 @@ def main(argv=None):
     options = parser.parse_args(argv)
     if options.verify and (options.project or options.check or options.dry_run or options.verbatim):
         parser.error("--verify reads the log only: no --project, --check, --dry-run or --verbatim with it")
+    if options.next and options.stdin:
+        parser.error("--next reads specs/<folder>/log.md: not with --stdin")
     name = folder_name(options.folder)
     if name is None:
         parser.error(f"{options.folder!r} is no work folder name (issue-12, feature-12-export)")
@@ -842,7 +846,12 @@ def main(argv=None):
         if log_path is None:
             print(f"No log.md in specs/{name} (after step 10, pipe the working-record comment's log table in with --stdin)")
             return 1
-        return dispatch(options, root, name, log_path, False)
+        code = dispatch(options, root, name, log_path, False)
+        if options.next and not (options.verify or options.dry_run):
+            sys.stdout.flush()
+            subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "squad-next.py"),
+                            name], cwd=root, check=False)
+        return code
     except Refusal as refusal:
         print(f"Gate stamp refused: {refusal}", file=sys.stderr if options.stdin else sys.stdout)
         return 1

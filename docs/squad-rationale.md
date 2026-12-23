@@ -1543,3 +1543,20 @@ member hand-backs 10 %, `git` 8 %, `gh` 4 %.
 end context. The two levers are the number of turns (every turn re-reads the start context) and the start context
 itself (the system prompt, the instruction files and the skill text the session starts with, which cannot be split
 further from these figures); the follow-up issue holds them with this data. The one-week condition of #476 is met.
+
+## The next-step output comes with the logging command (squad-log.py, gate-stamp.py `--next`; #579)
+
+**Before.** The orchestrator logged a row in one turn and ran `squad-next.py` in the next, for every row. Medians of the
+97 runs of 2026-12-03 to 2026-12-19: patch 39, tests 50, trivial 55, standard 69, security 122 turns. Medians of the runs
+on v2026.12.4 merged by 2026-12-23 (`squad-report.py --since 2026-12-19`): patch 38.5 (2 runs), trivial 43 (3),
+standard 62 (21), security 64 (1); end context 180 k to 240 k tokens. Both sets are baselines; the figures after the
+change come from the runs on the release that brings it.
+
+**Change.** `--next` prints the following step with the row or the stamp, `squad-next.py`'s printed commands carry it,
+and `squad-issue` asks for the row, its commit and its push in one call. Expected: up to one turn less per logged row.
+
+**Start context.** What a repository puts into the orchestrator's first turns, measured in DockerUpdateGuard on
+v2026.12.4 (characters, tokens estimated at four characters each): `AGENTS.md` and `CLAUDE.md` 17.4 k (4 k tokens), the
+`squad-issue` skill 19.5 k (5 k), the agent and skill descriptions 5.4 k (1 k). That is about 10 k of the 84 k tokens;
+the rest is the harness's own (system prompt, tools, connectors, its skill list), which no template change reaches.
+`routing.md`, `orchestration.md` and `team.md` (77 k characters, 19 k tokens) are read later and add to the growth.

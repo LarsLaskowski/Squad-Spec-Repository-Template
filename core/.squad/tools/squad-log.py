@@ -189,6 +189,7 @@ KINDS = (r"(?: · (?P<input>[\d,]+) in · (?P<output>[\d,]+) out · (?P<read>[\d
          r"(?P<write>[\d,]+) cache write(?: · (?P<weighted>[\d,]+) weighted)?)?")
 TRAILER = re.compile(r"\((?P<launch>[\w.-]+/[\w-]+) · (?P<tokens>[\d,]+) tokens · (?P<tools>\d+) tool uses · "
                      rf"(?P<seconds>\d+) s{KINDS}(?P<continued> · continued(?: from (?P<origin>.+))?)?\)\s*$")
+SQUAD_TOOLS_DIR = os.path.dirname(os.path.abspath(__file__))
 UNREPORTED = "usage not reported"
 UNREPORTED_TRAILER = re.compile(rf"\((?P<launch>[\w.-]+/[\w-]+) · {UNREPORTED}\)\s*$")
 PENDING = "usage pending"
@@ -930,6 +931,8 @@ def build_parser():
     parser.add_argument("--one-launch", action="store_true",
                         help="with --agent-id: the agent was sent no further task, so all its rounds are one launch (it "
                              "paused for its own background work and reported afterwards)")
+    parser.add_argument("--next", action="store_true", help="after the row, print the next step as squad-next.py "
+                        "does (not with --stdin)")
     parser.add_argument("--session", metavar="SESSION", help="the Claude Code session whose transcripts --agent-id "
                         "and --summary read (default: CLAUDE_CODE_SESSION_ID)")
     parser.add_argument("--agent", metavar="squad-ROLE", help="the launched agent; model and effort come from its file")
@@ -1495,6 +1498,8 @@ def main():
         parser.error("--one-launch goes with --agent-id alone: a launch that was not continued")
     toplevel = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=False)
     root = toplevel.stdout.strip() if toplevel.returncode == 0 else os.getcwd()
+    if args.next and (args.stdin or args.summary):
+        parser.error("--next reads specs/<folder>/log.md: not with --stdin or --summary")
     if args.stdin:
         return run_on_stdin(parser, args, root)
     path = resolve_log(root, args.folder)
@@ -1502,7 +1507,17 @@ def main():
         print(f"No log.md in {args.folder} (create it from specs/_template/log.md first; after step 10 of the "
               "squad skills removed the work folder, pipe the working-record comment's log table in with --stdin)")
         return 1
-    return run(parser, args, root, path)
+    code = run(parser, args, root, path)
+    if args.next and code == 0:
+        print_next_step(root, args.folder)
+    return code
+
+
+def print_next_step(root, folder):
+    """`--next`: what `squad-next.py` prints after the row just logged, so logging and reading the next step is one
+    call."""
+    sys.stdout.flush()
+    subprocess.run([sys.executable, os.path.join(SQUAD_TOOLS_DIR, "squad-next.py"), folder], cwd=root, check=False)
 
 
 if __name__ == "__main__":

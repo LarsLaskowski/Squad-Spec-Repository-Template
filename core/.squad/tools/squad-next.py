@@ -180,6 +180,8 @@ SPEC_APPROVAL = getattr(settings, "SPEC_APPROVAL", "lead")
 LOG_TOOL = "python3 .squad/tools/squad-log.py"
 NOTES_TOOL = ".squad/tools/squad-notes.py"
 STDIN = " --stdin < log.md > log-updated.md"
+# Appended to a printed logging command: the step that follows comes with the row (one call instead of two).
+NEXT = " --next"
 ISSUE_HANDOVER = "the issue text and the work folder"
 STAMP_TOOL = "python3 .squad/tools/gate-stamp.py"
 SUMMARY = "squad-log.py --summary"
@@ -438,7 +440,7 @@ def spent(run, agent, chain):
 
 
 def log_command(run, step, who, continuation=""):
-    stdin = STDIN if run.after_pr else ""
+    stdin = STDIN if run.after_pr else NEXT
     hint = RESULT_HINTS.get(who, "<the result>")
     return f"  Log: {LOG_TOOL} {run.name} \"{step}\" \"{CELLS[who]}\" \"{hint}\" --agent-id <id>{continuation}{stdin}"
 
@@ -548,7 +550,7 @@ def partial_review(found, result):
 
 
 def orchestrator_log(run, step, result):
-    stdin = STDIN if run.after_pr else ""
+    stdin = STDIN if run.after_pr else NEXT
     return f"  Log: {LOG_TOOL} {run.name} \"{step}\" Orchestrator \"{result}\"{stdin}"
 
 
@@ -1627,7 +1629,7 @@ def code_check(run):
         [f"  Commit first, these files outside specs/ are uncommitted: {', '.join(dirty[:10])}"] if dirty else []) + [
         DO + "git fetch origin main and merge main when it moved (*Merge conflicts*); commit (a finished step's "
         "commit without `[skip ci]`, *Commits*); then run",
-        f"    {STAMP_TOOL} {run.name}" + (STDIN if run.after_pr else "")]
+        f"    {STAMP_TOOL} {run.name}" + (STDIN if run.after_pr else NEXT)]
     if last is not None and last.group("verdict") == "PASS" and verbatim_fix(run, last):
         lines.append("  A verbatim documentation fix since the stamp: add --verbatim (Format check, decision-check.py "
                      "and scope-check.py only; no delta round)")

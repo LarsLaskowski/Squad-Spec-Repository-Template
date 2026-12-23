@@ -6,6 +6,30 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
+- [Core] `squad-log.py` and `gate-stamp.py` take `--next` and print the following step with the row, and the commands
+  `squad-next.py` prints carry it, so the orchestrator spends one call per row instead of two (#579)
+- [Core] A launch is timed from its task, not from an older record of its transcript, and `squad-log.py --one-launch`
+  logs the rounds of an agent that was sent no further task as one launch (#573, #586, #589, #594)
+- [Core] `gate-stamp.py` restores only for the messages of a missing restore, no longer for the word "restore" (#580)
+- [Core] `plan-check.py --matrix` counts a criterion id only in lines the branch adds when the tests the plan names are
+  missing (#591)
+- [Core] `squad-next.py` puts an ordered fix round before a new stamp, asks no fix row for items the orchestrator
+  already applied verbatim, logs a stand-in's manual test under the orchestrator, accepts `Name{T}.ext` for a planned
+  file, names the Lead for a record correction, and `squad-log.py` no longer warns about a step-11 review (#583,
+  #586, #587, #588, #589, #590)
+- [Core] A maintainer's issue that asks for a vendor-binary measurement is the leave for it; a minor objection that
+  changes a criterion goes to the Lead; a record sentence a note shows wrong is corrected by exact edit; a follow-up
+  that is no finding goes to the Lead (#584, #585, #594)
+- [Core] The Lead checks line numbers, gives each planned guard an input only it rejects and runs `plan-check.py`
+  after editing the plan in `approve-pr`; the Tester checks guards and duplicated test blocks and builds mutated trees
+  without `git apply`; the Dev's check scripts build what they test (#585, #588, #589, #592, #595)
+- [Core] `squad-issue` names the `gh api` route where the GitHub tools are missing, and a member refused a read works
+  from the handed-over issue text (#583, #590, #593)
+- [Profile] The dotnet session hook says when `dotnet` is missing instead of failing further down (#594)
+- [Seed] Dependabot and the dotnet *Stack* hold `Reihitsu.Analyzer` and `reihitsu.cli` below 1.8.0, which needs
+  Roslyn 5.13 and fails the build (#596); seeded, so existing targets get the hold in a pull request of their own
+- [Seed] Seeded files changed; existing targets keep their own copy, so the refresh carries these changes over by hand: `profiles/dotnet/seed/.squad/stack.md`
+
 ## v2026.12.4 — 2026-12-19
 
 - [Core] `figure-check.py` reads a hunk with very many values once instead of once per value and skips a source file

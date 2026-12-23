@@ -424,6 +424,15 @@ class TestSquadLog(unittest.TestCase):
         self.assertNotIn("another mode", late.stdout + late.stderr)
         self.assertNotIn("WARNING: '11 Review delta' continues", late.stdout)
 
+    def test_next_prints_the_following_step_after_the_row(self):
+        root = os.path.join(self.dir.name, "nextrepo")
+        write(os.path.join(root, "specs", "issue-1", "log.md"), "| Date |\n")
+        done = subprocess.run([sys.executable, os.path.join(TOOLS, "squad-log.py"), "issue-1", "1 Intake",
+                               "Orchestrator", "bug", "--next"], cwd=root, capture_output=True, text=True, check=False)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("Run issue-1", done.stdout)
+        self.assertIn("Next: step 2", done.stdout)
+
     def test_continuation_past_the_cap_warns_and_shows_in_the_summary(self):
         root = os.path.join(self.dir.name, "repo")
         write(os.path.join(root, ".claude", "agents", "squad-tester.md"), "---\nmodel: sonnet\neffort: medium\n---\n")

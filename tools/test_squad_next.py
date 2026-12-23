@@ -869,7 +869,7 @@ class TestCodeSteps(NextTest):
         self.repo.log(row("4 Skeleton (G2)", "Dev", "done", 9000, "sonnet/medium", continued="4 Skeleton (G1)"))
         out = self.next()
         self.assertIn("Next: step 5 — Tests first (G2)", out)
-        self.assertIn('"5 Tests first (G2)" "Tester" "<the result>" --agent-id <id> --continued\n', out)
+        self.assertIn('"5 Tests first (G2)" "Tester" "<the result>" --agent-id <id> --continued --next\n', out)
 
     def test_a_planned_file_the_skeleton_left_unchanged_goes_back_to_the_dev(self):
         # Censio#193: the skeleton report named a function its file did not hold.
@@ -2042,7 +2042,7 @@ class TestLaunches(NextTest):
         out = self.next("--launch", "squad-dev", "fix")
         self.assertIn('the agent of "6 Implement" was continued 5 time(s) at 75,000 tokens', out)
         self.assertIn("short: the plan or task group", out)
-        self.assertIn('"7 Fix" "Dev" "<the result>" --agent-id <id>\n', out, "logged without --continued")
+        self.assertIn('"7 Fix" "Dev" "<the result>" --agent-id <id> --next\n', out, "logged without --continued")
         out = self.next("--launch", "squad-reviewer", "review")
         self.assertIn('ran on sonnet/medium, not opus/medium: never continued', out)
         self.assertEqual(run_main(self.tool, ["issue-5", "--launch", "squad-dev", "dance"])[0], 2)

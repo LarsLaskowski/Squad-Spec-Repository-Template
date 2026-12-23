@@ -36,7 +36,8 @@ create the follow-up issues the Lead decides on.
 - **Commits:** commit and push as *Commits* and *The stop hook* say; never commit to `main`. Stage with plain
   `git add -A`: an exclusion pathspec for an ignored path makes `git add` fail and stage nothing.
 - **GitHub:** write through the GitHub MCP tools (`mcp__github__*`: issues, comments, labels, pull requests);
-  read as `.squad/team.md` (*Reading GitHub*) says.
+  read as `.squad/team.md` (*Reading GitHub*) says. A session without these tools writes with `gh api` (REST; ready for
+  review: `gh api -X POST repos/<owner>/<repo>/pulls/<n>/ccr/ready_for_review`).
 - **Pull request:** invoking this skill is the user's approval for opening the PR in step 10, once step 9
   approved it (tiers `docs` and `patch`: once the latest review round is clean).
 - **Session model:** the orchestrating session runs on Sonnet with medium effort unless the user chose otherwise,

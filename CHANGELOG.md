@@ -6,6 +6,8 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
+## v2026.12.5 — 2026-12-23
+
 - [Core] `squad-next.py` asks for an orchestrator fix the Lead ordered when a verbatim row fixed another finding of
   the round (#583)
 - [Core] `squad-log.py` and `gate-stamp.py` take `--next` and print the following step with the row, and the commands
@@ -30,7 +32,7 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 - [Profile] The dotnet session hook says when `dotnet` is missing instead of failing further down (#594)
 - [Seed] Dependabot and the dotnet *Stack* hold `Reihitsu.Analyzer` and `reihitsu.cli` below 1.8.0, which needs
   Roslyn 5.13 and fails the build (#596); seeded, so existing targets get the hold in a pull request of their own
-- [Seed] Seeded files changed; existing targets keep their own copy, so the refresh carries these changes over by hand: `profiles/dotnet/seed/.squad/stack.md`
+- [Seed] Seeded files changed; existing targets keep their own copy, so the refresh carries these changes over by hand: `profiles/dotnet/seed/.github/dependabot.yml`, `profiles/dotnet/seed/.squad/stack.md`
 
 ## v2026.12.4 — 2026-12-19
 
@@ -51,7 +53,6 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
   patch and a deleted file as "delete the file"; the Code Officer rewrites no line the change does not touch before
   the Lead has decided; the Tester reports a failure it cannot reproduce with its name and message (#566, #569, #572,
   #573, #576, #577)
-- [Seed] Seeded files changed; existing targets keep their own copy, so the refresh carries these changes over by hand: `profiles/dotnet/seed/.squad/stack.md`
 
 ## v2026.12.3 — 2026-12-09
 
@@ -318,7 +319,6 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
   criterion, and plans identical logic of two types as one helper; the Dev lists files it cannot stage (#429, #434,
   #435, #436)
 - [Profile] The dotnet seed's *Skeleton* gives a member that must not throw (CA1065) an empty body (#434)
-- [Seed] Seeded files changed; existing targets keep their own copy, so the refresh carries these changes over by hand: `profiles/dotnet/seed/.squad/stack.md`
 
 ## v2026.11.12 — 2026-11-15
 
@@ -592,7 +592,6 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
   (#300)
 - [Core] `squad-issue` says how a request for several issues runs: one run per issue by default, one shared run only
   for one `docs` or `patch` change or on the user's request (#301)
-- [Seed] Seeded files changed; existing targets keep their own copy, so the refresh carries these changes over by hand: `profiles/dotnet/seed/.squad/stack.md`
 
 ## v2026.11.3 — 2026-11-09
 

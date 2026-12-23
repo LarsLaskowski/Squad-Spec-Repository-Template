@@ -477,6 +477,9 @@ def mode_change_warning(path, member, own_step, origin=None, amending=False, ste
     else:
         continued = None
     numbers = [STEP_NUMBER.match(text or "") for text in (continued, own_step)]
+    # A step-11 review is a delta round of the Reviewer's step-8 mode (Censio#320).
+    if member == "Reviewer" and all(re.search(r"review", text or "", re.I) for text in (continued, own_step)):
+        return None
     if None in numbers or numbers[0].group(1) == numbers[1].group(1) or ROUND_OF_SAME_MODE.search(own_step):
         return None
     return mode_change_text(member, own_step, continued, fresh if origin is None else [])

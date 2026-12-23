@@ -946,6 +946,15 @@ class TestCodeSteps(NextTest):
         self.repo.commit("skeleton")
         self.assertNotIn("First: the skeleton changed none", self.next())
 
+    def test_a_generic_type_file_counts_for_its_planned_plain_name(self):
+        # Censio#320: the plan named `Field.razor.cs`, RH4001 requires `Field{TKey}.razor.cs`.
+        self.feature(TASKS.replace("| 1 | G1 | Skeleton of export | src/e.py |",
+                                   "| 1 | G1 | Skeleton of export | src/Field.razor.cs |"))
+        self.repo.log(row("4 Skeleton (G1)", "Dev", "done", 9000))
+        self.repo.write("src/Field{TKey}.razor.cs", "// skeleton\n")
+        self.repo.commit("skeleton")
+        self.assertNotIn("First: the skeleton changed none", self.next())
+
     def test_every_brace_group_of_a_path_expands(self):
         # Template#494: a second group on the same path, and a group inside a group.
         self.assertEqual(self.tool.cell_paths("src/{a,b}/{c,d}.go"),
@@ -1491,6 +1500,39 @@ class TestReviewAndAfter(NextTest):
         self.repo.write("README.md", "Readme, fixed\n")
         self.repo.commit("fix")
         self.assertNotIn("is logged first", self.next())
+
+    def test_the_manual_test_of_a_stand_in_orchestrator_is_logged_under_the_orchestrator(self):
+        # DockerUpdateGuard#702: the plan named the orchestrator, the command the Product Manager.
+        self.implemented(test="manual: the Product Manager's check, run by the orchestrator as stand-in")
+        self.stamp()
+        self.assertIn('"7 Manual test" "Orchestrator"', self.next())
+
+    def test_an_ordered_fix_round_comes_before_a_stamp_of_a_verbatim_fix(self):
+        # Censio#319: the printed step was a new stamp, although the Tester's fix round was still open.
+        self.implemented()
+        self.stamp()
+        self.repo.log(self.reviewed("8 Review", "VERDICT: BLOCKING 1 \\| NON-BLOCKING 0", 60000),
+                      row("8 Decide", "Lead", "RESULT: DECIDED — FIX: Tester — pin the guard", 9000, "opus/high"))
+        self.repo.write("README.md", "Readme, fixed\n")
+        self.repo.commit("verbatim fix")
+        out = self.next()
+        self.assertIn("blocking findings to their owner", out)
+        self.assertNotIn("Code check:", out)
+
+    def test_ordered_orchestrator_fixes_already_made_verbatim_need_no_fix_row(self):
+        # DockerUpdateGuard#711: the verbatim rows covered the items, yet an `8 Fix` row and a delta round were asked.
+        self.implemented()
+        self.stamp()
+        self.repo.log(self.reviewed("8 Review", "VERDICT: BLOCKING 0 \\| NON-BLOCKING 2", 60000),
+                      row("8 Decide", "Lead", "RESULT: DECIDED — FIX: orchestrator — line 1; orchestrator — line 2",
+                          9000, "opus/high"),
+                      row("8 Verbatim fix", "Orchestrator", "verbatim: [NON-BLOCKING, verbatim] README.md:1; "
+                          "[NON-BLOCKING, verbatim] README.md:2"))
+        self.repo.write("README.md", "Readme, fixed\nand more\n")
+        self.repo.commit("verbatim fixes")
+        self.stamp("--verbatim")
+        out = self.next()
+        self.assertIn("Next: step 9 — PR approval", out)
 
     def test_failed_gates_go_to_their_owner(self):
         self.implemented()

@@ -416,6 +416,13 @@ class TestSquadLog(unittest.TestCase):
         pending = run("6 Implement docs", "Dev", "done", "--continued-from", "4 Skeleton", "--agent", "squad-dev")
         self.assertEqual(pending.returncode, 0, pending.stderr)
         self.assertIn("WARNING: '6 Implement docs' continues Dev's launch of step '4 Skeleton'", pending.stdout)
+        # Censio#320: a step-11 review continues the step-8 Reviewer in the same mode.
+        write(os.path.join(root, ".claude", "agents", "squad-reviewer.md"), "---\nmodel: opus\neffort: high\n---\n")
+        reviewer = ["--agent", "squad-reviewer", "--tokens", "90000", "--tool-uses", "5", "--seconds", "60"]
+        self.assertEqual(run("8 Review", "Reviewer", "VERDICT: APPROVE on " + "a" * 40, *reviewer).returncode, 0)
+        late = run("11 Review delta", "Reviewer", "VERDICT: APPROVE on " + "a" * 40, "--continued", *reviewer)
+        self.assertNotIn("another mode", late.stdout + late.stderr)
+        self.assertNotIn("WARNING: '11 Review delta' continues", late.stdout)
 
     def test_continuation_past_the_cap_warns_and_shows_in_the_summary(self):
         root = os.path.join(self.dir.name, "repo")

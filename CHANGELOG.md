@@ -6,6 +6,8 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
+- [Core] `squad-next.py` asks for an orchestrator fix the Lead ordered when a verbatim row fixed another finding of
+  the round (#583)
 - [Core] `squad-log.py` and `gate-stamp.py` take `--next` and print the following step with the row, and the commands
   `squad-next.py` prints carry it, so the orchestrator spends one call per row instead of two (#579)
 - [Core] A launch is timed from its task, not from an older record of its transcript, and `squad-log.py --one-launch`

@@ -85,7 +85,8 @@ head (the last commit outside `specs/`). A unit criterion's tests are looked up 
 a file that names a test the plan gives, or that carries the criterion id (`docs/UNIT_TESTS.md`, *Criterion ids*)
 and is a file the criterion's row names or one the branch changes against its merge base with BASE_REF (uncommitted
 and untracked files included), makes it `pass`, since the matrix runs on a head the gates of step 7 passed on; an id
-in a test file the branch leaves alone is an earlier change's test and counts for nothing. A test name is read as a
+in a test file the branch leaves alone is an earlier change's test and counts for nothing, and when the row names
+tests of which none exists, only an id in a line the branch adds counts. A test name is read as a
 whole identifier (`…Name` and `Name…` as its end or start); one that more than `MATRIX_MAX_FILES` test files hold names
 no test of its own and lists none of them, `to record` when no other file is found. No such file makes it
 `MISSING` and the exit code 1. A *Verification without tests* line of another kind than the criterion's *Tests per

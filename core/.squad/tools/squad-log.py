@@ -1509,13 +1509,14 @@ def main():
         return 1
     code = run(parser, args, root, path)
     if args.next and code == 0:
-        print_next_step(root, args.folder)
+        print_next_step(root, path)
     return code
 
 
-def print_next_step(root, folder):
+def print_next_step(root, log_path):
     """`--next`: what `squad-next.py` prints after the row just logged, so logging and reading the next step is one
-    call."""
+    call. The folder name is taken from the listed path `resolve_log` built, never from the argument."""
+    folder = os.path.basename(os.path.dirname(log_path))
     sys.stdout.flush()
     subprocess.run([sys.executable, os.path.join(SQUAD_TOOLS_DIR, "squad-next.py"), folder], cwd=root, check=False)
 

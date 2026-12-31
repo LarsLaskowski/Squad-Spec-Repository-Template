@@ -1367,7 +1367,8 @@ def matrix_row(criterion, planned, settled, sources, head, changed=frozenset(), 
     if ambiguous:
         return [criterion, kind, check, f"to record: {', '.join(ambiguous)} is in more than {MATRIX_MAX_FILES} test "
                                         "files, no test of its own: the result of the named test"], False
-    return [criterion, kind, check, f"MISSING: no test file names {', '.join(names) or 'a test of the row'}, and none its row names or the "
+    listed = ", ".join(names) or "a test of the row"
+    return [criterion, kind, check, f"MISSING: no test file names {listed}, and none its row names or the "
                                     f"branch changes carries {criterion}"], True
 
 

@@ -270,7 +270,8 @@ class TestPlanCheck(unittest.TestCase):
         self.assertEqual(self.matrix(folder)[0], 0, "a name suffix or a subtest name carries the id")
 
     def test_matrix_checks_every_row_of_a_criterion_and_no_quoted_value(self):
-        two_rows = PLAN.replace("| AC1 |", "| AC1 | `ExportWritesHeaderRow` with `\"v1.44\"` | tests/HeaderTests.cs |\n| AC1 |", 1)
+        row = "| AC1 | `ExportWritesHeaderRow` with `\"v1.44\"` | tests/HeaderTests.cs |"
+        two_rows = PLAN.replace("| AC1 |", row + "\n| AC1 |", 1)
         folder = self.feature(plan=two_rows)
         write("tests/ExportTests.cs", "public void ExportWritesOneRowPerItem() {}\n"
                                       "public void ExportEmptyLibraryWritesHeader() {}\npublic void ExportQuotesCommas() {}\n")

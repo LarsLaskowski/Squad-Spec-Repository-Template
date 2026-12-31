@@ -2192,8 +2192,8 @@ class TestSquadLessons(NextTest):
         # DockerUpdateGuard#291
         for result, names in (("red. Deferred: test_a. The rest passes", "test_a"),
                               ("Deferred: none. Done", ""), ("Deferred: tests.test_a, test_b", "tests.test_a, test_b")):
-            run = types.SimpleNamespace(of=lambda *a, **k: [self.tool.Row(0, "5 Tests first", "5", self.tool.TESTER,
-                                                                          result)])
+            run = types.SimpleNamespace(of=lambda *a, text=result, **k: [
+                self.tool.Row(0, "5 Tests first", "5", self.tool.TESTER, text)])
             self.assertEqual(self.tool.deferred_tests(run, ""), names, result)
 
     def test_a_minor_objection_that_changes_a_criterion_goes_to_the_lead(self):

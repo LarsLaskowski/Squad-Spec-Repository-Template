@@ -6,6 +6,8 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
+## v2026.12.6 — 2026-12-31
+
 - [Core] `squad-next.py` counts a verbatim fix that names a record or a log level, keeps no Dev item open that was applied verbatim, and reopens no answered `fix now` note on a delta approval (#644)
 - [Core] `plan-check.py --matrix` merges every row of a criterion, reads no quoted or non-identifier value as a test name, and prints the size of each area document the plan names (#617, #620, #599, #626, #637)
 - [Core] `gate-stamp.py` refuses a `--project` value whose test project does not exist and passes a *Format check* that was red before the change, naming the files (#627, #641)
@@ -18,6 +20,7 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 - [Core] Members work in a scratch directory of their own per launch; of two verbatim fixes of one sentence the one restating the plan applies; a note about the plan's own text or its verification script has an owner; a test-side defect with an unchanged expectation goes to the Tester (#613, #614, #616, #622, #623, #634, #640)
 - [Core] The Lead, Tester, Reviewer, Devil's Advocate and Security charters take the lessons on accepted points and log text, asynchronous paths, conditional approvals, expected literals, load runs, unopened links and verdict counts (#612, #628, #631, #635, #636, #637, #638)
 - [Profile] The dotnet seed lists S3453 for a skeleton and names how the image build gets the proxy CA; its settings list the image build inputs (#609, #621, #639)
+- [Seed] Seeded files changed; existing targets keep their own copy, so the refresh carries these changes over by hand: `profiles/dotnet/seed/.squad/stack.md`, `profiles/dotnet/seed/.squad/tools/squad_settings.py`
 
 ## v2026.12.5 — 2026-12-23
 

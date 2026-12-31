@@ -91,8 +91,8 @@ expected to arrive clean (see the process decisions in [`decisions/process.md`](
 <!-- project:begin releases -->
 ## Versioning and releases
 
-{{TODO: How a release is cut (e.g. a `v<major>.<minor>.<patch>` release with its tag, created manually on `main`)
-and what it publishes. Merging a PR by itself never publishes a release.}}
+{{TODO: How a release is cut (e.g. a `v<major>.<minor>.<patch>` release with its tag, created by hand on `main` by
+the Product Manager) and what it publishes. Merging a PR by itself never publishes a release.}}
 <!-- project:end releases -->
 
 <!-- project:begin stability -->

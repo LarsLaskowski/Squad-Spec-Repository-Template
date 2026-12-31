@@ -1382,7 +1382,7 @@ def doubled_row(criterion, first, other):
 # A `7 Manual test` row of log.md (`| <date> | 7 Manual test | <member> | <result> |`) and a criterion's verdict in
 # its result (`AC9 PASS`, `AC9: FAIL – …`, as `squad-next.py` asks for it): the matrix takes the Product Manager's
 # result from the log, which no line of plan.md can state (Vandox#523).
-MANUAL_STEP = re.compile(r"7\b.*\bmanual test\b", re.I)
+MANUAL_STEP = re.compile(r"7\s+manual test\b", re.I)
 CELL_SEPARATOR = re.compile(r"(?<!\\)\|")
 MANUAL_ID = re.compile(r"\bAC\d+\b")
 MANUAL_VERDICT = r"\b{}\b[\s:*`=\u2013\u2014-]*\b(PASS|FAIL)(?:ED|ES|S)?\b"

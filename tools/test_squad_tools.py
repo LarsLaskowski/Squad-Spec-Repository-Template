@@ -64,6 +64,7 @@ class TestSquadLog(unittest.TestCase):
         self.assertIn("`Product Manager`", reason)
         self.assertIsNone(self.refused([], "7 Manual test", "PASS AC1", member="Product Manager"))
         self.assertIsNone(self.refused([], "7 Manual test skipped", "no manual check", member="Orchestrator"))
+        self.assertIsNone(self.refused([], "7 Decide (manual test)", "DECIDED", member="Lead"))
 
     def test_refuses_an_untagged_verbatim_row(self):
         # Censio#244: a plain verbatim row counted as one blocking finding, so the Lead's decide stayed due.

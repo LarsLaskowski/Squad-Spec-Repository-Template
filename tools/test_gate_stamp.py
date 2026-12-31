@@ -320,6 +320,34 @@ class TestGateStamp(RepoTest):
     def stamp(self, *argv, stdin=None):
         return run_main(self.tool, ["issue-5", *argv], stdin)
 
+    def test_a_format_check_red_on_untouched_files_alone_passes(self):
+        stack = self.repo.root + "/.squad/stack.md"
+        with open(stack, encoding="utf-8") as handle:
+            text = handle.read()
+        text = text.replace("`echo format-check`", "`! grep -q bad old.txt`").replace("`true`", "`sed -i s/bad/ok/ old.txt`")
+        self.repo.write(".squad/stack.md", text)
+        self.repo.write("old.txt", "bad\n")
+        self.repo.commit("the formatter and a file already unformatted")
+        self.repo.git("branch", "-f", "main", "HEAD")
+        self.repo.write("src/a.py", "x = 3\n")
+        self.repo.commit("change")
+        code, output = self.stamp()[:2]
+        self.assertEqual(code, 0, output)
+        self.assertIn("already unformatted before the change: old.txt", self.repo.read("specs/issue-5/log.md"))
+        with open("old.txt", encoding="utf-8") as handle:
+            self.assertEqual(handle.read(), "bad\n", "the formatted file is restored")
+        self.repo.write("old.txt", "bad again\n")
+        self.repo.commit("the branch touches it")
+        self.assertEqual(self.stamp()[0], 1)
+
+    def test_a_project_that_does_not_exist_is_refused(self):
+        projects = {"Project": ["Server.Tests"]}
+        self.repo.write("tests/Server.Tests/a.cs", "")
+        found = self.tool.missing_project(self.repo.root, ["dotnet test tests/<Project>.Tests -c Release"], projects)
+        self.assertEqual(found, ("Server.Tests", "tests/Server.Tests.Tests"))
+        self.assertIsNone(self.tool.missing_project(self.repo.root, ["dotnet test tests/<Project>.Tests"],
+                                                    {"Project": ["Server"]}))
+
     def test_a_commit_of_specs_alone_while_the_gates_run_keeps_the_stamp(self):
         # Vandox#505: a log-only commit during the stamp failed it on "HEAD moved".
         original = self.tool.run_logged

@@ -6,6 +6,18 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
+- [Core] `plan-check.py --matrix` merges every row of a criterion, reads no quoted or non-identifier value as a test name, and prints the size of each area document the plan names (#617, #620, #599, #626, #637)
+- [Core] `gate-stamp.py` refuses a `--project` value whose test project does not exist and passes a *Format check* that was red before the change, naming the files (#627, #641)
+- [Core] `squad-log.py` refuses only the manual-test step itself for another member, and names the opening message of an extra round (#615, #631, #633)
+- [Core] `squad-next.py` keeps an ordered fix open until each owner has its row, launches the Code Officer for an ordered fix, reads a `;` inside parentheses and a `Deferred:` sentence right, and counts no order of new work as covered by a verbatim row (#601, #602, #610, #621, #629, #631, #636)
+- [Core] A minor objection marked `changes AC<n>` goes to the Lead; verbatim `fix now` notes of the plan review are applied without a Lead revision, and a delta approval with notes of its own is revised once more (#600, #614, #618, #619, #622, #632)
+- [Core] `squad-next.py` names the Tester's tasks that precede the Dev's, the open Orchestrator rows of `tasks.md`, the *Image build check* when the diff changes a build input, `--launch squad-tester fix`, and `result.md` on tiers docs and patch (#621, #624, #625, #630, #632)
+- [Core] Only the Product Manager creates releases: no agent creates or pushes a `v*` tag or a GitHub release (#607)
+- [Core] A failed job in code the diff does not touch is re-run once; a build behind the session proxy gets its CA as a build secret; the orchestrator owns only the measurements the plan names and logs them (#609, #611, #616, #619)
+- [Core] Members work in a scratch directory of their own per launch; of two verbatim fixes of one sentence the one restating the plan applies; a note about the plan's own text or its verification script has an owner; a test-side defect with an unchanged expectation goes to the Tester (#613, #614, #616, #622, #623, #634, #640)
+- [Core] The Lead, Tester, Reviewer, Devil's Advocate and Security charters take the lessons on accepted points and log text, asynchronous paths, conditional approvals, expected literals, load runs, unopened links and verdict counts (#612, #628, #631, #635, #636, #637, #638)
+- [Profile] The dotnet seed lists S3453 for a skeleton and names how the image build gets the proxy CA; its settings list the image build inputs (#609, #621, #639)
+
 ## v2026.12.5 — 2026-12-23
 
 - [Core] `squad-next.py` asks for an orchestrator fix the Lead ordered when a verbatim row fixed another finding of

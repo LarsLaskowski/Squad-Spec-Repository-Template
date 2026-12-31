@@ -40,6 +40,9 @@ COVERAGE_PATHSPECS = ["src/*.cs", "src/*.razor"]
 COVERAGE_EXCLUDES = []
 COVERAGE_TEST_PATHSPECS = ["tests/*.cs"]  # a diff touching these is gated on overall coverage too
 
+# Files that are inputs of the image build: a diff that changes one makes squad-next.py name the *Image build check*.
+IMAGE_BUILD_INPUTS = ["Dockerfile*", "*.csproj", "*.props", "*.razor", "packages.lock.json"]
+
 # Size warnings (config-check.py, plan-check.py, decision-check.py): a file or a change past its limit is reported with
 # what it needs.
 PROJECT_MAX_GROWTH = 200  # words .squad/project.md may gain in one change (against the merge base with BASE_REF)

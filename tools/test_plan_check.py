@@ -269,6 +269,37 @@ class TestPlanCheck(unittest.TestCase):
         write("tests/ExportTests.cs", "func TestExport_AC1(t *testing.T) {}\nt.Run(\"AC2 header only\", f)\n")
         self.assertEqual(self.matrix(folder)[0], 0, "a name suffix or a subtest name carries the id")
 
+    def test_matrix_checks_every_row_of_a_criterion_and_no_quoted_value(self):
+        row = "| AC1 | `ExportWritesHeaderRow` with `\"v1.44\"` | tests/HeaderTests.cs |"
+        two_rows = PLAN.replace("| AC1 |", row + "\n| AC1 |", 1)
+        folder = self.feature(plan=two_rows)
+        write("tests/ExportTests.cs", "public void ExportWritesOneRowPerItem() {}\n"
+                                      "public void ExportEmptyLibraryWritesHeader() {}\npublic void ExportQuotesCommas() {}\n")
+        code, output = self.matrix(folder)
+        self.assertEqual(code, 1, output)
+        self.assertIn("MISSING: no test file names ExportWritesHeaderRow,", output, "the earlier row counts too")
+        write("tests/HeaderTests.cs", "public void ExportWritesHeaderRow() {}\n")
+        code, output = self.matrix(folder)
+        self.assertEqual(code, 0, output)
+        self.assertIn("tests/HeaderTests.cs, tests/ExportTests.cs", output)
+        mixed = PLAN.replace("| AC1 |", "| AC1 | check: the header by hand | — |\n| AC1 |", 1)
+        errors = self.errors(self.feature(plan=mixed))
+        self.assertTrue(any("rows of two kinds" in e for e in errors), errors)
+
+    def test_quoted_values_are_no_test_names(self):
+        self.assertEqual(self.script.test_names('`ReadsTag` for `"1.44.1"`, `"v1.44"` and `{}`'), ["ReadsTag"])
+
+    def test_an_answer_names_who_gave_it(self):
+        for marker in ("Answered:", "Answered by the Lead:", "Answered (Lead):"):
+            spec = SPEC.replace(" Answered:", f" {marker}")
+            self.assertEqual(self.errors(self.feature(spec=spec)), [], marker)
+
+    def test_the_size_of_a_named_area_document_is_printed(self):
+        write("docs/areas/export.md", "one two three\n")
+        plan = "## Areas\n\n- docs/areas/export.md (+0 words)\n"
+        self.assertEqual(len(self.script.area_sizes(plan)), 1)
+        self.assertIn("docs/areas/export.md has 3 words", self.script.area_sizes(plan)[0])
+
     def test_matrix_names_only_the_files_of_the_named_tests_and_keeps_the_code_spans(self):
         # Censio#137 and Censio#140: an older feature's AC1 in a changed file was listed, and the cell lost a backtick.
         plan = PLAN.replace("| AC1 | ExportWritesOneRowPerItem | tests/ExportTests.cs |",

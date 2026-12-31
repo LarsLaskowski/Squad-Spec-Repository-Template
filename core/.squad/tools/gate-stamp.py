@@ -356,6 +356,15 @@ def missing_project(root, templates, projects):
     """(value, path) of the first `--project` value whose filled path in *Test (project)* does not exist, or None: a
     value that repeats what the command adds (`Server.Tests` in `tests/<Project>.Tests`) fails the gate, not the code
     (Censio#377)."""
+    for value, path in filled_paths(templates, projects):
+        if not any(mark in path for mark in "*?$") and not os.path.exists(os.path.join(root, path)):
+            return value, path
+    return None
+
+
+def filled_paths(templates, projects):
+    """(value, path) for every `--project` value filled into a path token of *Test (project)* that holds its one
+    placeholder."""
     for template in templates:
         for token in re.split(r"[\s\"']+", template):
             names = PLACEHOLDER.findall(token)
@@ -363,10 +372,7 @@ def missing_project(root, templates, projects):
                 continue
             for value in projects[names[0]]:
                 path = token.replace(f"<{names[0]}>", value)
-                path = path[:-len("/...")] if path.endswith("/...") else path.rstrip("/")
-                if not any(mark in path for mark in "*?$") and not os.path.exists(os.path.join(root, path)):
-                    return value, path
-    return None
+                yield value, path[:-len("/...")] if path.endswith("/...") else path.rstrip("/")
 
 
 def gate_commands(name, commands, projects):
@@ -657,6 +663,18 @@ def project_warnings(root, stream):
     print(done.stdout + done.stderr, file=stream or sys.stdout, end="", flush=True)
 
 
+def excuse_inherited_format(root, name, sha, results, stream):
+    """(results, inherited files): a failed *Format check* passes when only files the branch never touched are
+    unformatted."""
+    if (FORMAT_CHECK, "FAIL") not in results:
+        return results, None
+    with open(output_path(name, sha), "a", encoding="utf-8") as full:
+        inherited = unformatted_on_base(root, stream, full)
+    if inherited:
+        results = [(label, PASSED if label == FORMAT_CHECK else status) for label, status in results]
+    return results, inherited
+
+
 def stamp_command(options, root, name, log_path, after_pr, stream=None):
     """Run the gates and append the stamp row; the exit code."""
     if not options.dry_run:
@@ -673,12 +691,7 @@ def stamp_command(options, root, name, log_path, after_pr, stream=None):
         return 0
     sha = head(root)
     results = run_logged(run, root, name, sha, stream)
-    inherited = None
-    if (FORMAT_CHECK, "FAIL") in results:
-        with open(output_path(name, sha), "a", encoding="utf-8") as full:
-            inherited = unformatted_on_base(root, stream, full)
-        if inherited:
-            results = [(label, PASSED if label == FORMAT_CHECK else status) for label, status in results]
+    results, inherited = excuse_inherited_format(root, name, sha, results, stream)
     hits = figure_hits(root, stream) if figure else None
     if context.get("project"):
         project_warnings(root, stream)

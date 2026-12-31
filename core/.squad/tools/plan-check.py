@@ -1120,15 +1120,18 @@ def test_names(text):
         if SOURCE_FILE.match(name):
             names.append(name)
             continue
-        name = re.sub(r"\([^()]*\)$", "", name)
-        name = name.replace("...", "\u2026").strip()
-        if name and " " not in name:
-            name = name.split("/")[0].rsplit(".", 1)[-1]
-        if name.strip("\u2026") == "":
-            continue
-        if name and not (spans and not TEST_IDENTIFIER.fullmatch(name)):
+        name = bare_name(name)
+        if name.strip("\u2026") and not (spans and not TEST_IDENTIFIER.fullmatch(name)):
             names.append(name)
     return names
+
+
+def bare_name(name):
+    """A test name without its call parentheses or qualifier, a `...` as one ellipsis."""
+    name = re.sub(r"\([^()]*\)$", "", name).replace("...", "\u2026").strip()
+    if name and " " not in name:
+        name = name.split("/")[0].rsplit(".", 1)[-1]
+    return name
 
 
 def row_verification(text, paths):
@@ -1493,6 +1496,17 @@ def print_matrix(folder):
     return 1 if failures else 0
 
 
+def print_plan_notes(folder):
+    """The area sizes and the plan-challenge verdict of plan.md, when the folder has one."""
+    plan = read(os.path.join(folder, PLAN), [])
+    if not plan:
+        return
+    for line in area_sizes(plan):
+        print(line)
+    due, reason = challenge_verdict(plan)
+    print(f"Plan challenge: {'due' if due else 'not due'} — {reason}")
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     spec_only, matrix_only = "--spec" in argv, "--matrix" in argv
@@ -1511,12 +1525,8 @@ def main(argv=None):
         print(f"WARNING: {line}")
     for line in errors:
         print(line)
-    plan = None if spec_only else read(os.path.join(folder, PLAN), [])
-    if plan:
-        for line in area_sizes(plan):
-            print(line)
-        due, reason = challenge_verdict(plan)
-        print(f"Plan challenge: {'due' if due else 'not due'} — {reason}")
+    if not spec_only:
+        print_plan_notes(folder)
     print("PASS" if not errors else f"FAIL: {len(errors)} finding(s) — back to the Lead (mode `revise`)")
     return 0 if not errors else 1
 

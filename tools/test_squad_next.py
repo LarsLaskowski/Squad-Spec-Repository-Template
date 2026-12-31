@@ -2163,3 +2163,170 @@ class TestOrchestratorModel(NextTest):
         environment = self.transcript("claude-opus-5-5")
         self.repo.log(INTAKE)
         self.assertNotIn("Warning: this session runs on", self.intake_out(environment))
+
+
+FEATURE_TASKS = """# Tasks: Export
+
+| # | Group | Task | Files | Criteria | Depends on | Owner | Done |
+| - | ----- | ---- | ----- | -------- | ---------- | ----- | ---- |
+| 1 | G1 | Skeleton of export and header | src/e.py | AC1, AC2 | — | Dev | [x] |
+| 2 | G1 | export and header | src/e.py | AC1, AC2 | 1 | Dev | [x] |
+| 3 | G2 | measure the export (no new API) | | AC1 | 2 | Tester | [ ] |
+| 4 | G2 | document the export | docs/export.md | AC1 | 3 | Dev | [ ] |
+| 5 | G2 | screenshot of the export | | AC1 | 4 | Orchestrator | [ ] |
+"""
+
+
+class TestSquadLessons(NextTest):
+    def security_plan(self, notes):
+        self.repo.write("specs/issue-5/plan.md", plan_text("security", "authentication")
+                        + "\n## Security notes\n\n" + notes)
+
+    def test_a_semicolon_inside_parentheses_splits_no_item(self):
+        # Censio#371
+        result = "RESULT: DECIDED — FIX: Tester — assert (two messages; no inputs change); ISSUE: none"
+        self.assertEqual(self.tool.unowned_items(result), [])
+        self.assertEqual(len([i for i in self.tool.fix_items(result) if i.strip()]), 1)
+
+    def test_the_deferred_list_ends_at_the_first_full_stop(self):
+        # DockerUpdateGuard#291
+        for result, names in (("red. Deferred: test_a. The rest passes", "test_a"),
+                              ("Deferred: none. Done", ""), ("Deferred: tests.test_a, test_b", "tests.test_a, test_b")):
+            run = types.SimpleNamespace(of=lambda *a, **k: [self.tool.Row(0, "5 Tests first", "5", self.tool.TESTER,
+                                                                          result)])
+            self.assertEqual(self.tool.deferred_tests(run, ""), names, result)
+
+    def test_a_minor_objection_that_changes_a_criterion_goes_to_the_lead(self):
+        # DockerUpdateGuard#726, Censio#353
+        self.repo.write("specs/issue-5/plan.md", plan_text("security", "authentication"))
+        self.repo.log(INTAKE, PLANNED,
+                      row("2 Plan challenge", "Devil's Advocate", "VERDICT: OBJECTIONS 0 major, 1 minor, changes AC1",
+                          9000), row("3 Plan security", "Security", "VERDICT: APPROVED", 9000))
+        out = self.next()
+        self.assertIn("Next: step 2 — Lead revision", out)
+        self.assertNotIn("minor objections only", out)
+
+    def test_verbatim_fix_now_notes_need_no_lead_revision(self):
+        # DockerUpdateGuard#752
+        self.security_plan("1. [NON-BLOCKING, verbatim] plan.md: \"a\" should read \"b\". Recommendation: fix now\n")
+        self.repo.log(INTAKE, PLANNED, row("2 Plan challenge", "Devil's Advocate", "VERDICT: NO OBJECTIONS", 9000),
+                      row("3 Plan security", "Security", "VERDICT: APPROVED | NON-BLOCKING 1", 9000))
+        out = self.next()
+        self.assertIn("apply Security's verbatim `fix now` notes", out)
+        self.assertNotIn("mode revise", out)
+        self.repo.log(row("3 Security notes applied", "Orchestrator", "verbatim fix-now notes applied to plan.md"))
+        self.assertIn("Next: step 4 — Skeleton", self.next())
+
+    def test_a_delta_approval_with_notes_of_its_own_is_revised_once_more(self):
+        # DockerUpdateGuard#760
+        self.security_plan("1. A new gap. Recommendation: fix now.\n")
+        self.repo.log(INTAKE, PLANNED, row("2 Plan challenge", "Devil's Advocate", "VERDICT: NO OBJECTIONS", 9000),
+                      row("3 Plan security", "Security", "VERDICT: APPROVED", 9000),
+                      row("2 Plan revise (security notes)", "Lead", "RESULT: DONE", 9000, continued=True),
+                      row("3 Plan security delta", "Security", "VERDICT: APPROVED | NON-BLOCKING 1", 9000,
+                          continued=True),
+                      row("3 Security notes", "Orchestrator", "notes appended verbatim to plan.md"))
+        self.assertIn("Lead revision for Security's `fix now` notes", self.next())
+
+    def test_minor_objections_are_appended_beside_the_security_notes_revision(self):
+        # DockerUpdateGuard#721
+        self.security_plan("1. A gap. Recommendation: fix now.\n")
+        self.repo.log(INTAKE, PLANNED,
+                      row("2 Plan challenge", "Devil's Advocate", "VERDICT: OBJECTIONS 0 major, 1 minor", 9000),
+                      row("3 Plan security", "Security", "VERDICT: APPROVED", 9000))
+        out = self.next()
+        self.assertIn("First: append the minor objections", out)
+
+    def review_fixes(self, decide, step="8 Decide"):
+        self.implemented()
+        self.stamp()
+        self.repo.log(self.reviewed("8 Review", "VERDICT: BLOCKING 1 \\| NON-BLOCKING 0", 60000),
+                      row(step, "Lead", f"RESULT: DECIDED — {decide}", 9000, "opus/high"))
+
+    def test_an_ordered_fix_stays_open_until_each_owner_has_a_row(self):
+        # Vandox#519
+        self.review_fixes("FIX: Tester — pin it; Dev — guard it")
+        self.repo.log(row("8 Fix tests", "Tester", "red", 9000, "sonnet/medium"))
+        self.repo.write("tests/test_a.py", TEST_FILE + "# more\n")
+        self.repo.commit("tests")
+        out = self.next()
+        self.assertIn("another fix that is still open", out)
+        self.assertIn("Launch: squad-dev, mode fix", out)
+        self.assertNotIn("Code check:", out)
+
+    def test_the_loop_limit_decision_launches_only_the_owners_it_names(self):
+        # Censio#355
+        self.review_fixes("FIX: Tester — pin it; Reviewer — re-checks AC1", step="8 Decide (loop limit)")
+        out = self.next()
+        self.assertIn("Launch: squad-tester, mode coverage", out)
+        self.assertNotIn("Launch: squad-dev", out)
+        self.assertIn("Made a fix yourself: log it first", out)
+
+    def test_a_code_officer_fix_has_a_launch(self):
+        # Censio#348
+        self.review_fixes("FIX: Code Officer — sort the usings", step="8 Decide")
+        self.repo.log(row("8 Review", "Orchestrator", "x"))
+        self.assertIn("Launch: squad-code-officer, mode code-check", self.next())
+
+    def test_an_order_of_new_work_is_not_covered_by_a_verbatim_row(self):
+        # Release review of v2026.12.4
+        run = types.SimpleNamespace(of=lambda *a, **k: [], rows=[])
+        decision = self.tool.Row(1, "8 Decide", "8", self.tool.LEAD,
+                                 "RESULT: DECIDED — FIX: orchestrator — add the follow-up row")
+        self.assertFalse(self.tool.verbatim_covers(run, decision))
+
+    def test_docs_and_patch_post_result_md_instead_of_the_matrix(self):
+        # PlexToJellyfinSync#294, Censio#380
+        run = types.SimpleNamespace(after_pr=False, of=lambda *a, **k: [], plan=None, base_tier="docs",
+                                    name="issue-5", folder="")
+        with mock.patch.object(self.tool, "triage_lines", return_value=[]):
+            out = "\n".join(self.tool.pull_request(run))
+        self.assertIn("result.md", out)
+        self.assertIn("Test Plan table", out)
+        self.assertNotIn("the matrix, plan.md", out)
+
+    def test_the_testers_tasks_before_the_devs_run_first_and_the_orchestrators_are_named(self):
+        # Censio#356, Censio#353
+        self.repo.git("mv", "specs/issue-5", "specs/feature-7-export")
+        self.folder = self.repo.folder = "feature-7-export"
+        self.repo.write("specs/feature-7-export/spec.md", SPEC)
+        self.repo.write("specs/feature-7-export/plan.md", feature_plan())
+        self.repo.write("specs/feature-7-export/tasks.md", FEATURE_TASKS)
+        self.repo.log(INTAKE, row("2a Spec", "Lead", "RESULT: DONE", 50000),
+                      row("2a Spec challenge", "Devil's Advocate", "VERDICT: NO OBJECTIONS", 9000),
+                      row("2b Plan", "Lead", "RESULT: DONE", 9000, continued=True),
+                      row("2b Challenge skipped", "Orchestrator", "challenge skipped — one option"),
+                      row("4 Skeleton (G1)", "Dev", "done", 9000, "sonnet/medium"),
+                      row("5 Tests first (G1)", "Tester", "red", 9000, "sonnet/medium"),
+                      row("6 Implement (G1)", "Dev", "green", 9000, "sonnet/medium"),
+                      row("6 Coverage (G1)", "Tester", "done", 9000, "sonnet/medium"),
+                      row("4 Skeleton skipped (G2)", "Orchestrator", "skipped"),
+                      row("5 Tests first skipped (G2)", "Orchestrator", "skipped"))
+        out = self.next()
+        self.assertIn('"6 Tester tasks (G2)"', out)
+        self.repo.log(row("6 Tester tasks (G2)", "Tester", "measured", 9000, "sonnet/medium"))
+        out = self.next()
+        self.assertIn("Next: step 6 — Implement (G2)", out)
+        self.repo.log(row("6 Implement (G2)", "Dev", "green", 9000, "sonnet/medium"),
+                      row("6 Coverage (G2)", "Tester", "done", 9000, "sonnet/medium"),
+                      row("6 Documentation", "Orchestrator", "written"))
+        self.assertIn("your open tasks.md rows", self.next())
+
+    def test_the_tester_has_a_fix_launch(self):
+        # Censio#356
+        self.implemented()
+        out = self.next("--launch", "squad-tester", "fix")
+        self.assertIn("mode coverage", out)
+        self.assertIn('Fix tests"', out)
+
+    def test_the_image_build_check_is_due_for_a_changed_dockerfile(self):
+        # DockerUpdateGuard#291
+        self.repo.write(".squad/stack.md", "## Image build check\n\nbuild it\n")
+        self.repo.write("Dockerfile", "FROM x\n")
+        self.repo.commit("docker")
+        self.implemented()
+        self.assertIn("*Image build check*", self.next())
+
+
+if __name__ == "__main__":
+    unittest.main()

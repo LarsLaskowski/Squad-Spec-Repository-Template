@@ -148,12 +148,15 @@ CHECKLIST = re.compile(r"^\s*(?:re-)?approved by checklist\b", re.I)
 # A step-5 Tester row names its deferred tests after `Deferred:` (`Deferred: none` without one).
 DEFERRED = re.compile(r"\bDeferred:\s*(?P<names>[^\n|]*)", re.I)
 # An orchestrator item that orders new work (a follow-up row, an added record) is no verbatim finding.
-NEW_WORK = re.compile(r"\b(?:add|follow-?up|create|record|log)\b", re.I)
-# A Dev row that removed the code a deferred test was deferred for (`removed the fallback branch of test_a`).
+NEW_WORK = re.compile(r"\bfollow-?up\b|\borchestrator\W+(?:add|create|record|log)\s+(?:an?|the)\s+(?:new\s+)?"
+                      r"(?:decision\s+)?(?:row|record|issue|entry)\b", re.I)
+# A Dev item a verbatim row can have applied: it says `verbatim` or names a Markdown file.
+DOCUMENT_ITEM = re.compile(r"\bverbatim\b|\.md\b", re.I)
 # A full stop that ends the list of deferred tests; a dot inside a name (`tests.test_a`) does not.
 SENTENCE_END = re.compile(r"\.(?=\s|$)")
 # A Devil's Advocate row whose minor objection changes a criterion (`changes AC3`): it goes to the Lead (*Plan challenge*).
 CHANGES_CRITERION = re.compile(r"\bchanges\s+AC\d", re.I)
+# A Dev row that removed the code a deferred test was deferred for (`removed the fallback branch of test_a`).
 REMOVED = re.compile(r"\b(?:remov|delet|drop)", re.I)
 # A step-11 Orchestrator row that the PR was merged or closed: the watching ends, step 12 runs at once.
 PR_ENDED = re.compile(r"\b(?:merged|closed)\b", re.I)
@@ -1030,6 +1033,9 @@ def fix_now_revision(run, reviews, revisions):
                 and (not any(index < row.index for index in answers)
                      or (len(answers) < 2 and plan_notes_count(row)))]
     notes = run.section("Security notes")
+    if approved and answers and note_items(notes):
+        # Only the notes the delta round appended: the older ones are answered.
+        notes = "\n".join(note_items(notes)[-(plan_notes_count(approved[-1]) or 1):])
     if not approved or not fix_now_asked(notes) or any(row.index > approved[-1].index for row in revisions):
         return None
     if verbatim_fix_now(notes):
@@ -1829,7 +1835,17 @@ def open_owners(run, last, decision):
             row.index > last and row.who == ORCHESTRATOR and re.match(r"(?:8|11) Fix\b", row.step, re.I)
             for row in run.rows):
         return []
-    return [agent for agent in ordered_owners(decision) if not run.of(agent, after=last)]
+    applied = applied_verbatim(run, decision)
+    return [agent for agent in ordered_owners(decision) if not run.of(agent, after=last)
+            and not (agent == DEV and applied)]
+
+
+def applied_verbatim(run, decision):
+    """True when verbatim rows after the decision cover every Dev item of its `FIX:`, each a documentation edit."""
+    items = [item for item in fix_items(decision.result)
+             if (match := FIX_OWNER.match(item)) and match.group(1).lower() == "dev"]
+    return bool(items) and all(DOCUMENT_ITEM.search(item) for item in items) and \
+        sum(verbatim_findings(run, decision.index)[:2]) >= len(items)
 
 
 def unfixed_review_tag(run):

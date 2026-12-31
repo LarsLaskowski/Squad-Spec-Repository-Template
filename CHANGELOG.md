@@ -6,6 +6,7 @@ is tagged (`AGENTS.md`, *Releases*). Changes before the first release are in the
 
 ## Unreleased
 
+- [Core] `squad-next.py` counts a verbatim fix that names a record or a log level, keeps no Dev item open that was applied verbatim, and reopens no answered `fix now` note on a delta approval (#644)
 - [Core] `plan-check.py --matrix` merges every row of a criterion, reads no quoted or non-identifier value as a test name, and prints the size of each area document the plan names (#617, #620, #599, #626, #637)
 - [Core] `gate-stamp.py` refuses a `--project` value whose test project does not exist and passes a *Format check* that was red before the change, naming the files (#627, #641)
 - [Core] `squad-log.py` refuses only the manual-test step itself for another member, and names the opening message of an extra round (#615, #631, #633)

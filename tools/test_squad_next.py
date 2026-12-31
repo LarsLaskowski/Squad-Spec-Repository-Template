@@ -2106,6 +2106,41 @@ class TestLaunches(NextTest):
         self.assertEqual(tool.mode_of("squad-security", "3", "3 Plan security"), "plan")
 
 
+class TestReleaseReviewRegressions(NextTest):
+    def test_a_verbatim_order_that_names_a_record_or_a_log_level_needs_no_fix_row(self):
+        for order in ("correct the sentence in the decision record", "add the missing word in docs/areas/a.md:3",
+                      "verbatim fix of finding 1 (decision record 0012)", "correct the log level in docs/areas/a.md"):
+            items = self.tool.fix_items(f"RESULT: DECIDED — FIX: orchestrator — {order}")
+            self.assertIsNone(self.tool.NEW_WORK.search(items[0]), order)
+        for order in ("add the follow-up row", "record a new entry", "add a row to the table"):
+            self.assertIsNotNone(self.tool.NEW_WORK.search(f"FIX: orchestrator — {order}"), order)
+
+    def test_a_dev_item_applied_verbatim_leaves_no_owner_open(self):
+        self.implemented()
+        self.stamp()
+        self.repo.log(self.reviewed("8 Review", "VERDICT: BLOCKING 0 \\| NON-BLOCKING 2", 60000),
+                      row("8 Decide", "Lead", "RESULT: DECIDED — FIX: Dev — the sentence in docs/areas/a.md "
+                          "(verbatim); Tester — pin the bound", 9000, "opus/high"),
+                      row("8 Verbatim fix", "Orchestrator", "verbatim: [NON-BLOCKING, verbatim] docs/areas/a.md:3"),
+                      row("8 Fix tests", "Tester", "green", 9000, "sonnet/medium"))
+        self.repo.write("tests/test_a.py", TEST_FILE + "# more\n")
+        self.repo.commit("tests")
+        self.assertNotIn("another fix that is still open", self.next())
+
+    def test_an_answered_fix_now_note_is_not_reopened_by_a_delta_note(self):
+        self.repo.write("specs/issue-5/plan.md", plan_text("security", "authentication")
+                        + "\n## Security notes\n\n1. [NON-BLOCKING] gap. Recommendation: fix now\n"
+                        "2. [NON-BLOCKING] other. Recommendation: issue\n")
+        self.repo.log(INTAKE, PLANNED, row("2 Plan challenge", "Devil's Advocate", "VERDICT: NO OBJECTIONS", 9000),
+                      row("3 Plan security", "Security", "VERDICT: APPROVED | NON-BLOCKING 1", 9000),
+                      row("3 Security notes", "Orchestrator", "notes appended"),
+                      row("2 Plan revise (security notes)", "Lead", "RESULT: DONE", 9000, continued=True),
+                      row("3 Plan security delta", "Security", "VERDICT: APPROVED | NON-BLOCKING 1", 9000,
+                          continued=True),
+                      row("3 Security notes", "Orchestrator", "notes appended"))
+        self.assertIn("Next: step 4 — Skeleton", self.next())
+
+
 if __name__ == "__main__":
     unittest.main()
 

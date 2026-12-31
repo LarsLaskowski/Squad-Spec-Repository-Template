@@ -24,7 +24,8 @@ For every pull request merged in the window it reports:
   "Orchestrator cache writes" line under that heading (`session-usage.py`), for runs that printed them;
 - **fix commits** — commits dated after the PR was opened, merges of the base branch counted apart and commits whose
   message carries `[skip ci]` left out (a running squad's work-in-progress and log commits after an early draft PR or
-  rework; CI skipped them); a force-push re-dates the commits it rewrites, which then all count;
+  rework; CI skipped them), and so are commits that change only `specs/` or `docs/decisions/` (the squad's records);
+  a force-push re-dates the commits it rewrites, which then all count;
 - **CI failures** — failed or timed-out check runs, re-runs included, on the head at opening and those commits;
 - **Sonar** — the SonarQube Cloud issues ever raised on the pull request (fixed ones included), when the
   repository's project key is given;
@@ -95,6 +96,7 @@ WEIGHTED_TOTAL = re.compile(r"^\|[ \t]*+\*\*Total\*\*(?:[^|\n]*+\|){6}[ \t]*+([\
 SESSION_TOTAL = re.compile(r"^\|[ \t]*+\*\*Total\*\*[ \t]*+((?:\|[ \t]*+[\d,]++[ \t]*+){4,5})\|[ \t]*+$", re.M)
 SESSION_HEADING = re.compile(r"^[#*_ \t]*+Session usage[*_: \t]*+$", re.M | re.I)
 SKIP_CI = "[skip ci]"
+RECORD_PATHS = ("specs/", "docs/decisions/")
 # The orchestrating session's context line `session-usage.py` prints below its tables.
 CONTEXT_LINE = re.compile(r"^Orchestrator context: ([\d,]++) turns, [\d,]++ tokens at the first, ([\d,]++) at the last",
                           re.M)
@@ -260,16 +262,23 @@ def classify(pr, record):
     return "manual"
 
 
-def pushes_after_open(commits, opened):
+def records_only(repo, sha):
+    """True when every file the commit changed is a record of the squad (`specs/`, `docs/decisions/`)."""
+    files = (gh(f"repos/{repo}/commits/{sha}") or {}).get("files") or []
+    return bool(files) and all(item["filename"].startswith(RECORD_PATHS) for item in files)
+
+
+def pushes_after_open(commits, opened, bookkeeping=lambda commit: False):
     """(fix commits, merges of the base, the commits CI ran on from the opening on): the commits dated after the
     pull request was opened, and the head at opening, whose CI run is the PR's first. A commit whose message carries
     `[skip ci]` (a running squad's work-in-progress or log commit) is no fix and ran no CI. A force-push re-dates the
-    commits it rewrites, which then all count as fixes."""
+    commits it rewrites, which then all count as fixes. A commit `bookkeeping` accepts ran CI but is no fix."""
     later = [c for c in commits if c["commit"]["committer"]["date"] > opened
              and SKIP_CI not in (c["commit"].get("message") or "")]
     earlier = [c for c in commits if c["commit"]["committer"]["date"] <= opened]
     merges = [c for c in later if len(c.get("parents", [])) > 1]
-    return len(later) - len(merges), len(merges), earlier[-1:] + later
+    records = [c for c in later if c not in merges and bookkeeping(c)]
+    return len(later) - len(merges) - len(records), len(merges), earlier[-1:] + later
 
 
 def failed_checks(repo, sha):
@@ -336,7 +345,8 @@ def pull_request_row(repo, pr, sonar_key):
     session = parse_session(comments)
     context = parse_context(comments)
     expiry, ttl = parse_expiry(comments)
-    fixes, merges, checked = pushes_after_open(commits, pr["created_at"])
+    fixes, merges, checked = pushes_after_open(commits, pr["created_at"],
+                                               lambda commit: records_only(repo, commit["sha"]))
     failures = sum(failed_checks(repo, commit["sha"]) for commit in checked)
     bots, humans = review_comments(repo, number, (pr.get("user") or {}).get("login"))
     return {

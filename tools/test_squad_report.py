@@ -137,6 +137,17 @@ class TestSquadReport(unittest.TestCase):
         body = "<!--- For example: Closes #123 -->\nFixes #7, closed #8 and resolves: #9"
         self.assertEqual(report.linked_issues(body), [7, 8, 9])
 
+    def test_commits_that_only_write_records_are_no_fix_commits(self):
+        # #604
+        commits = [commit("a", "2026-10-17T10:00:00Z"), commit("b", "2026-10-17T12:00:00Z"),
+                   commit("c", "2026-10-17T13:00:00Z")]
+        files = {"b": [{"filename": "specs/issue-1/log.md"}, {"filename": "docs/decisions/0001.md"}],
+                 "c": [{"filename": "specs/issue-1/log.md"}, {"filename": "src/a.py"}]}
+        with mock.patch.object(report, "gh", lambda path: {"files": files[path.rsplit("/", 1)[1]]}):
+            fixes, _, checked = report.pushes_after_open(commits, "2026-10-17T11:00:00Z",
+                                                         lambda item: report.records_only("o/r", item["sha"]))
+        self.assertEqual((fixes, len(checked)), (1, 3))
+
     def test_check_runs_are_paged_and_include_reruns(self):
         pages = {1: {"total_count": 3, "check_runs": [{"conclusion": "failure"}, {"conclusion": "success"}]},
                  2: {"total_count": 3, "check_runs": [{"conclusion": "timed_out"}]}}
@@ -167,7 +178,8 @@ class TestSquadReport(unittest.TestCase):
                  "repos/o/r/pulls/5/comments": [], "repos/o/r/pulls/5/reviews": []}
         failed = {"a": 1, "b": 0}
         with mock.patch.object(report, "gh_list", lambda path, stop=None: lists[path]), \
-                mock.patch.object(report, "failed_checks", lambda repo, sha: failed[sha]):
+                mock.patch.object(report, "failed_checks", lambda repo, sha: failed[sha]), \
+                mock.patch.object(report, "records_only", return_value=False):
             row = report.pull_request_row("o/r", pr, None)
         self.assertEqual((row["kind"], row["tier"], row["fix_pushes"], row["ci_failures"]), ("squad", "standard", 1, 1))
 

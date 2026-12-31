@@ -1560,3 +1560,27 @@ v2026.12.4 (characters, tokens estimated at four characters each): `AGENTS.md` a
 `squad-issue` skill 19.5 k (5 k), the agent and skill descriptions 5.4 k (1 k). That is about 10 k of the 84 k tokens;
 the rest is the harness's own (system prompt, tools, connectors, its skill list), which no template change reaches.
 `routing.md`, `orchestration.md` and `team.md` (77 k characters, 19 k tokens) are read later and add to the growth.
+
+## Lessons of the runs on v2026.12.5 (squad-next.py, plan-check.py, gate-stamp.py, squad-log.py; #599–#641)
+
+The lessons came from runs in all active consumers. The evidence is in the issues; the points that decide how a rule
+reads:
+
+- **Releases by the Product Manager only (#607).** The tag push of an agent was refused by the cloud git proxy (HTTP
+  403) and the Product Manager decided that releases stay manual.
+- **A red Format check from the base (#641).** The stamp reports the files and passes; a change is not held for
+  formatting it did not make.
+- **Verbatim `fix now` notes (#614).** An exact edit of `plan.md` costs a Lead revision and a Security confirmation that
+  change nothing, so the orchestrator applies it.
+- **Proxy CA for image builds (#609, #616).** Measured with `dotnet restore` in the .NET SDK image against a re-signed
+  host: `NU1301 … UntrustedRoot`; which hosts are re-signed differs, so the same command can work in one session and
+  fail in another.
+- **Injected delay (#628).** Thirty repetitions of the affected classes and ten of the whole project missed the race
+  that one run with a delay after the new yield point found deterministically.
+- **Scratch directories (#614, #616, #623, #633, #640).** Parallel members wrote probes into the same folder; one lost
+  an original project file, one built in another's directory after a worktree creation failed.
+- **The `dotnet` skeleton and S3453 (#639).** A private constructor with a skeleton factory raises it by
+  construction.
+
+Not settled: the extra `squad-log.py` round counted for a hand-back and its notification (#631, #633) is not
+reproduced; the refusal now names the opening message of the last round so the next run shows what opened it.
